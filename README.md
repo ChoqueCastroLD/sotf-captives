@@ -59,3 +59,7 @@ dotnet build -c Release
 ```
 
 The project expects the game in the default Steam folder. If yours is elsewhere, pass it with `-p:GameDir="<path to Sons Of The Forest>"` or set `GameDir` in a `Captives.csproj.user` file. Every build also copies the mod into the game's `Mods` folder; add `-p:DisableCopyToGame=True` to skip that. A Release build also writes a ready-to-install zip to `ReleaseBuild/`.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
