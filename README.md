@@ -1,0 +1,61 @@
+# Captives
+
+Knock a cannibal down, bind them with rope and drag them back to camp on a leash. Tie them to a stake, keep them fed and wait until their will breaks. A broken captive becomes a **thrall** who follows you, fights at your side, guards your base or gathers sticks and rocks for you.
+
+![Leading a captive on a leash](screenshots/01-leash.png)
+
+Single player and multiplayer. Every player needs the mod. Requires [RedLoader](https://github.com/ToniMacaroni/RedLoader) 0.8.6.
+
+## How it works
+
+1. **Subdue.** Beat a regular cannibal until they collapse, or stun or electrocute them. Mutants and creepies can't be captured. A rope icon floats over a cannibal you can capture.
+2. **Bind.** Hold a **Rope** in your hand, look at the subdued cannibal and press **E**. They get back up after a few seconds, wrists tied, and follow you on a rope leash. Keep the rope in your hand: switch to another item and they break free. A captive whose will is under 50 % is too scared to run: they wait 30 seconds, so take the rope and press **E** on them to lead them again.
+3. **Tie up.** Place a native **Standing Stick** at your camp (building menu). With the rope in hand, look at the stick and press **E** to tie your captive to it. The rope stays on the stick (it uses 1 rope), and you get it back when you untie them. Look at the stick and press **E** to untie them and lead them again (the rope goes back to your hand). While tied they are never still: they pace within the rope's reach, tug at it, look around, crouch, sit or pray depending on their mood, and they turn their head to watch you when you come close.
+4. **Feed.** Carry food in your inventory (meat, fish and other food) and press **E** on a hungry captive. The game's own give-item bag opens with only your food (raw meat and fish included): toss them what you want, just like handing items to Kelvin. Your weapon is put away while the bag is open. The food icon appears when they are hungry (a few hours after capture) or hurt, and you carry food. Food heals them; a meal when they were hungry also lowers their will.
+5. **Intimidate.** Look at a tied captive and press **E** to intimidate them: they back away in fear and lose 8 % will. They need 45 seconds to recover before it works again (the prompt hides meanwhile). A short message shows their will each time it drops this way. Hitting a bound or tied captive also costs them 5 % will per hit (careful, they can die). Hold a severed cannibal head and show it (click): every bound or tied captive within 10 m is terrified and loses 10 % will (once every 20 seconds each).
+6. **Break.** Will drops over time: fast when tied to a stake, slower on the leash, much slower when they are hungry. At 0 % they kneel, pray and become your thrall.
+
+A starving captive gets stronger again and may **snap the rope and escape**. Escaped captives keep their GPS marker for a day. If you knock them down again you can recapture them.
+
+![A captive's will breaks](screenshots/02-broken.png)
+
+## Thralls
+
+Press **E** on a thrall to raise your **tactipad** and pick an order, the same way you give orders to Kelvin (your weapon is put away and comes back when you close it):
+
+| Order | What they do |
+|---|---|
+| Follow me | Walk with you and attack any cannibal or creepy nearby |
+| Wait here | Wait and rest at the spot |
+| Gather | Search for sticks and rocks within 25 m and bring them back. They fill a storage within 30 m first, otherwise they carry a pile. Press **E** on them to take it (works in any order, e.g. after telling them to Wait) |
+| Guard here | Stand watch and attack intruders within 18 m, then return to the post |
+| Set free | They leave after 10 seconds. Pick another order before that to keep them |
+
+- Thralls get hungry. Press **E** with food in your inventory to hand them food. Fed thralls slowly heal.
+- Kelvin and Virginia leave your captives and thralls alone, and also a downed cannibal you can capture.
+- Hit a captive and they flinch and cower. Kill them and they are gone for good.
+- If you let a thrall starve, their will comes back. At 50 % they **desert** and turn wild again.
+- Up to **5** captives and thralls at once. With 5, the rope icon no longer shows on downed cannibals. Each one has a name and a GPS marker.
+- Everything is saved with your game.
+
+## Notes
+
+- In multiplayer every player can bind, lead, tie, feed and command captives. A captive follows the player who leads or last commanded them. The 5-captive limit is shared by the whole camp.
+- Captives can die. If they take too much damage while you lead them, they collapse and slowly recover.
+- Console command `captives` lists your captives.
+
+## Install
+
+1. Install [RedLoader](https://github.com/ToniMacaroni/RedLoader) 0.8.6.
+2. Get the mod from [sotf-mods.com](https://sotf-mods.com/), or build it from this repository.
+3. Put `Captives.dll` and the `Captives` folder (with `manifest.json`) in the game's `Mods` folder.
+
+## Building
+
+Requires the .NET 6 SDK and the game with RedLoader installed, since the project references the game's assemblies.
+
+```
+dotnet build -c Release
+```
+
+The project expects the game in the default Steam folder. If yours is elsewhere, pass it with `-p:GameDir="<path to Sons Of The Forest>"` or set `GameDir` in a `Captives.csproj.user` file. Every build also copies the mod into the game's `Mods` folder; add `-p:DisableCopyToGame=True` to skip that. A Release build also writes a ready-to-install zip to `ReleaseBuild/`.
