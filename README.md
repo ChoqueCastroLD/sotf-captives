@@ -8,7 +8,7 @@ Single player and multiplayer. Every player needs the mod. Requires [RedLoader](
 
 ## How it works
 
-1. **Subdue.** Beat a regular cannibal until they collapse, or stun or electrocute them. Mutants and creepies can't be captured. A rope icon floats over a cannibal you can capture.
+1. **Subdue.** Beat a regular cannibal until they collapse, or stun or electrocute them. Men and women can be captured. Women run from a losing fight instead of collapsing: once one is badly wounded you can bind her. Mutants, creepies and some of the biggest cannibals can't be captured. A rope icon floats over a cannibal you can capture.
 2. **Bind.** Hold a **Rope** in your hand, look at the subdued cannibal and press **E**. They get back up after a few seconds, wrists tied, and follow you on a rope leash. Keep the rope in your hand: switch to another item and they break free. A captive whose will is under 50 % is too scared to run: they wait 30 seconds, so take the rope and press **E** on them to lead them again.
 3. **Tie up.** Place a native **Standing Stick** at your camp (building menu). With the rope in hand, look at the stick and press **E** to tie your captive to it. The rope stays on the stick (it uses 1 rope), and you get it back when you untie them. Look at the stick and press **E** to untie them and lead them again (the rope goes back to your hand). While tied they are never still: they pace within the rope's reach, tug at it, look around, crouch, sit or pray depending on their mood, and they turn their head to watch you when you come close.
 4. **Feed.** Carry food in your inventory (meat, fish and other food) and press **E** on a hungry captive. The game's own give-item bag opens with only your food (raw meat and fish included): toss them what you want, just like handing items to Kelvin. Your weapon is put away while the bag is open. The food icon appears when they are hungry (a few hours after capture) or hurt, and you carry food. Food heals them; a meal when they were hungry also lowers their will.
@@ -29,9 +29,20 @@ Press **E** on a thrall to raise your **tactipad** and pick an order, the same w
 | Wait here | Wait and rest at the spot |
 | Gather | Search for sticks and rocks within 25 m and bring them back. They fill a storage within 30 m first, otherwise they carry a pile. Press **E** on them to take it (works in any order, e.g. after telling them to Wait) |
 | Guard here | Stand watch and attack intruders within 18 m, then return to the post |
-| Set free | They leave after 10 seconds. Pick another order before that to keep them |
+| Set free | They leave after 10 seconds and hand back the weapon you gave them. Pick another order before that to keep them |
+| Give items | Opens the give-item bag with your food, melee weapons and armour |
 
-- Thralls get hungry. Press **E** with food in your inventory to hand them food. Fed thralls slowly heal.
+### Weapons and armour
+
+Hand a thrall a melee weapon and they carry it in their hand and hit much harder with it: a knife, bone, club or torch, a machete or spear, an axe (modern, tactical or fire axe) or a katana, each stronger than the last. Give them another weapon and the old one comes back to you.
+
+Any armour you give them (leaf, bone, deer hide, tech, creepy or solafite) becomes two more pieces of the cannibals' own bone armour on their body, chest and head first, up to a full suit of 10 pieces. The armour takes hits for them and breaks piece by piece like a cannibal's.
+
+### Sleep
+
+Captives and thralls don't stop you from sleeping next to them anymore. At night, thralls told to wait or gather lie down at their spot and sleep until morning (they still wake up to fight). Tied captives also sleep at night when nobody is near.
+
+- Thralls get hungry. Press **E** with food in your inventory to hand them food, or use **Give items** on the tactipad. Fed thralls slowly heal.
 - Kelvin and Virginia leave your captives and thralls alone, and also a downed cannibal you can capture.
 - Hit a captive and they flinch and cower. Kill them and they are gone for good.
 - If you let a thrall starve, their will comes back. At 50 % they **desert** and turn wild again.

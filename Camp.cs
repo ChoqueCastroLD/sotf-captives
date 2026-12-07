@@ -21,6 +21,10 @@ public static class Camp
     public const int Max = 5, Rope = 403, Locator = 529;
     public static int GpsIcon = 0;
     public static readonly int[] Food = { 433, 436, 434, 425, 569, 570, 571, 438, 466, 421, 401 };
+    // Leaf, bone, deer hide, tech, creepy and solafite armour: each one adds two pieces of the cannibals' own armour.
+    public static readonly int[] Armours = { 473, 494, 519, 554, 593, 727 };
+    const int GiveItem = 5;
+    static Captive _giveTo;
     static readonly string[] NotFood = { "CookingPot", "Leaf", "Money", "Severed" };
     static readonly List<GameObject> Hidden = new();
     static GiveItemsController _gic;
@@ -78,7 +82,7 @@ public static class Camp
         _scaring = false;
         Hidden.Clear();
         _downedAt = _postAt = 0;
-        _feeding = null;
+        _feeding = _giveTo = null;
         Net.Clear();
         Net.Downed.Clear();
     }
@@ -145,6 +149,7 @@ public static class Camp
             LocalPlayer.RobbyInteraction.ShowPadAndPen(false);
             LocalPlayer.Animator.SetLayerWeight(PadLayer, 0);
             if (_held > 0) LocalPlayer.Inventory.TryEquip(_held, false, false, false);
+            if (_giveTo is { } g) { _giveTo = null; if (g.A && All.Contains(g)) Give(g); }
         }
         foreach (var c in All) c.Late();
     }
@@ -259,6 +264,10 @@ public static class Camp
                 case Net.Req.Feed when (Hungry(c) || Wounded(c)) && Food.Contains(a):
                     Feed(c, a, false);
                     break;
+                case Net.Req.Give when !Food.Contains(a):
+                    if (Wants(c, a)) Take(c, a);
+                    else Net.GiveTo(player, a, 1);
+                    break;
             }
         }
         finally { Doer = 0; }
@@ -320,6 +329,7 @@ public static class Camp
         ui.ClearMenu();
         ui.AddCarouselMenu(0);
         for (var i = 0; i < 5; i++) ui.AddMenuItem(0, i, Label((Order)i), -1);
+        ui.AddMenuItem(0, GiveItem, "Give items", -1);
         ui.SetOrderFinishedAction((Action)(() => Close(c, (Order)ui.GetSelection(0))));
         ui.SetOrderCanceledAction((Action)(() => Close(c, null)));
         And(ui, false);
@@ -344,7 +354,8 @@ public static class Camp
         InputSystem.SetState(InputState.Menu, false);
         Ordering = false;
         _padOff = Time.time + 0.6f;
-        if (o is { } x) Do(Net.Req.Order, c, (int)x);
+        if (o is { } x && (int)x == GiveItem) _giveTo = c;
+        else if (o is { } y) Do(Net.Req.Order, c, (int)y);
     }
 
     // Cached for 0.25 s: walks every active actor.
@@ -389,10 +400,15 @@ public static class Camp
     {
         if (Net.Client) return Net.Downed.Contains(Net.IdOf(a));
         var s = a.GetState()._id;
-        return a.IsDying() || s == State.Stunned._id || s == State.Electrocuted._id || a.HasStatusEffect(StatusEffectType.Electrocute) || a.HasStatusEffect(StatusEffectType.Stun) || a.HasStatusEffect(StatusEffectType.KnockDown);
+        // Women run from a losing fight instead of going down: a badly wounded one can be bound.
+        return a.IsDying() || s == State.Stunned._id || s == State.Electrocuted._id || a.HasStatusEffect(StatusEffectType.Electrocute) || a.HasStatusEffect(StatusEffectType.Stun) || a.HasStatusEffect(StatusEffectType.KnockDown)
+            || a._isFemale && a.GetHealth() < a.GetMaxHealth() * WoundedWoman;
     }
 
-    public static bool Hostile(VailActor a) => a && (a.ClassId == VailActorClassId.Cannibal || a.ClassId == VailActorClassId.Creepy) && !a.IsDead() && !a.IsDying() && !All.Any(c => c.Holding && c.Owns(a));
+    public static float WoundedWoman = 0.35f;
+
+    // Andy can't be killed: thralls would fight him until they die.
+    public static bool Hostile(VailActor a) => a && (a.ClassId == VailActorClassId.Cannibal || a.ClassId == VailActorClassId.Creepy) && a.TypeId != VailActorTypeId.Andy && !a.IsDead() && !a.IsDying() && !All.Any(c => c.Holding && c.Owns(a));
 
     public static VailActor Enemy(Vector3 center, float range)
     {
@@ -518,12 +534,15 @@ public static class Camp
             _give = go.GetComponent<ReceiveItemsInteractionTrigger>();
             _give._isLocalPlayer = false;
             var modes = _give._validGrabBagCategoriesForGameModes;
-            for (var i = modes.Count - 1; i >= 0; i--) if (modes[i]._category is not (GrabBagCategory.Food or GrabBagCategory.Cooking)) modes.RemoveAt(i);
-            _give._validGrabBagCategories.Clear();
-            _give._validGrabBagCategories.Add(GrabBagCategory.Food);
-            _give._validGrabBagCategories.Add(GrabBagCategory.Cooking);
+            for (var i = modes.Count - 1; i >= 0; i--) if (modes[i]._category is not (GrabBagCategory.Food or GrabBagCategory.Cooking or GrabBagCategory.MeleeWeapons or GrabBagCategory.Armour)) modes.RemoveAt(i);
             _gic = GameObject.Find("LocalPlayer/ControllerObjects/SpecialActions").GetComponent<GiveItemsController>();
         }
+        // Captives only take food; thralls also take weapons and armour.
+        var cats = _give._validGrabBagCategories;
+        cats.Clear();
+        cats.Add(GrabBagCategory.Food);
+        cats.Add(GrabBagCategory.Cooking);
+        if (c.R.Stage == Stage.Thrall) { cats.Add(GrabBagCategory.MeleeWeapons); cats.Add(GrabBagCategory.Armour); }
         var cam = LocalPlayer.MainCamTr;
         _give.transform.position = cam.position + (c.Chest - cam.position).normalized * 1.2f;
         _give._vailActor = c.A;
@@ -539,8 +558,12 @@ public static class Camp
         {
             var c = All.FirstOrDefault(x => x.Owns(actor));
             if (c == null) return true;
-            __result = (Hungry(c) || Wounded(c)) && Food.Contains(itemInstance._itemID);
-            if (__result) Feed(c, itemInstance._itemID, false);
+            var id = itemInstance._itemID;
+            __result = Wants(c, id);
+            if (!__result) return false;
+            Doer = Net.Me;
+            try { Take(c, id); }
+            finally { Doer = 0; }
             return false;
         }
     }
@@ -553,13 +576,53 @@ public static class Camp
         {
             if (!Net.Client || !_give || __instance.Target != _give.transform || _feeding == null) return true;
             var id = itemInstance._itemID;
-            __result = (Hungry(_feeding) || Wounded(_feeding)) && Food.Contains(id);
+            var c = _feeding;
+            __result = Wants(c, id);
             if (!__result) return false;
-            Net.Ask(Net.Req.Feed, _feeding.R.Id, id);
-            _feeding.R.Hunger = 0;
-            _feeding.Sore = false;
+            if (Food.Contains(id))
+            {
+                Net.Ask(Net.Req.Feed, c.R.Id, id);
+                c.R.Hunger = 0;
+                c.Sore = false;
+            }
+            else
+            {
+                // Seen locally at once so the bag can't take a second one before the next snapshot.
+                Net.Ask(Net.Req.Give, c.R.Id, id);
+                if (Captive.Weapons.ContainsKey(id)) c.R.Weapon = id;
+                else c.R.Armor = Mathf.Min(Captive.ArmorMax, (c.R.Armor < 0 ? c.Pieces() : c.R.Armor) + Captive.ArmorPerItem);
+            }
             return false;
         }
+    }
+
+    // Food when hungry or hurt; a weapon or armour for a thrall.
+    public static bool Wants(Captive c, int id)
+    {
+        if (Food.Contains(id)) return Hungry(c) || Wounded(c);
+        if (c.R.Stage != Stage.Thrall || c.Leaving) return false;
+        if (Captive.Weapons.ContainsKey(id)) return id != c.R.Weapon;
+        return Armours.Contains(id) && c.CanArmor && (c.R.Armor < 0 ? c.Pieces() : c.R.Armor) < Captive.ArmorMax;
+    }
+
+    // Host: a thrall takes what it was given. A replaced weapon goes back to the giver.
+    static void Take(Captive c, int id)
+    {
+        if (Food.Contains(id)) { Feed(c, id, false); return; }
+        if (Captive.Weapons.ContainsKey(id))
+        {
+            if (c.R.Weapon > 0) Net.GiveTo(Doer, c.R.Weapon, 1);
+            c.R.Weapon = id;
+            c.Arm();
+            c.Act("IdleFidget", 2);
+        }
+        else
+        {
+            c.AddArmor();
+            c.Act("CatchBreath", 2);
+        }
+        if (c.A) Fx.Sound(Fx.Drop, c.Chest);
+        c.Voice("idle_calm_exhales");
     }
 
     public static void Feed(Captive c, int id, bool take = true)
@@ -593,7 +656,14 @@ public static class Camp
         c.R.Order = o;
         c.ResetTask();
         if (o != Order.Follow && c.A) c.Anchor = c.Pos;
-        if (o == Order.Release) c.Dismiss();
+        if (o == Order.Release)
+        {
+            // A freed thrall hands back the weapon it was given; armour stays on its body.
+            if (c.R.Weapon > 0) Net.GiveTo(Doer, c.R.Weapon, 1);
+            c.R.Weapon = 0;
+            c.Arm();
+            c.Dismiss();
+        }
         c.Voice("idle_calm_exhales");
     }
 
@@ -648,6 +718,44 @@ public static class Camp
         All.Remove(c);
         Saved.List.Remove(c.R);
         Missing.Remove(c);
+    }
+
+    // Captives don't keep the player awake: the sleep check runs with their actors switched off for that moment,
+    // and the "enemy nearby" pass on sleeping neither counts nor moves them.
+    [HarmonyLib.HarmonyPatch(typeof(SleepingManager), nameof(SleepingManager.InCombat))]
+    static class SleepNear
+    {
+        static readonly List<VailActor> Off = new();
+
+        static void Prefix()
+        {
+            foreach (var c in All) if (c.Holding && c.A.enabled) { c.A.enabled = false; Off.Add(c.A); }
+        }
+
+        static void Postfix()
+        {
+            foreach (var a in Off) if (a) a.enabled = true;
+            Off.Clear();
+        }
+    }
+
+    static bool Ours(WorldSimActor w) => w != null && All.Any(c => c.R.Stage != Stage.Escaped && c.R.Id == w.UniqueId);
+
+    [HarmonyLib.HarmonyPatch(typeof(SleepingManager.NearEnemyCheck), nameof(SleepingManager.NearEnemyCheck.ChooseClosestActor))]
+    static class NotEnemies
+    {
+        static void Prefix(SleepingManager.NearEnemyCheck __instance)
+        {
+            var l = __instance._actors;
+            if (l == null || All.Count == 0) return;
+            for (var i = l.Count - 1; i >= 0; i--) if (Ours(l[i])) l.RemoveAt(i);
+        }
+    }
+
+    [HarmonyLib.HarmonyPatch(typeof(SleepingManager.NearEnemyCheck), nameof(SleepingManager.NearEnemyCheck.MoveWorldActor))]
+    static class NotMoved
+    {
+        static bool Prefix(WorldSimActor worldActor) => !Ours(worldActor);
     }
 
     static void RLog(string s) => RedLoader.RLog.Msg("[Captives] " + s);

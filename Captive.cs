@@ -19,6 +19,9 @@ public class Rec
     public float Will = 100, Hunger, Escaped, X, Y, Z;
     public int Sticks, Rocks;
     public bool Gps;
+    // 1.6.0: the weapon given to a thrall (0 = none) and how many armour pieces it wears (-1 = the body's own armour).
+    public int Weapon;
+    public int Armor = -1;
 }
 
 public class Captive
@@ -42,7 +45,11 @@ public class Captive
     int _stuck, _hits = -1;
     public bool Stuck => _stuck >= 2;
     Animator _an;
-    Transform _hand, _head;
+    HashSet<string> _params = new();
+    Transform _hand, _head, _handL, _grip, _weapon;
+    Renderer[] _native = Array.Empty<Renderer>();
+    int _shownWeapon = -1, _shownArmor = -1;
+    float _recount, _clean;
     LineRenderer _line;
     Transform _carry;
     Collider _post;
@@ -109,25 +116,171 @@ public class Captive
         var bones = A.GetComponentsInChildren<Transform>(true);
         _hand = bones.FirstOrDefault(b => b.name == "C1:R_hand00_SC");
         _head = bones.FirstOrDefault(b => b.name == "C1:C_head0_SC");
+        _params = _an ? _an.parameters.Select(p => p.name).ToHashSet() : new HashSet<string>();
+        Unarm();
+        _handL = bones.FirstOrDefault(b => b.name == "C1:L_hand00_SC");
+        var native = bones.FirstOrDefault(b => b.name == "C1:l_handWeapon0_SC");
+        _native = native ? native.GetComponentsInChildren<Renderer>(true).ToArray() : Array.Empty<Renderer>();
+        _shownArmor = -1;
+        Dress();
+        Arm();
+    }
+
+    // Female and fat bodies lack some animator parameters: setting a missing one only logs warnings.
+    void Set(string b, bool on) { if (b != null && _params.Contains(b)) _an.SetBool(b, on); }
+    void SetInt(string n, int v) { if (_params.Contains(n)) _an.SetInteger(n, v); }
+
+    static readonly Dictionary<string, string> Alt = new() { ["Pray"] = "Sit", ["IdleFidget"] = "CatchBreath", ["BackAwayScared"] = "Crouch", ["TauntFullbody"] = "Taunt", ["LookAround"] = "IdleLook", ["IdleLook"] = "CatchBreath", ["InjuredSit"] = "Sit" };
+
+    string Has(string b)
+    {
+        for (var i = 0; b != null && i < 3; i++)
+        {
+            if (_params.Contains(b)) return b;
+            b = Alt.GetValueOrDefault(b);
+        }
+        return null;
     }
 
     // Client: points this copy at the host's actor and shows what it carries.
     public void Mirror(ulong actor, int carry)
     {
-        if (actor == 0) A = null;
+        if (actor == 0) { if (A) Unarm(); A = null; }
         else if (!A || Net.IdOf(A) != actor) { var a = Net.Find<VailActor>(actor); if (a) Bones(a); else A = null; }
         if (carry != CarryId || carry != 0 && !_carry) Carry(carry);
+    }
+
+    // ---- weapons ----
+
+    // Supported weapons: is the model's long axis Z (else Y), where the hand holds it along that axis, roll, damage multiplier.
+    public static readonly Dictionary<int, (bool z, float grip, float roll, float hit)> Weapons = new()
+    {
+        [380] = (false, -0.02f, 0, 1.3f), // combat knife
+        [405] = (true, -0.14f, 0, 1.4f), // bone
+        [477] = (false, -0.27f, 0, 1.4f), // crafted club
+        [503] = (true, -0.25f, 0, 1.4f), // torch
+        [359] = (true, 0f, 0, 1.6f), // machete
+        [474] = (true, -0.3f, 0, 1.6f), // crafted spear
+        [356] = (false, -0.11f, 0, 1.7f), // modern axe
+        [379] = (true, -0.05f, 0, 1.7f), // tactical axe
+        [431] = (false, -0.11f, 0, 1.9f), // fire axe
+        [367] = (false, -0.1f, 0, 2.0f), // katana
+    };
+
+    // The cannibal weapon bone's pose in the left hand (female bodies have no weapon bone).
+    public static Vector3 GripPos = new(-0.095f, -0.035f, 0.009f), GripRot = new(72.8f, 307f, 348.6f);
+
+    public float Hit => Weapons.TryGetValue(R.Weapon, out var w) ? w.hit : 1;
+
+    public void Arm()
+    {
+        if (!A || !_handL || _shownWeapon == R.Weapon && (R.Weapon == 0 || _weapon)) return;
+        Unarm();
+        _shownWeapon = R.Weapon;
+        if (!Weapons.TryGetValue(R.Weapon, out var w)) return;
+        foreach (var r in _native) if (r) r.forceRenderingOff = true;
+        _grip = new GameObject("CaptivesGrip").transform;
+        _grip.SetParent(_handL, false);
+        _grip.localPosition = GripPos;
+        _grip.localRotation = Quaternion.Euler(GripRot);
+        _weapon = Fx.Model(R.Weapon, 1, _grip);
+        _weapon.localRotation = Quaternion.Euler(0, w.roll, 0) * (w.z ? Quaternion.Euler(-90, 0, 0) : Quaternion.identity);
+        _weapon.localPosition = new Vector3(0, -w.grip, 0);
+        _clean = Time.time + 1;
+    }
+
+    // Item models stream in after Fx.Model returns, bringing their colliders: strip them once they are there.
+    void Clean()
+    {
+        _clean = 0;
+        var loading = false;
+        foreach (var m in new[] { _weapon, _carry })
+        {
+            if (!m) continue;
+            foreach (var c in m.GetComponentsInChildren<Collider>(true)) Object.Destroy(c);
+            loading |= m.GetComponentsInChildren<Renderer>(true).Length == 0;
+        }
+        if (loading) _clean = Time.time + 1;
+    }
+
+    void Unarm()
+    {
+        if (_grip) Object.Destroy(_grip.gameObject);
+        _grip = _weapon = null;
+        _shownWeapon = -1;
+        foreach (var r in _native) if (r) r.forceRenderingOff = false;
+    }
+
+    // ---- armour ----
+
+    // Chest and head first, then forearms, shins, thighs and upper arms.
+    static readonly int[] ArmorOrder = { 1, 0, 4, 5, 8, 9, 6, 7, 2, 3 };
+    public const int ArmorMax = 10, ArmorPerItem = 2;
+
+    Sons.Wearable.Armour.NpcArmourSystem Suit => A ? A._armorSystem?.TryCast<Sons.Wearable.Armour.NpcArmourSystem>() : null;
+
+    public bool CanArmor => Suit is { } s && s._armourSlots != null && s._armourSlots.Length >= ArmorMax;
+
+    static bool On(Sons.Wearable.Armour.NpcArmourSystem.ArmourSlotInfo i) => i != null && i._piece && i._slot && i._slot.activeInHierarchy;
+
+    public int Pieces()
+    {
+        var n = 0;
+        if (Suit is { } s && s._armourSlots != null) foreach (var i in s._armourSlots) if (On(i)) n++;
+        return n;
+    }
+
+    public void AddArmor()
+    {
+        R.Armor = Mathf.Min(ArmorMax, (R.Armor < 0 ? Pieces() : R.Armor) + ArmorPerItem);
+        Dress();
+    }
+
+    // Shows exactly R.Armor pieces (the game's own creepy armour, so hits still break them).
+    public void Dress()
+    {
+        if (R.Armor < 0 || _shownArmor == R.Armor || !CanArmor) return;
+        _shownArmor = R.Armor;
+        var ar = Suit;
+        try
+        {
+            A.SetArmorLevel(1, R.Id);
+            for (var k = 0; k < ArmorMax; k++)
+            {
+                var inf = ar._armourSlots[ArmorOrder[k]];
+                if (inf == null || !inf._slot) continue;
+                var on = On(inf);
+                if (k < R.Armor && !on)
+                {
+                    var slot = inf._slot.GetComponent<Sons.Wearable.Armour.NpcArmourSlot>();
+                    if (!slot || slot._armorTierPieces == null || slot._armorTierPieces.Count == 0) continue;
+                    var tp = slot._armorTierPieces[0];
+                    inf._slot.SetActive(true);
+                    slot.SpawnArmourPiece(tp);
+                    if (!tp.PieceInstance) continue;
+                    inf.SetupArmourPiece(tp.PieceInstance, ArmorOrder[k], ar._animationRoot);
+                    inf.SetActive(true);
+                    inf.ShowRenderer(true);
+                }
+                else if (k >= R.Armor && on)
+                {
+                    inf.SetActive(false);
+                    inf.ShowRenderer(false);
+                }
+            }
+        }
+        catch (Exception e) { RedLoader.RLog.Warning("[Captives] armour: " + e.Message); }
     }
 
     public void Apply()
     {
         if (!A) return;
         _pose = null;
-        foreach (var b in new[] { "Alerted", "InCombat", "Sit", "Pray", "IdleFidget", "CatchBreath", "InvestigateBush", "EatFood", "Attack", "Sleep", "InjuredSit", "LookAround", "StepCurious", "Taunt", "TauntFullbody", "IdleLook", "BackAwayScared", "AngryFace", "Crouch" }) _an.SetBool(b, false);
+        foreach (var b in new[] { "Alerted", "InCombat", "Sit", "Pray", "IdleFidget", "CatchBreath", "InvestigateBush", "EatFood", "Attack", "Sleep", "InjuredSit", "LookAround", "StepCurious", "Taunt", "TauntFullbody", "IdleLook", "BackAwayScared", "AngryFace", "Crouch" }) Set(b, false);
         _mood = -1;
         _spot = default;
         _an.SetFloat("Speed", 0);
-        _an.SetBool("Limping", R.Stage <= Stage.Tied);
+        Set("Limping", R.Stage <= Stage.Tied);
         if (R.Stage == Stage.Escaped) return;
         A.InterruptCurrentAction(InterruptReason.Unknown);
         A.ClearActiveAction();
@@ -154,15 +307,16 @@ public class Captive
         {
             Pose(null);
             _an.SetFloat("Speed", 0);
-            _an.SetBool("Attack", false);
+            Set("Attack", false);
             if (A.GetHealth() >= A.GetMaxHealth() * 0.2f) StandUp();
             else Heal(Time.deltaTime * 3);
             return;
         }
         if (_voiceEnd > 0 && Time.time > _voiceEnd) { _voiceEnd = 0; Hush(); }
-        if (_hitOff > 0 && Time.time > _hitOff) { _hitOff = 0; foreach (var b in new[] { "HitMelee", "HitBody" }) _an.SetBool(b, false); }
+        if (_hitOff > 0 && Time.time > _hitOff) { _hitOff = 0; foreach (var b in new[] { "HitMelee", "HitBody" }) Set(b, false); }
         var hp = A.GetHealth();
         if (_hp >= 0 && hp < _hp - 0.5f) Hurt();
+        if (_recount > 0 && Time.time > _recount) { _recount = 0; _shownArmor = R.Armor = Mathf.Min(R.Armor, Pieces()); }
         _hp = hp;
         if (_hits >= 0 && _an.GetCurrentAnimatorStateInfo(_hits).shortNameHash != HitsIdle)
         {
@@ -176,11 +330,11 @@ public class Captive
         if (Waiting > 0)
         {
             if (Time.time > Waiting) Camp.Escape(this);
-            else { _an.SetBool("ScaredFace", true); Cower(); }
+            else { Set("ScaredFace", true); Cower(); }
             return;
         }
-        _an.SetBool("ScaredFace", false);
-        _an.SetBool("AngryFace", false);
+        Set("ScaredFace", false);
+        Set("AngryFace", false);
         switch (R.Stage)
         {
             case Stage.Bound: Leash(); break;
@@ -190,7 +344,7 @@ public class Captive
         if (Time.time > _voiceAt)
         {
             _voiceAt = Time.time + Random.Range(18f, 40f);
-            if (!_enemy) Voice(R.Stage == Stage.Thrall ? "idle_calm_exhales" : R.Stage == Stage.Tied && _cry != null ? _cry : "idle_in_noose_trap");
+            if (!_enemy) Voice(Asleep ? "idle_sleeping" : R.Stage == Stage.Thrall ? "idle_calm_exhales" : R.Stage == Stage.Tied && _cry != null ? _cry : "idle_in_noose_trap");
         }
     }
 
@@ -225,7 +379,7 @@ public class Captive
     public void StandUp()
     {
         A.SetCurrentState(State.World, false);
-        _an.SetBool("Dying", false);
+        Set("Dying", false);
         Apply();
         _an.speed = 2;
     }
@@ -242,10 +396,11 @@ public class Captive
     void Hurt()
     {
         Pose(null);
-        _an.SetInteger("HitDir", Random.Range(0, 4));
-        foreach (var b in new[] { "HitMelee", "HitBody", "ScaredFace" }) _an.SetBool(b, true);
+        SetInt("HitDir", Random.Range(0, 4));
+        foreach (var b in new[] { "HitMelee", "HitBody", "ScaredFace" }) Set(b, true);
         _hitOff = Time.time + 0.3f;
         _hurtUntil = Time.time + 2.5f;
+        if (R.Armor >= 0) _recount = Time.time + 1;
         if (R.Stage <= Stage.Tied && Time.time > _hitWill) { _hitWill = Time.time + 1; R.Will = Mathf.Max(0, R.Will - 5); ShowWill(); }
     }
 
@@ -287,8 +442,8 @@ public class Captive
     {
         var key = !near ? (Camp.Hour is >= 21 or < 6 ? 0 : A.GetHealth() < A.GetMaxHealth() * 0.15f || R.Hunger >= 100 ? 1 : R.Will > 66 ? 2 : 3)
             : R.Hunger >= 60 && Camp.HasFood ? 4 : R.Will > 66 ? 5 : R.Will > 33 ? 6 : 7;
-        _an.SetBool("AngryFace", key == 5);
-        _an.SetBool("ScaredFace", key == 7);
+        Set("AngryFace", key == 5);
+        Set("ScaredFace", key == 7);
         if (near && _doing != "look" && _spot == default) Face(p);
         if ((key == _mood || _pose == "EatFood") && Time.time < _poseAt) return;
         _mood = key;
@@ -303,7 +458,7 @@ public class Captive
         {
             case "walk": Pose(null); _spot = Anchor + Quaternion.Euler(0, Random.Range(60f, 300f), 0) * Fx.Flat(Pos - Anchor).normalized * Random.Range(0.5f, Reach - 0.2f); _spotAt = Time.time + 6; break;
             case "tug": Pose(null); _spot = Anchor + (key == 5 ? Fx.Flat(p - Anchor).normalized : dir) * (Reach - 0.2f); _spotAt = Time.time + 6; break;
-            case "look": _an.SetInteger("LookDir", Random.Range(0, 3)); Face(_look); Pose("LookAround"); break;
+            case "look": SetInt("LookDir", Random.Range(0, 3)); Face(_look); Pose("LookAround"); break;
             default: Pose(_doing); if (!near) Face(_look); break;
         }
     }
@@ -325,6 +480,11 @@ public class Captive
         var follow = R.Order == Order.Follow;
         if (R.Order != Order.Gather || _task == 0) { if (Fight(follow ? Leader.position : Anchor, R.Order switch { Order.Follow => 14, Order.Guard => 18, _ => 8 })) return; }
         else if (_enemy) _enemy = null;
+        if (Night && R.Order is Order.Stay or Order.Gather && _task == 0)
+        {
+            if (Move(Anchor, 0.5f, 2f)) { Pose("Sleep"); _poseAt = 0; }
+            return;
+        }
         switch (R.Order)
         {
             case Order.Follow: Follow(); break;
@@ -337,6 +497,10 @@ public class Captive
                 break;
         }
     }
+
+    static bool Night => Camp.Hour is >= 21 or < 6;
+
+    public bool Asleep => _pose == "Sleep";
 
     void Follow()
     {
@@ -425,7 +589,7 @@ public class Captive
         }
         if (!_enemy)
         {
-            if (_hitAt > 0) { _hitAt = 0; _an.SetBool("Attack", false); }
+            if (_hitAt > 0) { _hitAt = 0; Set("Attack", false); }
             return false;
         }
         Pose(null);
@@ -434,10 +598,10 @@ public class Captive
         if (_hitAt > 0 && Time.time >= _hitAt)
         {
             _hitAt = 0;
-            _an.SetBool("Attack", false);
+            Set("Attack", false);
             if (d < 2.6f)
             {
-                _enemy.DamageActor(Random.Range(18f, 28f), true);
+                _enemy.DamageActor(Random.Range(18f, 28f) * Hit, true);
                 Fx.Sound(Fx.Hit, e + Vector3.up * 1.2f);
             }
         }
@@ -446,8 +610,8 @@ public class Captive
         Face(e);
         if (Time.time > _nextAttack)
         {
-            _an.SetInteger("AttackType", Random.Range(2, 4));
-            _an.SetBool("Attack", true);
+            SetInt("AttackType", Random.Range(2, 4));
+            Set("Attack", true);
             _hitAt = Time.time + 0.45f;
             _nextAttack = Time.time + 1.6f;
         }
@@ -491,14 +655,14 @@ public class Captive
         if (d.magnitude <= stop)
         {
             _an.SetFloat("Speed", 0);
-            _an.SetBool("Limping", R.Stage <= Stage.Tied);
+            Set("Limping", R.Stage <= Stage.Tied);
             _stuck = 0;
             return true;
         }
         if (_posed) { Pose(null); _poseAt = 0; Settle(); }
         if (_stuck > 0 && Time.time > _detour) { _detour = Time.time + 2f; _side = -_side; }
         A._goalRotation = Quaternion.LookRotation(Time.time < _detour ? Quaternion.Euler(0, 75 * _side, 0) * d : d);
-        _an.SetBool("Limping", R.Stage <= Stage.Tied && speed < 0.6f);
+        Set("Limping", R.Stage <= Stage.Tied && speed < 0.6f);
         _an.SetFloat("Speed", speed);
         return false;
     }
@@ -511,10 +675,12 @@ public class Captive
 
     public void Pose(string b)
     {
-        if (_pose == b || !_an) return;
-        if (_pose != null) _an.SetBool(_pose, false);
+        if (!_an) return;
+        b = Has(b);
+        if (_pose == b) return;
+        if (_pose != null) Set(_pose, false);
         _pose = b;
-        if (b != null) { _an.SetBool(b, true); _posed = true; }
+        if (b != null) { Set(b, true); _posed = true; }
     }
 
     void Settle()
@@ -558,7 +724,7 @@ public class Captive
         _scareUntil = Time.time + 2.5f;
         _mood = -1;
         Pose("BackAwayScared");
-        _an.SetBool("ScaredFace", true);
+        Set("ScaredFace", true);
         Voice("freakout", 3);
     }
 
@@ -603,6 +769,7 @@ public class Captive
         if (id == 0 || !_hand) return;
         _carry = Fx.Model(id, 1, _hand);
         _carry.localPosition = Vector3.zero;
+        _clean = Time.time + 1;
     }
 
     public void Tie(Collider post)
@@ -649,6 +816,7 @@ public class Captive
 
     public void Late()
     {
+        if (_clean > 0 && Time.time > _clean) Clean();
         if (A && _head && R.Stage != Stage.Escaped && !Leaving)
         {
             var eye = LocalPlayer.MainCamTr.position;
@@ -675,6 +843,7 @@ public class Captive
     {
         Hush();
         Carry(0);
+        Unarm();
         if (_line) Object.Destroy(_line.gameObject);
         _line = null;
     }
@@ -688,8 +857,8 @@ public class Captive
         if (!A) return;
         Pose(null);
         _an.speed = 1;
-        _an.SetBool("Limping", false);
-        _an.SetBool("Attack", false);
+        Set("Limping", false);
+        Set("Attack", false);
         _an.SetFloat("Speed", 0);
         Leaving = false;
     }

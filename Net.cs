@@ -11,7 +11,7 @@ namespace Captives;
 // and send their actions to the host. Each player's own inventory is changed on their own side.
 public class Net : Packets.NetEvent
 {
-    public enum Req : byte { Bind, Rebind, Tag, Collect, Order, Lead, Tie, Intimidate, Head, Feed }
+    public enum Req : byte { Bind, Rebind, Tag, Collect, Order, Lead, Tie, Intimidate, Head, Feed, Give }
 
     const byte Snapshot = 1, Request = 2, Status = 3, Sound = 4, Voice = 5, Say = 6, Give = 7;
 
@@ -70,7 +70,7 @@ public class Net : Packets.NetEvent
 
     void SendSnapshot()
     {
-        var p = NewPacket(8 + Camp.All.Count * 120 + DownedIds.Count * 8, GlobalTargets.Others);
+        var p = NewPacket(8 + Camp.All.Count * 130 + DownedIds.Count * 8, GlobalTargets.Others);
         var w = p.Packet;
         w.WriteByte(Snapshot);
         w.WriteByte((byte)Camp.All.Count);
@@ -95,6 +95,12 @@ public class Net : Packets.NetEvent
         }
         w.WriteByte((byte)DownedIds.Count);
         foreach (var id in DownedIds) w.WriteULong(id);
+        // 1.6.0, after the 1.5 fields: weapon and armour per captive, in the same order.
+        foreach (var c in Camp.All)
+        {
+            w.WriteInt(c.R.Weapon);
+            w.WriteByte((byte)(c.R.Armor + 1));
+        }
         Send(p);
     }
 
@@ -234,6 +240,7 @@ public class Net : Packets.NetEvent
     {
         var n = r.ReadByte();
         var seen = new HashSet<int>();
+        var order = new List<Captive>();
         for (var i = 0; i < n; i++)
         {
             var actor = r.ReadULong();
@@ -241,6 +248,7 @@ public class Net : Packets.NetEvent
             var c = Camp.All.FirstOrDefault(x => x.R.Id == id);
             if (c == null) Camp.All.Add(c = new Captive(new Rec { Id = id }));
             seen.Add(id);
+            order.Add(c);
             var rec = c.R;
             rec.Name = r.ReadString();
             rec.Stage = (Stage)r.ReadByte();
@@ -269,6 +277,13 @@ public class Net : Packets.NetEvent
         Downed.Clear();
         var d = r.ReadByte();
         for (var i = 0; i < d; i++) Downed.Add(r.ReadULong());
+        foreach (var c in order)
+        {
+            c.R.Weapon = r.ReadInt();
+            c.R.Armor = r.ReadByte() - 1;
+            c.Arm();
+            c.Dress();
+        }
     }
 
     static void WriteV(UdpPacket w, Vector3 v)
