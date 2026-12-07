@@ -30,13 +30,23 @@ Press **E** on a thrall to raise your **tactipad** and pick an order, the same w
 | Gather | Search for sticks and rocks within 25 m and bring them back. They fill a storage within 30 m first, otherwise they carry a pile. Press **E** on them to take it (works in any order, e.g. after telling them to Wait) |
 | Guard here | Stand watch and attack intruders within 18 m, then return to the post |
 | Set free | They leave after 10 seconds and hand back the weapon you gave them. Pick another order before that to keep them |
-| Give items | Opens the give-item bag with your food, melee weapons and armour |
+| Give items | Opens the give-item bag with your food, crafted axe and club, and armour |
 
 ### Weapons and armour
 
-Hand a thrall a melee weapon and they carry it in their hand and hit much harder with it: a knife, bone, club or torch, a machete or spear, an axe (modern, tactical or fire axe) or a katana, each stronger than the last. Give them another weapon and the old one comes back to you.
+Hand a thrall a melee weapon and they carry it in their hand and hit much harder with it. 15 weapons work, from weakest to strongest: a stick, a severed arm or leg, a knife, bone, club, torch or golf putter, a shovel, a machete or spear, an axe (modern, tactical or fire axe) or a katana. Give them another weapon and the old one comes back to you, and so does the weapon of a thrall you set free.
 
-Any armour you give them (leaf, bone, deer hide, tech, creepy or solafite) becomes two more pieces of the cannibals' own bone armour on their body, chest and head first, up to a full suit of 10 pieces. The armour takes hits for them and breaks piece by piece like a cannibal's.
+The give-item bag only has slots for the crafted axe and club. For any other weapon, **hold it in your hand, look at the thrall and press E** ("Arm <name>").
+
+![Every weapon a thrall can carry](screenshots/05-weapons.png)
+
+Any armour you give them (leaf, bone, deer hide, tech, creepy or solafite) becomes two more pieces of armour on their body, chest and head first, up to a full suit of 10 pieces. Each cannibal wears their own style, leaf or bone, men and women alike. The armour takes hits for them and breaks piece by piece like a cannibal's.
+
+![Armour from 0 to 10 pieces](screenshots/06-armour.png)
+
+![A squad of thralls](screenshots/03-squad.png)
+
+![Thralls fighting off cannibals](screenshots/04-fight.png)
 
 ### Sleep
 

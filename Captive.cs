@@ -130,7 +130,7 @@ public class Captive
     void Set(string b, bool on) { if (b != null && _params.Contains(b)) _an.SetBool(b, on); }
     void SetInt(string n, int v) { if (_params.Contains(n)) _an.SetInteger(n, v); }
 
-    static readonly Dictionary<string, string> Alt = new() { ["Pray"] = "Sit", ["IdleFidget"] = "CatchBreath", ["BackAwayScared"] = "Crouch", ["TauntFullbody"] = "Taunt", ["LookAround"] = "IdleLook", ["IdleLook"] = "CatchBreath", ["InjuredSit"] = "Sit" };
+    static readonly Dictionary<string, string> Alt = new() { ["Pray"] = "Sit", ["IdleFidget"] = "CatchBreath", ["BackAwayScared"] = "Crouch", ["TauntFullbody"] = "Taunt", ["LookAround"] = "IdleLook", ["IdleLook"] = "CatchBreath", ["InjuredSit"] = "Sit", ["CatchBreath"] = "IdleFidget", ["InvestigateBush"] = "Crouch" };
 
     string Has(string b)
     {
@@ -152,19 +152,26 @@ public class Captive
 
     // ---- weapons ----
 
-    // Supported weapons: is the model's long axis Z (else Y), where the hand holds it along that axis, roll, damage multiplier.
-    public static readonly Dictionary<int, (bool z, float grip, float roll, float hit)> Weapons = new()
+    // Supported weapons: how the model turns so its long axis runs out of the fist, where the hand holds it
+    // along that axis, and the damage multiplier.
+    static readonly Vector3 Y = Vector3.zero, Z = new(-90, 0, 0), X = new(0, 0, -90);
+    public static readonly Dictionary<int, (Vector3 turn, float grip, float hit)> Weapons = new()
     {
-        [380] = (false, -0.02f, 0, 1.3f), // combat knife
-        [405] = (true, -0.14f, 0, 1.4f), // bone
-        [477] = (false, -0.27f, 0, 1.4f), // crafted club
-        [503] = (true, -0.25f, 0, 1.4f), // torch
-        [359] = (true, 0f, 0, 1.6f), // machete
-        [474] = (true, -0.3f, 0, 1.6f), // crafted spear
-        [356] = (false, -0.11f, 0, 1.7f), // modern axe
-        [379] = (true, -0.05f, 0, 1.7f), // tactical axe
-        [431] = (false, -0.11f, 0, 1.9f), // fire axe
-        [367] = (false, -0.1f, 0, 2.0f), // katana
+        [392] = (Z, -0.45f, 1.2f), // stick
+        [480] = (X, -0.1f, 1.2f), // severed arm
+        [481] = (X, -0.15f, 1.3f), // severed leg
+        [380] = (Y, -0.02f, 1.3f), // combat knife
+        [405] = (Z, -0.14f, 1.4f), // bone
+        [477] = (Y, -0.27f, 1.4f), // crafted club
+        [503] = (Z, -0.25f, 1.4f), // torch
+        [525] = (new(180, 0, 0), -0.45f, 1.4f), // golf putter: its model points the other way
+        [485] = (Z, -0.35f, 1.5f), // shovel
+        [359] = (Z, 0f, 1.6f), // machete
+        [474] = (Z, -0.3f, 1.6f), // crafted spear
+        [356] = (Y, -0.11f, 1.7f), // modern axe
+        [379] = (Z, -0.05f, 1.7f), // tactical axe
+        [431] = (Y, -0.11f, 1.9f), // fire axe
+        [367] = (Y, -0.1f, 2.0f), // katana
     };
 
     // The cannibal weapon bone's pose in the left hand (female bodies have no weapon bone).
@@ -184,7 +191,7 @@ public class Captive
         _grip.localPosition = GripPos;
         _grip.localRotation = Quaternion.Euler(GripRot);
         _weapon = Fx.Model(R.Weapon, 1, _grip);
-        _weapon.localRotation = Quaternion.Euler(0, w.roll, 0) * (w.z ? Quaternion.Euler(-90, 0, 0) : Quaternion.identity);
+        _weapon.localRotation = Quaternion.Euler(w.turn);
         _weapon.localPosition = new Vector3(0, -w.grip, 0);
         _clean = Time.time + 1;
     }
@@ -230,10 +237,21 @@ public class Captive
         return n;
     }
 
+    // A piece that soaks a whole hit breaks with no health lost, so Hurt() never sees it: recount after any break.
+    [HarmonyLib.HarmonyPatch(typeof(Sons.Wearable.Armour.NpcArmourSystem), nameof(Sons.Wearable.Armour.NpcArmourSystem.Sons_Ai_Vail_IArmorSystem_BreakArmorSlot))]
+    static class PieceBroke
+    {
+        static void Postfix(Sons.Wearable.Armour.NpcArmourSystem __instance)
+        {
+            foreach (var c in Camp.All) if (c.R.Armor > 0 && c.Suit is { } s && s.Pointer == __instance.Pointer) c._recount = Time.time + 1;
+        }
+    }
+
     public void AddArmor()
     {
         R.Armor = Mathf.Min(ArmorMax, (R.Armor < 0 ? Pieces() : R.Armor) + ArmorPerItem);
         Dress();
+        if (A && Pieces() < R.Armor) _shownArmor = R.Armor = Pieces();
     }
 
     // Shows exactly R.Armor pieces (the game's own creepy armour, so hits still break them).
@@ -244,7 +262,8 @@ public class Captive
         var ar = Suit;
         try
         {
-            A.SetArmorLevel(1, R.Id);
+            // Only add the missing pieces and switch off the extras. SetArmorLevel would destroy the pieces already
+            // worn at the end of the frame, after this loop had counted them as on.
             for (var k = 0; k < ArmorMax; k++)
             {
                 var inf = ar._armourSlots[ArmorOrder[k]];
@@ -253,9 +272,14 @@ public class Captive
                 if (k < R.Armor && !on)
                 {
                     var slot = inf._slot.GetComponent<Sons.Wearable.Armour.NpcArmourSlot>();
-                    if (!slot || slot._armorTierPieces == null || slot._armorTierPieces.Count == 0) continue;
-                    var tp = slot._armorTierPieces[0];
+                    // The lightest tier that has a model: regular cannibals keep an empty first tier.
+                    var tiers = slot ? slot._armorTierPieces : null;
+                    var ti = -1;
+                    for (var t = 0; tiers != null && t < tiers.Count && ti < 0; t++) if (tiers[t] != null && tiers[t].ArmourPiece) ti = t;
+                    if (ti < 0) continue;
+                    var tp = tiers[ti];
                     inf._slot.SetActive(true);
+                    tp.Enabled = true; // a tier the body didn't roll stays switched off and spawns nothing
                     slot.SpawnArmourPiece(tp);
                     if (!tp.PieceInstance) continue;
                     inf.SetupArmourPiece(tp.PieceInstance, ArmorOrder[k], ar._animationRoot);

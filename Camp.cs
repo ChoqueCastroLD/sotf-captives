@@ -177,6 +177,10 @@ public static class Camp
         {
             if (c.Waiting > 0 && rope) return (c.Chest, Rope, "Bind", () => { Hold(); Do(Net.Req.Rebind, c); });
             if (!c.R.Gps && inv.IsRightHandHolding(Locator)) return (c.Chest, Locator, "Attach GPS to " + c.R.Name, () => { inv.RemoveItem(Locator, 1, false, false, false, null, false); Do(Net.Req.Tag, c); });
+            // The give bag only has slots for the crafted axe and club, so any other weapon is handed over from the hand.
+            var held = inv.RightHandItem?._itemID ?? 0;
+            if (Captive.Weapons.ContainsKey(held) && Wants(c, held))
+                return (c.Chest, held, "Arm " + c.R.Name, () => { inv.RemoveItem(held, 1, false, false, false, null, false); Do(Net.Req.Give, c, held); if (Net.Client) c.R.Weapon = held; });
             if (food > 0 && (Hungry(c) || Wounded(c))) return (c.Chest, food, "Feed " + c.R.Name, () => Give(c));
             if (c.R.Stage == Stage.Thrall && c.Stash > 0) return (c.Chest, Captive.Stick, $"Take {c.R.Name}'s pile", () => { var (s, r) = Collect(c); Do(Net.Req.Collect, c, s, r); });
             if (c.R.Stage == Stage.Thrall) return (c.Chest, 0, $"{c.R.Name}: {Label(c.R.Order)}", () => Orders(c));
@@ -390,7 +394,10 @@ public static class Camp
         if (a.ClassId != VailActorClassId.Cannibal) return false;
         if (Kinds.TryGetValue(a.Pointer, out var ok)) return ok;
         var an = a.GetAnimator();
-        ok = a.ClassId == VailActorClassId.Cannibal && an && an.parameters.Any(p => p.name == "Limping") && an.parameters.Any(p => p.name == "Sit");
+        // Human-sized cannibals: men and muddy women limp, the other women share one controller without a limp.
+        // The biggest bodies (heavy, fat women) have neither and stay out.
+        ok = a.ClassId == VailActorClassId.Cannibal && an && an.parameters.Any(p => p.name == "Sit")
+            && (an.parameters.Any(p => p.name == "Limping") || an.runtimeAnimatorController && an.runtimeAnimatorController.name.StartsWith("FemaleCannibal"));
         Kinds[a.Pointer] = ok;
         return ok;
     }
