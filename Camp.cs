@@ -523,6 +523,28 @@ public static class Camp
         }
     }
 
+    // The player's traps know their own people: captives and thralls walk over them without setting them off.
+    [HarmonyLib.HarmonyPatch(typeof(Sons.Gameplay.Traps.BaseTrapController), nameof(Sons.Gameplay.Traps.BaseTrapController.IgnoreActor))]
+    static class TrapsIgnore
+    {
+        static void Postfix(VailActor actor, ref bool __result)
+        {
+            if (!__result && actor && Held(actor)) __result = true;
+        }
+    }
+
+    // (Some traps, like the bone maker, don't ask IgnoreActor: stopped where whoever stepped in is first seen.)
+    [HarmonyLib.HarmonyPatch(typeof(Sons.Gameplay.Traps.BaseTrapController), nameof(Sons.Gameplay.Traps.BaseTrapController.OnTrapTriggered))]
+    static class TrapsStepped
+    {
+        static bool Prefix(Collider obj)
+        {
+            if (All.Count == 0 || !obj) return true;
+            var a = obj.GetComponentInParent<VailActor>();
+            return !(a && Held(a));
+        }
+    }
+
     public static bool Hungry(Captive c) => c.R.Hunger >= (c.R.Stage == Stage.Thrall ? 60 : 25);
 
     public static bool Wounded(Captive c) => Net.Client ? c.Sore : c.A && c.A.GetHealth() < c.A.GetMaxHealth() - 1;

@@ -54,6 +54,7 @@ Captives and thralls don't stop you from sleeping next to them anymore. At night
 
 - Thralls get hungry. Press **E** with food in your inventory to hand them food, or use **Give items** on the tactipad. Fed thralls slowly heal.
 - Kelvin and Virginia leave your captives and thralls alone, and also a downed cannibal you can capture.
+- Your traps know your people: captives and thralls walk over them without setting them off. A trap that someone else sets off can still hurt a thrall standing too close.
 - Hit a captive and they flinch and cower. Kill them and they are gone for good.
 - If you let a thrall starve, their will comes back. At 50 % they **desert** and turn wild again.
 - Up to **5** captives and thralls at once. With 5, the rope icon no longer shows on downed cannibals. Each one has a name and a GPS marker.
