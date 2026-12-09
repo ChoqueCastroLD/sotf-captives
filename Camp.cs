@@ -41,7 +41,15 @@ public static class Camp
     static Transform _ui, _hint;
     static ReceiveItemsInteractionTrigger _give;
 
-    static bool Full => All.Count(x => x.R.Stage != Stage.Escaped) >= Max;
+    static bool Full
+    {
+        get
+        {
+            var n = 0;
+            foreach (var x in All) if (x.R.Stage != Stage.Escaped) n++;
+            return n >= Max;
+        }
+    }
     public static bool IsFull => Full;
 
     // Players: 0 (or Net.Me) is this machine's player, anything else a remote player's entity id.
@@ -158,7 +166,7 @@ public static class Camp
     {
         var (at, item, text, act) = LocalPlayer.IsInWorld ? Choose() : default;
         Fx.Prompt(ref _ui, at, item, text);
-        var d = text == null && LocalPlayer.IsInWorld && !Full ? Downed() ?? All.FirstOrDefault(x => x.Waiting > 0 && x.A)?.A : null;
+        var d = text == null && LocalPlayer.IsInWorld && !Full ? Downed() ?? Waiting()?.A : null;
         Fx.Prompt(ref _hint, d ? d.transform.position + Vector3.up * 0.4f : default, Rope, d ? "Bind" : null, "screen.iconOnly", 10f);
         if (act != null && InputSystem.InputMapping.@default.Take.WasPerformedThisFrame()) act();
     }
@@ -170,9 +178,12 @@ public static class Camp
         if (Ordering || Giving) return default;
         var inv = LocalPlayer.Inventory;
         var rope = inv.IsRightHandHolding(Rope);
-        var food = Food.FirstOrDefault(f => inv.AmountOf(f, false, false) > 0);
+        // Nothing to offer without a rope in hand or anyone in the camp: skip the per-frame looking around.
+        if (!rope && All.Count == 0) return default;
+        var food = 0;
+        foreach (var f in Food) if (inv.AmountOf(f, false, false) > 0) { food = f; break; }
         var t = Target();
-        var c = t ? All.FirstOrDefault(x => x.Owns(t)) : null;
+        var c = t ? Owner(t) : null;
         if (c != null && c.R.Stage != Stage.Escaped && !c.Leaving)
         {
             if (c.Waiting > 0 && rope) return (c.Chest, Rope, "Bind", () => { Hold(); Do(Net.Req.Rebind, c); });
@@ -187,12 +198,16 @@ public static class Camp
         }
         // Posts only matter with a tied captive or a bound one on the rope, so the overlap queries stay off otherwise.
         var top = default(Vector3);
-        var post = All.Any(x => x.R.Stage == Stage.Tied || rope && x.R.Stage == Stage.Bound) ? Post(out top) : null;
+        var any = false;
+        foreach (var x in All) if (x.R.Stage == Stage.Tied || rope && x.R.Stage == Stage.Bound) { any = true; break; }
+        var post = any ? Post(out top) : null;
         if (post)
         {
-            var tied = All.FirstOrDefault(x => x.R.Stage == Stage.Tied && Fx.Flat(x.Anchor - top).magnitude < 1f);
+            Captive tied = null;
+            foreach (var x in All) if (x.R.Stage == Stage.Tied && Fx.Flat(x.Anchor - top).magnitude < 1f) { tied = x; break; }
             if (tied != null) return (top + Vector3.up * 0.2f, Rope, "Untie " + tied.R.Name, () => { inv.AddItem(Rope, 1, true, false, null); Hold(); Do(Net.Req.Lead, tied); });
-            var led = rope ? All.FirstOrDefault(x => x.R.Stage == Stage.Bound && x.A && Mine(x) && Vector3.Distance(x.Pos, top) < 10) : null;
+            Captive led = null;
+            if (rope) foreach (var x in All) if (x.R.Stage == Stage.Bound && x.A && Mine(x) && Vector3.Distance(x.Pos, top) < 10) { led = x; break; }
             var at = post.bounds.center;
             if (led != null) return (top + Vector3.up * 0.2f, Rope, "Tie " + led.R.Name + " here", () => { inv.RemoveItem(Rope, 1, false, false, false, null, false); Do(Net.Req.Tie, led, v: at); });
         }
@@ -371,6 +386,19 @@ public static class Camp
 
     static VailActor FindDowned() => VailActorManager.GetActiveActors().ToArray().Where(a => a && !a.IsDead() && Capturable(a) && Subdued(a) && !Held(a) && Vector3.Distance(a.transform.position, LocalPlayer.Transform.position) < 10).OrderBy(a => Vector3.Distance(a.transform.position, LocalPlayer.Transform.position)).FirstOrDefault();
 
+    // Plain loops: these run every frame.
+    static Captive Owner(VailActor a)
+    {
+        foreach (var x in All) if (x.Owns(a)) return x;
+        return null;
+    }
+
+    static Captive Waiting()
+    {
+        foreach (var x in All) if (x.Waiting > 0 && x.A) return x;
+        return null;
+    }
+
     public static VailActor Target()
     {
         var cam = LocalPlayer.MainCamTr;
@@ -379,7 +407,7 @@ public static class Camp
         foreach (var a in VailActorManager.GetActiveActors())
         {
             if (!a || a.ClassId != VailActorClassId.Cannibal || a.IsDead()) continue;
-            var c = All.FirstOrDefault(x => x.Owns(a));
+            var c = Owner(a);
             var p = c != null ? Vector3.Lerp(a.transform.position, c.Head, 0.65f) : a.transform.position + Vector3.up * (a.IsDying() ? 0.4f : 1.1f);
             var to = p - cam.position;
             if (to.magnitude > 4.5f) continue;
@@ -519,7 +547,12 @@ public static class Camp
     {
         static void Postfix(VailActor __instance, IStimuli stimuli, ref bool __result)
         {
-            if (__result && __instance.ClassId == VailActorClassId.Other && stimuli?.TryCast<MonoBehaviourStimuli>() is { } s && s.ParentActor is { } a && (Held(a) || !Full && Capturable(a) && Subdued(a))) __result = false;
+            // On an error the game's answer stands.
+            try
+            {
+                if (__result && __instance.ClassId == VailActorClassId.Other && stimuli?.TryCast<MonoBehaviourStimuli>() is { } s && s.ParentActor is { } a && (Held(a) || !Full && Capturable(a) && Subdued(a))) __result = false;
+            }
+            catch (Exception e) { Captives.Once(e); }
         }
     }
 

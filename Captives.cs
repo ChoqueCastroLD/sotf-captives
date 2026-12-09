@@ -33,7 +33,13 @@ public class Captives : SonsMod, ICustomSaveable<Data>
     static void Safe(Action a)
     {
         try { a(); }
-        catch (Exception e) { if (Seen.Add(e.Message)) RLog.Error("[Captives] " + e); }
+        catch (Exception e) { Once(e); }
+    }
+
+    // Logs each distinct error once.
+    internal static void Once(Exception e)
+    {
+        if (Seen.Add(e.Message)) RLog.Error("[Captives] " + e);
     }
 
     [HarmonyPatch(typeof(VailActor), nameof(VailActor.ChooseNextAction))]
@@ -41,9 +47,14 @@ public class Captives : SonsMod, ICustomSaveable<Data>
     {
         static bool Prefix(VailActor __instance, ref bool __result)
         {
-            if (!Camp.Held(__instance) || __instance.GetHealth() <= 0) return true;
-            __result = false;
-            return false;
+            // On an error the game thinks as usual.
+            try
+            {
+                if (!Camp.Held(__instance) || __instance.GetHealth() <= 0) return true;
+                __result = false;
+                return false;
+            }
+            catch (Exception e) { Once(e); return true; }
         }
     }
 
