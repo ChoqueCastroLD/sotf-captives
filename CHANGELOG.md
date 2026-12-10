@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.7.1
+- Untying a captive to lead it no longer leaves a rope-sliding sound playing at the spot forever. It now plays a short rope sound once.
+
 ## 1.7.0
 - Fixed: a solafite-plated weapon given to a thrall came back unplated when you swapped it for another one. The plating now stays with the weapon, through saves too.
 - Works on dedicated servers: install it on the server and on every player. Before, the server could crash while loading the mod, and captives never moved or showed up for the players.

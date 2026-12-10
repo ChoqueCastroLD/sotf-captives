@@ -14,7 +14,8 @@ namespace Captives;
 public static class Fx
 {
     public const string RopeBind = "event:/player/foley/new_pickups/pickup_rope";
-    public const string RopeSlide = "event:/player/foley/climb/rope_slide";
+    // rope_slide is a looping event: played as a one-shot it never stops. build_rope is a short one-shot.
+    public const string RopeSlide = "event:/SotF Events/player sounds/Build Sounds/build_rope";
     public const string Hammer = "event:/player/build/hammer";
     public const string Drop = "event:/player/build/place_item_on_rack";
     public const string Snap = "event:/player/actions/impacts/axe_rope";
