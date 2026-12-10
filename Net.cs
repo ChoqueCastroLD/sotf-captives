@@ -13,7 +13,7 @@ public class Net : Packets.NetEvent
 {
     public enum Req : byte { Bind, Rebind, Tag, Collect, Order, Lead, Tie, Intimidate, Head, Feed, Give }
 
-    const byte Snapshot = 1, Request = 2, Status = 3, Sound = 4, Voice = 5, Say = 6, Give = 7;
+    const byte Snapshot = 1, Request = 2, Status = 3, Sound = 4, Voice = 5, Say = 6, Give = 7, Area = 8, GivePlated = 9;
 
     public static readonly Net Event = new();
     public override string Id => "Captives_Net";
@@ -22,7 +22,7 @@ public class Net : Packets.NetEvent
     public static bool Client => BoltNetwork.isClient;
 
     // A player is their BoltEntity id, the same on every machine. 0 is the host's own player.
-    public static ulong Me => Online && LocalPlayer.Transform && LocalPlayer.Transform.GetComponent<BoltEntity>() is { } e ? e.networkId.PackedValue : 0;
+    public static ulong Me => !Camp.Ds && Online && LocalPlayer.Transform && LocalPlayer.Transform.GetComponent<BoltEntity>() is { } e ? e.networkId.PackedValue : 0;
 
     public static ulong IdOf(Component c) => c && c.GetComponent<BoltEntity>() is { } e && e.isAttached ? e.networkId.PackedValue : 0;
 
@@ -61,10 +61,16 @@ public class Net : Packets.NetEvent
     // A client holding the rope says so twice a second; silence for 1.5 s counts as letting go.
     public static bool HoldsRope(ulong player) => RopeSeen.TryGetValue(player, out var t) && Time.time - t < 1.5f;
 
+    // 1.7.0: the cave or bunker each client is in, so their captives follow them in.
+    static readonly Dictionary<ulong, int> Areas = new();
+    public static int AreaOf(ulong player) => Areas.GetValueOrDefault(player);
+
     public static void Clear()
     {
         DownedIds.Clear();
         RopeSeen.Clear();
+        Areas.Clear();
+        _sentArea = -1;
         _sentAny = false;
     }
 
@@ -136,12 +142,16 @@ public class Net : Packets.NetEvent
         Event.Send(p);
     }
 
-    // Puts an item in one player's inventory.
-    public static void GiveTo(ulong player, int item, int count)
+    // Puts an item in one player's inventory (or at their feet if they can't carry it).
+    public static void GiveTo(ulong player, int item, int count, bool plated = false)
     {
-        if (player == 0 || player == Me || !Online) { LocalPlayer.Inventory.AddItem(item, count, true, false, null); return; }
+        if (player == 0 || player == Me || !Online)
+        {
+            if (!Camp.Ds) Camp.GiveBack(item, count, plated);
+            return;
+        }
         var p = Event.NewPacket(20, GlobalTargets.Others);
-        p.Packet.WriteByte(Give);
+        p.Packet.WriteByte(plated ? GivePlated : Give);
         p.Packet.WriteULong(player);
         p.Packet.WriteInt(item);
         p.Packet.WriteInt(count);
@@ -159,6 +169,23 @@ public class Net : Packets.NetEvent
         _nextStatus = Time.time + 0.5f;
         var p = Event.NewPacket(4, GlobalTargets.OnlyServer);
         p.Packet.WriteByte(Status);
+        Event.Send(p);
+    }
+
+    static int _sentArea = -1;
+    static float _areaAt;
+
+    // Says which cave this player is in when it changes (and every few seconds, in case a packet was lost).
+    public static void ClientArea()
+    {
+        var a = (int)Sons.Areas.CaveEntranceManager.CurrentAreaMask;
+        if (a == _sentArea && Time.time < _areaAt) return;
+        if (a == 0 && _sentArea <= 0 && Camp.All.Count == 0) { _sentArea = 0; return; }
+        _sentArea = a;
+        _areaAt = Time.time + 3;
+        var p = Event.NewPacket(8, GlobalTargets.OnlyServer);
+        p.Packet.WriteByte(Area);
+        p.Packet.WriteInt(a);
         Event.Send(p);
     }
 
@@ -195,6 +222,12 @@ public class Net : Packets.NetEvent
                 if (player != 0) Camp.Handle(req, player, target, a, b, v);
                 break;
             }
+            case Area when !Client:
+            {
+                var a = packet.ReadInt();
+                if (PlayerOf(from) is var who and > 0) Areas[who] = a;
+                break;
+            }
             case Status when !Client:
                 if (PlayerOf(from) is var sender and > 0) RopeSeen[sender] = Time.time;
                 break;
@@ -216,12 +249,12 @@ public class Net : Packets.NetEvent
                 if (to == Me) Fx.Say(text);
                 break;
             }
-            case Give:
+            case Give or GivePlated:
             {
                 var to = packet.ReadULong();
                 var item = packet.ReadInt();
                 var count = packet.ReadInt();
-                if (to == Me && LocalPlayer.Inventory) LocalPlayer.Inventory.AddItem(item, count, true, false, null);
+                if (to == Me) Camp.GiveBack(item, count, kind == GivePlated);
                 break;
             }
         }

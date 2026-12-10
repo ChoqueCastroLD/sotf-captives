@@ -109,10 +109,13 @@ public static class Fx
         }
     }
 
-    public static Vector3 Ground(Vector3 p)
+    // from: the height to look down from (default 4 m above p).
+    public static Vector3 Ground(Vector3 p, float? from = null)
     {
-        foreach (var h in Physics.RaycastAll(p + Vector3.up * 4, Vector3.down, 30, ~0, QueryTriggerInteraction.Ignore).OrderBy(h => h.distance))
-            if (!h.collider.transform.IsChildOf(LocalPlayer.Transform) && !h.collider.GetComponentInParent<Sons.Ai.Vail.VailActor>()) return h.point;
+        var start = from is { } y ? new Vector3(p.x, y, p.z) : p + Vector3.up * 4;
+        var me = LocalPlayer.Transform;
+        foreach (var h in Physics.RaycastAll(start, Vector3.down, 30, ~0, QueryTriggerInteraction.Ignore).OrderBy(h => h.distance))
+            if ((!me || !h.collider.transform.IsChildOf(me)) && !h.collider.GetComponentInParent<Sons.Ai.Vail.VailActor>()) return h.point;
         return p;
     }
 

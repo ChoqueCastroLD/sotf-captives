@@ -2,9 +2,10 @@
   "id": "Captives",
   "name": "Captives",
   "author": "sotf-mods.com",
-  "version": "1.6.3",
+  "version": "1.7.0",
   "description": "Knock down or stun cannibals, bind them with rope, lead them on a leash, break their will and turn them into thralls that follow, guard, fight and gather for your camp. Thralls can carry weapons and wear armour.",
   "loaderVersion": "0.8.6",
   "type": "Mod",
-  "url": "https://sotf-mods.com/"
+  "url": "https://sotf-mods.com/",
+  "platform": "Universal"
 }

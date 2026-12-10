@@ -22,6 +22,10 @@ public class Rec
     // 1.6.0: the weapon given to a thrall (0 = none) and how many armour pieces it wears (-1 = the body's own armour).
     public int Weapon;
     public int Armor = -1;
+    // 1.7.0: the area it is in (0 = the surface, otherwise the game's cave or bunker AreaMask).
+    public int Area;
+    // 1.7.0: the given weapon was solafite-plated (it comes back plated).
+    public bool WeaponPlated;
 }
 
 public class Captive
@@ -38,7 +42,7 @@ public class Captive
     public int CarryId;
     public bool Sore;
     float _carryOff;
-    Transform Leader => Camp.Player(Owner) ?? LocalPlayer.Transform;
+    Transform Leader => Camp.Player(Owner) is { } t && t ? t : Camp.Nearest(A ? Pos : Anchor);
     Vector3 NearestPlayer => Camp.Nearest(Pos).position;
     float _lookW, _hitWill, _headAt;
     static readonly int HitsIdle = Animator.StringToHash("HitsDefaultPassthrough");
@@ -54,8 +58,9 @@ public class Captive
     Transform _carry;
     Collider _post;
     int _postMiss;
-    FMOD.FMOD_AnimationEventHandler _fmod;
-    string _voice;
+    FMOD.Studio.EventInstance _voiceE;
+    static float _lastIdle;
+    float _lastVoice = -999, _keepAt;
     float _hp = -1, _hitOff, _hurtUntil, _scareUntil, _voiceEnd, _postAt;
     VailActor _enemy;
     string _pose;
@@ -109,7 +114,6 @@ public class Captive
 
     void Bones(VailActor a)
     {
-        _fmod = null;
         A = a;
         _an = a.GetAnimator();
         _hits = _an ? _an.GetLayerIndex("Hits") : -1;
@@ -177,7 +181,7 @@ public class Captive
     // The cannibal weapon bone's pose in the left hand (female bodies have no weapon bone).
     public static Vector3 GripPos = new(-0.095f, -0.035f, 0.009f), GripRot = new(72.8f, 307f, 348.6f);
 
-    public float Hit => Weapons.TryGetValue(R.Weapon, out var w) ? w.hit : 1;
+    public float Hit => (Weapons.TryGetValue(R.Weapon, out var w) ? w.hit : 1) * (R.WeaponPlated ? 1.25f : 1);
 
     public void Arm()
     {
@@ -367,15 +371,32 @@ public class Captive
         }
         if (Time.time > _voiceAt)
         {
-            _voiceAt = Time.time + Random.Range(18f, 40f);
-            if (!_enemy) Voice(Asleep ? "idle_sleeping" : R.Stage == Stage.Thrall ? "idle_calm_exhales" : R.Stage == Stage.Tied && _cry != null ? _cry : "idle_in_noose_trap");
+            _voiceAt = Time.time + Random.Range(IdleMin, IdleMax) / Mathf.Max(0.1f, Config.Chatter);
+            // At most one idle sound in the whole camp every few seconds, and none while fighting.
+            if (!_enemy && Config.Chatter > 0.01f && Time.time > _lastIdle + IdleGap) { _lastIdle = Time.time; Voice(IdleVoice()); }
         }
+    }
+
+    public static float IdleMin = 60, IdleMax = 130, IdleGap = 12, MoodGap = 30;
+
+    // What they sound like says how they feel about you.
+    string IdleVoice()
+    {
+        if (Asleep) return "idle_sleeping";
+        return R.Stage switch
+        {
+            // A fed thrall just breathes. One going hungry gets restless, then growls: a warning before it walks off.
+            Stage.Thrall => R.Will >= 35 ? "stalk_player_growl" : R.Will >= 15 || R.Hunger >= 100 ? "idle_aggressive_exhales" : "idle_calm_exhales",
+            Stage.Tied when _cry != null => _cry,
+            // On the rope: defiant while its will is strong, straining in the middle, worn out and quiet near breaking.
+            _ => R.Will > 66 ? "idle_aggressive_exhales" : R.Will > 33 ? "idle_in_noose_trap" : "idle_calm_exhales",
+        };
     }
 
     void Needs(float hours)
     {
         if (hours <= 0) return;
-        R.Hunger = Mathf.Min(100, R.Hunger + hours * 100 / 30f);
+        R.Hunger = Config.Hunger ? Mathf.Min(100, R.Hunger + hours * 100 / 30f) : 0;
         switch (R.Stage)
         {
             case Stage.Bound or Stage.Tied when !Leaving:
@@ -453,7 +474,7 @@ public class Captive
         if (!Move(_spot, 0.5f, 0.2f) && Time.time < _spotAt) return;
         _spot = default;
         _an.SetFloat("Speed", 0);
-        if (_doing == "tug") { Face(Anchor + (Pos - Anchor) * 2); Pose("IdleFidget"); Voice("idle_in_noose_trap"); }
+        if (_doing == "tug") { Face(Anchor + (Pos - Anchor) * 2); Pose("IdleFidget"); if (Config.Chatter > 0.01f && Time.time > _lastVoice + MoodGap) Voice("idle_in_noose_trap"); }
         else Face(near ? p : _look);
     }
 
@@ -475,7 +496,7 @@ public class Captive
         var (acts, voice) = Moods[key];
         _doing = acts[Random.Range(0, acts.Length)];
         _cry = voice;
-        _voiceAt = Mathf.Min(_voiceAt, Time.time + Random.Range(0.5f, 3f));
+        if (near && Config.Chatter > 0.01f && Time.time > _lastVoice + MoodGap) _voiceAt = Mathf.Min(_voiceAt, Time.time + Random.Range(0.5f, 3f));
         var dir = Quaternion.Euler(0, Random.Range(0, 360f), 0) * Vector3.forward;
         _look = Pos + dir * 5;
         switch (_doing)
@@ -766,16 +787,19 @@ public class Captive
     bool Seen()
     {
         bool By(Vector3 eye, Vector3 forward) => (Pos - eye).magnitude < 80 && Vector3.Dot(forward, (Pos - eye).normalized) > 0.35f;
-        var cam = LocalPlayer.MainCamTr;
+        var cam = Camp.Ds ? null : LocalPlayer.MainCamTr;
         var t = Leader;
-        return By(cam.position, cam.forward) || t != LocalPlayer.Transform && By(t.position + Vector3.up * 1.6f, t.forward);
+        return cam && By(cam.position, cam.forward) || t && t != Camp.Self && By(t.position + Vector3.up * 1.6f, t.forward);
     }
 
     Vector3 Behind(float d)
     {
         var t = Leader;
-        var forward = t == LocalPlayer.Transform ? LocalPlayer.MainCamTr.forward : t.forward;
-        return Fx.Ground(t.position - Fx.Flat(forward).normalized * d);
+        if (!t) return Anchor;
+        var forward = t == Camp.Self && LocalPlayer.MainCamTr ? LocalPlayer.MainCamTr.forward : t.forward;
+        // In a cave the ground is found from the leader's height, not from above (that could land on the hill over it).
+        var p = t.position - Fx.Flat(forward).normalized * d;
+        return R.Area != 0 ? Fx.Ground(p, t.position.y + 1.5f) : Fx.Ground(p);
     }
 
     void Teleport(Vector3 p)
@@ -812,9 +836,57 @@ public class Captive
 
     public void Dismiss() => _until = Time.time + 10;
 
+    public string WorldInfo => World is { } w ? $"{(Sons.Areas.AreaMask)w._areaMask} move={w._moveToDest} at={w.Position()}" : "-";
+
+    bool Follows => R.Stage == Stage.Bound || R.Stage == Stage.Thrall && R.Order == Order.Follow;
+
+    // Host, twice a second. The world simulation only knows the captive as one of its own cannibals: out of sight
+    // it would send it on its own errands, back to where it was caught, and it drops anyone not in the players'
+    // cave. So a follower goes into the same cave or bunker as its leader, and an unseen captive is held where the
+    // camp wants it: behind its leader, or at its spot.
+    public void Keep()
+    {
+        if (Gone || Leaving || R.Stage == Stage.Escaped || Time.time < _keepAt) return;
+        _keepAt = Time.time + 0.5f;
+        var ws = World;
+        if (ws == null) return;
+        var follows = Follows;
+        var leader = follows ? Camp.Player(Owner) : null;
+        if (follows && leader) R.Area = Camp.AreaOf(Owner);
+        var area = (Sons.Areas.AreaMask)R.Area;
+        // The camp finds the ground itself: under an overhang or by a cave mouth the terrain is far above them.
+        ws._keepAboveTerrain = false;
+        if (ws._areaMask != area)
+        {
+            ws.SetAreaMask(area);
+            var graph = VailWorldSimulation.Instance().GetNavGraphMaskForArea(area, false);
+            if (A) A.SetNavGraphMask(graph);
+        }
+        if (A && A.GetWorldSimActor()?.UniqueId == R.Id) { _unseen = 0; return; }
+        ws._moveToDest = WorldSimActor.MoveToDest.None;
+        var p = Anchor;
+        if (follows && leader)
+        {
+            // Not while the leader flies or drives high above the ground: the follower waits for them to land.
+            p = Behind(4);
+            if (Mathf.Abs(p.y - leader.position.y) > 6) return;
+        }
+        if (p != default && (ws.Position() - p).sqrMagnitude > 4) ws.SetPosition(p);
+        // The world simulation won't bring a cannibal back inside or next to a player's base, and after a cave it may
+        // keep failing. A captive that should be standing right next to a player is brought back by hand.
+        var near = follows && leader ? leader : Camp.Nearest(ws.Position());
+        if (!near || (ws.Position() - near.position).sqrMagnitude > 40 * 40 || R.Area != (follows ? R.Area : Camp.AreaOf(Net.IdOf(near)))) { _unseen = 0; return; }
+        if ((_unseen += 0.5f) < 3) return;
+        _unseen = 0;
+        VailWorldSimulation.Instance().ConvertToRealActor(ws, out _, null, false, false);
+    }
+
+    float _unseen;
+
     public void Voice(string what, float secs = 4)
     {
         if (!A) return;
+        _lastVoice = Time.time;
         if (A._isFemale && what == "freakout") what = "scream_at_player_threaten";
         var who = A._isFemale ? "regular_female_01" : "regular_male_01";
         var path = $"event:/mutants/mutant_jack/{who}/{who}_{what}";
@@ -822,25 +894,32 @@ public class Captive
         Net.SendVoice(A, path, secs);
     }
 
+    // Played at the head and kept there while it lasts; only heard nearby, at the chosen volume (each player's own setting).
     public void PlayVoice(string path, float secs)
     {
-        if (!A) return;
-        if (!_fmod) _fmod = A.GetComponentInChildren<FMOD.FMOD_AnimationEventHandler>();
-        if (!_fmod) return;
+        if (!A || !Config.Voices || Config.Volume <= 0.01f) return;
+        _lastVoice = Time.time;
+        var cam = LocalPlayer.MainCamTr;
+        if (!cam || (Head - cam.position).sqrMagnitude > Hearing * Hearing) return;
         Hush();
+        _voiceE = Fx.PlayLocal(path, Head);
+        if (!_voiceE.isValid()) return;
+        _voiceE.setVolume(Config.Volume);
         _voiceEnd = Time.time + secs;
-        _fmod.playFMODEvent(_voice = path);
     }
+
+    public static float Hearing = 35;
 
     void Hush()
     {
-        if (_fmod && _voice != null) _fmod.stopFMODEvent(_voice);
-        _voice = null;
+        Fx.Stop(_voiceE);
+        _voiceE = default;
     }
 
     public void Late()
     {
         if (_clean > 0 && Time.time > _clean) Clean();
+        if (_voiceE.isValid() && A) _voiceE.set3DAttributes(FMODUnity.RuntimeUtils.To3DAttributes(Head));
         if (A && _head && R.Stage != Stage.Escaped && !Leaving)
         {
             var eye = LocalPlayer.MainCamTr.position;

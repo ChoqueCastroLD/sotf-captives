@@ -3,16 +3,18 @@ using RedLoader;
 using Sons.Ai.Vail;
 using SonsSdk;
 using SonsSdk.Attributes;
+using SUI;
 using UnityEngine;
 
 namespace Captives;
 
-public class Captives : SonsMod, ICustomSaveable<Data>
+public class Captives : SonsMod, ICustomSaveable<Data>, IOnBeforeLoadSaveReceiver
 {
     public Captives()
     {
-        HarmonyPatchAll = true;
-        OnWorldUpdatedCallback = () => Safe(Camp.Tick);
+        HarmonyPatchAll = false;
+        // (The SDK's in-world update needs a local player: a dedicated server ticks from OnUpdate once its world started.)
+        if (!RedLoader.Utils.LoaderEnvironment.IsDedicatedServer) OnWorldUpdatedCallback = () => Safe(Camp.Tick);
     }
 
     public string Name => "Captives";
@@ -20,12 +22,55 @@ public class Captives : SonsMod, ICustomSaveable<Data>
     public Data Save() => Camp.Saved;
     public void Load(Data data) => Camp.Reset(data);
 
+    protected override void OnInitializeMod()
+    {
+        Config.Init();
+        Patch();
+    }
+
+    // Each patch on its own, so one that fails (a method a server build lacks) cannot take the others down.
+    static void Patch()
+    {
+        var h = new HarmonyLib.Harmony("Captives");
+        foreach (var t in AccessTools.GetTypesFromAssembly(typeof(Captives).Assembly))
+        {
+            if (!t.GetCustomAttributes(typeof(HarmonyPatch), false).Any()) continue;
+            // Hooking BaseTrapController.IgnoreActor crashes a dedicated server at boot; there the OnTrapTriggered
+            // patch alone keeps traps off captives and thralls.
+            if (t == typeof(Camp.TrapsIgnore) && RedLoader.Utils.LoaderEnvironment.IsDedicatedServer) continue;
+            try { h.CreateClassProcessor(t).Patch(); }
+            catch (Exception e) { RLog.Error($"[Captives] patch {t.Name}: {e.Message}"); }
+        }
+    }
+
+    // A dedicated server never calls OnSdkInitialized: it sets up before its save loads, or when its world starts.
     protected override void OnSdkInitialized()
     {
+        SettingsRegistry.CreateSettings(this, null, typeof(Config));
+        Setup();
+    }
+
+    public void OnBeforeLoadSave() => Setup();
+
+    protected override void OnGameStart()
+    {
+        Setup();
+        _started = true;
+    }
+
+    static bool _started;
+
+    bool _setup;
+
+    void Setup()
+    {
+        if (_setup) return;
+        _setup = true;
         SonsSaveTools.Register(this);
         SonsSdk.Networking.Packets.Register(Net.Event);
         SdkEvents.OnSonsSceneInitialized.Subscribe(s => { if (s == ESonsScene.Title) Camp.Reset(null); });
-        GlobalEvents.OnLateUpdate.Subscribe(() => Safe(Camp.Late));
+        if (!RedLoader.Utils.LoaderEnvironment.IsDedicatedServer) GlobalEvents.OnLateUpdate.Subscribe(() => Safe(Camp.Late));
+        else GlobalEvents.OnUpdate.Subscribe(() => { if (_started) Safe(Camp.Tick); });
     }
 
     static readonly HashSet<string> Seen = new();
@@ -61,6 +106,6 @@ public class Captives : SonsMod, ICustomSaveable<Data>
     [DebugCommand("captives")]
     static void Status(string args)
     {
-        foreach (var c in Camp.All) RLog.Msg($"[Captives] {c.R.Name} #{c.R.Id} {c.R.Stage} {c.R.Order} will={c.R.Will:0} hunger={c.R.Hunger:0} pile={c.Stash} live={(bool)c.A}");
+        foreach (var c in Camp.All) RLog.Msg($"[Captives] {c.R.Name} #{c.R.Id} {c.R.Stage} {c.R.Order} will={c.R.Will:0} hunger={c.R.Hunger:0} pile={c.Stash} live={(bool)c.A} area={c.R.Area} ws={c.WorldInfo}");
     }
 }

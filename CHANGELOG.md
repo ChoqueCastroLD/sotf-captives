@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.7.0
+- Fixed: a solafite-plated weapon given to a thrall came back unplated when you swapped it for another one. The plating now stays with the weapon, through saves too.
+- Works on dedicated servers: install it on the server and on every player. Before, the server could crash while loading the mod, and captives never moved or showed up for the players.
+- Thralls following you and captives on your leash now go into caves and bunkers with you.
+- Fixed: thralls (and tied captives) walked back to where they were caught when you went into a cave or far away. They now stay where you left them, and followers catch up with you.
+- New settings: voices on/off, voice volume, how often they make idle sounds, and hunger on/off.
+- Their voices match how they feel: defiant, straining or worn out on the rope; calm when a thrall is fed, restless and growling when one is going hungry.
+- Much quieter: an idle sound every minute or two instead of every 20-40 seconds, never two at once from the camp, and only heard within about 35 m (fixed a voice that could be heard from anywhere).
+
 ## 1.6.3
 - Smoother performance: the camp prompts no longer look around every frame when you have no rope in hand and no captives.
 - More robust: an error in the captive AI or stimulus checks can no longer break the game's own cannibal thinking.

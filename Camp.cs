@@ -55,19 +55,27 @@ public static class Camp
     // Players: 0 (or Net.Me) is this machine's player, anything else a remote player's entity id.
     public static bool Mine(Captive c) => c.Owner == 0 || c.Owner == Net.Me;
 
-    public static Transform Player(ulong id) => id == 0 || id == Net.Me ? LocalPlayer.Transform : Net.Find<Transform>(id);
+    // A dedicated server plays no one (its hidden stand-in player at the spawn point is not a player).
+    public static bool Ds => RedLoader.Utils.LoaderEnvironment.IsDedicatedServer;
+    public static Transform Self => Ds ? null : LocalPlayer.Transform;
+
+    public static Transform Player(ulong id) => id == 0 || id == Net.Me ? Self : Net.Find<Transform>(id);
 
     public static Transform Nearest(Vector3 p)
     {
-        var best = LocalPlayer.Transform;
+        var best = Self;
         if (!Net.Online || !PlayerTracker.Instance) return best;
         var d = best ? Vector3.Distance(best.position, p) : float.MaxValue;
+        var stand = Ds && LocalPlayer.Transform ? LocalPlayer.Transform.Pointer : IntPtr.Zero;
         foreach (var x in PlayerTracker.Instance.AllPlayers)
-            if (x && Vector3.Distance(x.transform.position, p) < d) { d = Vector3.Distance(x.transform.position, p); best = x.transform; }
+            if (x && x.transform.Pointer != stand && Vector3.Distance(x.transform.position, p) < d) { d = Vector3.Distance(x.transform.position, p); best = x.transform; }
         return best;
     }
 
-    public static ulong NearestId(Vector3 p) => Nearest(p) is { } t && t != LocalPlayer.Transform ? Net.IdOf(t) : Net.Me;
+    // The cave or bunker a player is in (0 = the surface).
+    public static int AreaOf(ulong player) => player == 0 || player == Net.Me ? (int)Sons.Areas.CaveEntranceManager.CurrentAreaMask : Net.AreaOf(player);
+
+    public static ulong NearestId(Vector3 p) => Nearest(p) is { } t && t != Self ? Net.IdOf(t) : Net.Me;
 
     // The player whose request is running on the host (0 = none): HUD messages go to them.
     public static ulong Doer;
@@ -105,11 +113,12 @@ public static class Camp
 
     public static void Tick()
     {
-        if (!LocalPlayer.Transform) return;
+        if (!Ds && !LocalPlayer.Transform) return;
         if (!Host)
         {
             Heads();
             Interact();
+            Net.ClientArea();
             Net.ClientTick(Ordering || _padOff > 0 || LocalPlayer.Inventory.IsRightHandHolding(Rope));
             return;
         }
@@ -119,8 +128,10 @@ public static class Camp
         {
             _synced = true;
             All.AddRange(Saved.List.Select(r => new Captive(r)));
-            if (All.Any(c => c.R.Stage == Stage.Bound)) Hold();
+            if (!Ds && All.Any(c => c.R.Stage == Stage.Bound)) Hold();
         }
+        // Nobody on the server: nothing to lead, feed or keep.
+        if (Ds && !Nearest(Vector3.zero)) return;
         var h = sim.TimeInHours;
         var dh = _hours < 0 ? 0 : Mathf.Clamp(h - _hours, 0, 12);
         _hours = h;
@@ -130,11 +141,14 @@ public static class Camp
             Missing[c] = ws == null ? Missing.GetValueOrDefault(c) + Time.deltaTime : 0;
             if (ws != null && ws.IsDead() || c.A && c.A.IsDead() && c.A.GetWorldSimActor()?.UniqueId == c.R.Id) { Remove(c); continue; }
             if (Missing[c] > 60) { RLog(c.R.Name + " lost (no world actor)"); Remove(c); continue; }
-            try { c.Tick(dh); } catch (Exception e) { RLog(c.R.Name + " " + e); }
+            try { c.Tick(dh); c.Keep(); } catch (Exception e) { RLog(c.R.Name + " " + e); }
         }
         Leash();
-        Heads();
-        Interact();
+        if (!Ds)
+        {
+            Heads();
+            Interact();
+        }
         Net.HostTick();
     }
 
@@ -191,7 +205,13 @@ public static class Camp
             // The give bag only has slots for the crafted axe and club, so any other weapon is handed over from the hand.
             var held = inv.RightHandItem?._itemID ?? 0;
             if (Captive.Weapons.ContainsKey(held) && Wants(c, held))
-                return (c.Chest, held, "Arm " + c.R.Name, () => { inv.RemoveItem(held, 1, false, false, false, null, false); Do(Net.Req.Give, c, held); if (Net.Client) c.R.Weapon = held; });
+                return (c.Chest, held, "Arm " + c.R.Name, () =>
+                {
+                    var plated = Plated(inv.RightHandItem);
+                    inv.RemoveItem(held, 1, false, false, false, null, false);
+                    Do(Net.Req.Give, c, held, plated ? 1 : 0);
+                    if (Net.Client) c.R.Weapon = held;
+                });
             if (food > 0 && (Hungry(c) || Wounded(c))) return (c.Chest, food, "Feed " + c.R.Name, () => Give(c));
             if (c.R.Stage == Stage.Thrall && c.Stash > 0) return (c.Chest, Captive.Stick, $"Take {c.R.Name}'s pile", () => { var (s, r) = Collect(c); Do(Net.Req.Collect, c, s, r); });
             if (c.R.Stage == Stage.Thrall) return (c.Chest, 0, $"{c.R.Name}: {Label(c.R.Order)}", () => Orders(c));
@@ -284,8 +304,8 @@ public static class Camp
                     Feed(c, a, false);
                     break;
                 case Net.Req.Give when !Food.Contains(a):
-                    if (Wants(c, a)) Take(c, a);
-                    else Net.GiveTo(player, a, 1);
+                    if (Wants(c, a)) Take(c, a, b == 1);
+                    else Net.GiveTo(player, a, 1, b == 1);
                     break;
             }
         }
@@ -510,7 +530,7 @@ public static class Camp
     }
 
     static bool HoldsRope(ulong player) => player == 0 || player == Net.Me
-        ? Ordering || _padOff > 0 || LocalPlayer.Inventory.IsRightHandHolding(Rope)
+        ? !Ds && Ordering || _padOff > 0 || LocalPlayer.Inventory.IsRightHandHolding(Rope)
         : Net.HoldsRope(player);
 
     static void Intimidate(Captive c)
@@ -558,7 +578,7 @@ public static class Camp
 
     // The player's traps know their own people: captives and thralls walk over them without setting them off.
     [HarmonyLib.HarmonyPatch(typeof(Sons.Gameplay.Traps.BaseTrapController), nameof(Sons.Gameplay.Traps.BaseTrapController.IgnoreActor))]
-    static class TrapsIgnore
+    internal static class TrapsIgnore
     {
         static void Postfix(VailActor actor, ref bool __result)
         {
@@ -624,7 +644,7 @@ public static class Camp
             __result = Wants(c, id);
             if (!__result) return false;
             Doer = Net.Me;
-            try { Take(c, id); }
+            try { Take(c, id, Plated(itemInstance)); }
             finally { Doer = 0; }
             return false;
         }
@@ -650,7 +670,7 @@ public static class Camp
             else
             {
                 // Seen locally at once so the bag can't take a second one before the next snapshot.
-                Net.Ask(Net.Req.Give, c.R.Id, id);
+                Net.Ask(Net.Req.Give, c.R.Id, id, Plated(itemInstance) ? 1 : 0);
                 if (Captive.Weapons.ContainsKey(id)) c.R.Weapon = id;
                 else c.R.Armor = Mathf.Min(Captive.ArmorMax, (c.R.Armor < 0 ? c.Pieces() : c.R.Armor) + Captive.ArmorPerItem);
             }
@@ -667,14 +687,37 @@ public static class Camp
         return Armours.Contains(id) && c.CanArmor && (c.R.Armor < 0 ? c.Pieces() : c.R.Armor) < Captive.ArmorMax;
     }
 
+    public static bool Plated(Sons.Inventory.ItemInstance ii) => ii != null && ii.TryGetModule<Sons.Inventory.ItemPlatingItemInstanceModule>(out var p) && p.IsPlated;
+
+    // Puts an item back in this player's inventory, solafite plating included. If they can't carry another
+    // (one katana, one machete...), it lands at their feet instead of being lost.
+    public static void GiveBack(int id, int count = 1, bool plated = false)
+    {
+        var inv = LocalPlayer.Inventory;
+        if (!inv) return;
+        for (var i = 0; i < count; i++)
+        {
+            Sons.Inventory.ItemInstance ii = null;
+            if (plated)
+            {
+                ii = new Sons.Inventory.ItemInstance(id);
+                ii.GetOrAddModule<Sons.Inventory.ItemPlatingItemInstanceModule>(out var pm);
+                pm.SetIsPlated(true);
+            }
+            if (inv.HasRoomFor(id)) inv.AddItem(id, 1, true, false, ii);
+            else TheForest.Items.Inventory.PlayerInventory.DropItemInternal(id, ii ?? new Sons.Inventory.ItemInstance(id), false, out _, 1);
+        }
+    }
+
     // Host: a thrall takes what it was given. A replaced weapon goes back to the giver.
-    static void Take(Captive c, int id)
+    static void Take(Captive c, int id, bool plated = false)
     {
         if (Food.Contains(id)) { Feed(c, id, false); return; }
         if (Captive.Weapons.ContainsKey(id))
         {
-            if (c.R.Weapon > 0) Net.GiveTo(Doer, c.R.Weapon, 1);
+            if (c.R.Weapon > 0) Net.GiveTo(Doer, c.R.Weapon, 1, c.R.WeaponPlated);
             c.R.Weapon = id;
+            c.R.WeaponPlated = plated;
             c.Arm();
             c.Act("IdleFidget", 2);
         }
@@ -721,8 +764,9 @@ public static class Camp
         if (o == Order.Release)
         {
             // A freed thrall hands back the weapon it was given; armour stays on its body.
-            if (c.R.Weapon > 0) Net.GiveTo(Doer, c.R.Weapon, 1);
+            if (c.R.Weapon > 0) Net.GiveTo(Doer, c.R.Weapon, 1, c.R.WeaponPlated);
             c.R.Weapon = 0;
+            c.R.WeaponPlated = false;
             c.Arm();
             c.Dismiss();
         }

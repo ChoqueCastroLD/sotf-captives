@@ -4,7 +4,7 @@ Knock a cannibal down, bind them with rope and drag them back to camp on a leash
 
 ![Leading a captive on a leash](screenshots/01-leash.png)
 
-Single player and multiplayer. Every player needs the mod. Requires [RedLoader](https://github.com/ToniMacaroni/RedLoader) 0.8.6.
+Single player and multiplayer. Every player needs the mod. Works on dedicated servers: install it on the server and on every player. Requires [RedLoader](https://github.com/ToniMacaroni/RedLoader) 0.8.6.
 
 ## How it works
 
@@ -59,6 +59,25 @@ Captives and thralls don't stop you from sleeping next to them anymore. At night
 - If you let a thrall starve, their will comes back. At 50 % they **desert** and turn wild again.
 - Up to **5** captives and thralls at once. With 5, the rope icon no longer shows on downed cannibals. Each one has a name and a GPS marker.
 - Everything is saved with your game.
+
+### Caves and long trips
+
+A thrall told to follow you, and a captive on your leash, go with you into caves and bunkers and come back out with you. Thralls you leave behind stay where you left them, however far you go or however long you are underground.
+
+### What they sound like
+
+Their voices tell you how they feel. A captive on the rope growls while their will is strong, strains in the middle and goes quiet as it breaks. A fed thrall just breathes; one going hungry gets restless and then growls, a warning before they walk off. They only make an idle sound every minute or two, and only nearby.
+
+## Settings
+
+In the game's mod settings (or `UserData/Captives.cfg`):
+
+| Setting | Default | What it does |
+|---|---|---|
+| Voices | on | Their grunts, growls and whimpers. Off: they stay silent (ropes, eating and fights still sound). |
+| Voice volume | 0.8 | How loud their voices are. |
+| Idle sounds | 1 | How often they make sounds when nothing is happening. 0: only when something happens. 2: twice as often. |
+| Hunger | on | Off: captives and thralls never get hungry, so hunger never makes a captive escape or a thrall desert. |
 
 ## Notes
 
