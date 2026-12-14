@@ -56,6 +56,8 @@ public class Captives : SonsMod, ICustomSaveable<Data>, IOnBeforeLoadSaveReceive
     {
         Setup();
         _started = true;
+        // A joining client asks the host for the camp (retried until a snapshot arrives).
+        Net.Join();
     }
 
     static bool _started;

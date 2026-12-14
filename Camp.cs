@@ -201,7 +201,7 @@ public static class Camp
         if (c != null && c.R.Stage != Stage.Escaped && !c.Leaving)
         {
             if (c.Waiting > 0 && rope) return (c.Chest, Rope, "Bind", () => { Hold(); Do(Net.Req.Rebind, c); });
-            if (!c.R.Gps && inv.IsRightHandHolding(Locator)) return (c.Chest, Locator, "Attach GPS to " + c.R.Name, () => { inv.RemoveItem(Locator, 1, false, false, false, null, false); Do(Net.Req.Tag, c); });
+            if (!c.R.Gps && inv.IsRightHandHolding(Locator)) return (c.Chest, Locator, "Attach GPS to " + c.R.Name, () => { inv.RemoveItem(Locator, 1, false, false, false, null, false); Do(Net.Req.Tag, c, refund: () => GiveBack(Locator)); });
             // The give bag only has slots for the crafted axe and club, so any other weapon is handed over from the hand.
             var held = inv.RightHandItem?._itemID ?? 0;
             if (Captive.Weapons.ContainsKey(held) && Wants(c, held))
@@ -209,11 +209,11 @@ public static class Camp
                 {
                     var plated = Plated(inv.RightHandItem);
                     inv.RemoveItem(held, 1, false, false, false, null, false);
-                    Do(Net.Req.Give, c, held, plated ? 1 : 0);
+                    Do(Net.Req.Give, c, held, plated ? 1 : 0, refund: () => GiveBack(held, 1, plated));
                     if (Net.Client) c.R.Weapon = held;
                 });
             if (food > 0 && (Hungry(c) || Wounded(c))) return (c.Chest, food, "Feed " + c.R.Name, () => Give(c));
-            if (c.R.Stage == Stage.Thrall && c.Stash > 0) return (c.Chest, Captive.Stick, $"Take {c.R.Name}'s pile", () => { var (s, r) = Collect(c); Do(Net.Req.Collect, c, s, r); });
+            if (c.R.Stage == Stage.Thrall && c.Stash > 0) return (c.Chest, Captive.Stick, $"Take {c.R.Name}'s pile", () => { var (s, r) = Collect(c); Do(Net.Req.Collect, c, s, r, refund: () => { Drop(Captive.Stick, s); Drop(Captive.Rock, r); }); });
             if (c.R.Stage == Stage.Thrall) return (c.Chest, 0, $"{c.R.Name}: {Label(c.R.Order)}", () => Orders(c));
         }
         // Posts only matter with a tied captive or a bound one on the rope, so the overlap queries stay off otherwise.
@@ -225,21 +225,28 @@ public static class Camp
         {
             Captive tied = null;
             foreach (var x in All) if (x.R.Stage == Stage.Tied && Fx.Flat(x.Anchor - top).magnitude < 1f) { tied = x; break; }
-            if (tied != null) return (top + Vector3.up * 0.2f, Rope, "Untie " + tied.R.Name, () => { inv.AddItem(Rope, 1, true, false, null); Hold(); Do(Net.Req.Lead, tied); });
+            if (tied != null) return (top + Vector3.up * 0.2f, Rope, "Untie " + tied.R.Name, () => { inv.AddItem(Rope, 1, true, false, null); Hold(); Do(Net.Req.Lead, tied, refund: () => Drop(Rope, 1)); });
             Captive led = null;
             if (rope) foreach (var x in All) if (x.R.Stage == Stage.Bound && x.A && Mine(x) && Vector3.Distance(x.Pos, top) < 10) { led = x; break; }
             var at = post.bounds.center;
-            if (led != null) return (top + Vector3.up * 0.2f, Rope, "Tie " + led.R.Name + " here", () => { inv.RemoveItem(Rope, 1, false, false, false, null, false); Do(Net.Req.Tie, led, v: at); });
+            if (led != null) return (top + Vector3.up * 0.2f, Rope, "Tie " + led.R.Name + " here", () => { inv.RemoveItem(Rope, 1, false, false, false, null, false); Do(Net.Req.Tie, led, v: at, refund: () => GiveBack(Rope)); });
         }
         if (c is { R.Stage: Stage.Tied, Leaving: false } && Time.time > c.Shaken) return (c.Chest, 0, $"Intimidate {c.R.Name} ({c.R.Will:0}% will)", () => Do(Net.Req.Intimidate, c));
         return rope && t && !Full && !Held(t) && Capturable(t) && Subdued(t) ? (t.transform.position + Vector3.up * (t.IsDying() || Net.Client ? 0.4f : 1.3f), Rope, "Bind", () => BindBy(t)) : default;
     }
 
-    // Runs an action on the host, or asks the host for it from a client. The caller already changed its own inventory.
-    static void Do(Net.Req req, Captive c, int a = 0, int b = 0, Vector3 v = default)
+    // Runs an action on the host, or asks the host for it from a client. The caller already changed its own inventory;
+    // refund undoes that change if the host never answers.
+    static void Do(Net.Req req, Captive c, int a = 0, int b = 0, Vector3 v = default, Action refund = null)
     {
-        if (Net.Client) Net.Ask(req, c.R.Id, a, b, v);
+        if (Net.Client) Net.Ask(req, c.R.Id, a, b, v, refund);
         else Handle(req, Net.Me, c.R.Id, a, b, v);
+    }
+
+    // Takes back items this player got for a request the host never answered.
+    static void Drop(int id, int n)
+    {
+        if (n > 0 && LocalPlayer.Inventory) LocalPlayer.Inventory.RemoveItem(id, n, false, false, false, null, false);
     }
 
     static void BindBy(VailActor t)
@@ -663,14 +670,15 @@ public static class Camp
             if (!__result) return false;
             if (Food.Contains(id))
             {
-                Net.Ask(Net.Req.Feed, c.R.Id, id);
+                Net.Ask(Net.Req.Feed, c.R.Id, id, refund: () => GiveBack(id));
                 c.R.Hunger = 0;
                 c.Sore = false;
             }
             else
             {
                 // Seen locally at once so the bag can't take a second one before the next snapshot.
-                Net.Ask(Net.Req.Give, c.R.Id, id, Plated(itemInstance) ? 1 : 0);
+                var plated = Plated(itemInstance);
+                Net.Ask(Net.Req.Give, c.R.Id, id, plated ? 1 : 0, refund: () => GiveBack(id, 1, plated));
                 if (Captive.Weapons.ContainsKey(id)) c.R.Weapon = id;
                 else c.R.Armor = Mathf.Min(Captive.ArmorMax, (c.R.Armor < 0 ? c.Pieces() : c.R.Armor) + Captive.ArmorPerItem);
             }

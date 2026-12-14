@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.7.2
+- Multiplayer: a player joining asks the host again (a few times) until everything has arrived, instead of missing it when the first answer gets lost.
+- Multiplayer: giving, feeding, arming, tagging, tying, leading and collecting as a guest can no longer lose or duplicate the item when a network message gets lost. The request is sent again, never applied twice, and the item comes back if the host never answers.
+- Multiplayer: items a thrall hands back to a guest are sent again until they arrive.
+- Multiplayer: the last captive escaping or dying no longer leaves a ghost on other players' screens.
+- Multiplayer: fixed the "exception thrown while handling lost packet" errors that could fill the log during heavy network traffic.
+- The host and every player need this version (the network messages changed).
+
 ## 1.7.1
 - Untying a captive to lead it no longer leaves a rope-sliding sound playing at the spot forever. It now plays a short rope sound once.
 
