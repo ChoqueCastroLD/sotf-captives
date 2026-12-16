@@ -317,6 +317,20 @@ public class Captive
         Settle();
     }
 
+    float _calmAt;
+
+    // 1.7.3: the game's own brain can still start or carry on an action without choosing one (a hit, an action
+    // sequence it was in the middle of, a combat state). On dedicated servers players saw broken thralls hunt them
+    // and ignore orders. Twice a second, anything it started is stopped and the actor goes back to the world state.
+    void Calm()
+    {
+        if (!A._activeActionInstance && !A.IsInCombatAwareState()) return;
+        A.InterruptCurrentAction(InterruptReason.Unknown);
+        A.ClearActiveAction();
+        A.SetCurrentState(State.World, false);
+        Set("InCombat", false);
+    }
+
     public void Gps(bool on)
     {
         var ws = World;
@@ -340,6 +354,7 @@ public class Captive
             else Heal(Time.deltaTime * 3);
             return;
         }
+        if (Time.time > _calmAt) { _calmAt = Time.time + 0.5f; Calm(); }
         if (_voiceEnd > 0 && Time.time > _voiceEnd) { _voiceEnd = 0; Hush(); }
         if (_hitOff > 0 && Time.time > _hitOff) { _hitOff = 0; foreach (var b in new[] { "HitMelee", "HitBody" }) Set(b, false); }
         var hp = A.GetHealth();
@@ -435,7 +450,9 @@ public class Captive
         var d = Fx.Flat(p - Pos).magnitude;
         if ((d > 28 || _stuck >= 3 && d > 6) && !Seen()) { Teleport(Behind(4)); return; }
         Pose(null);
-        Move(p, d > 4.5f ? 1f : 0.5f, 2.6f);
+        if (d <= 2.6f) { _trail.Clear(); Move(p, 0.5f, 2.6f); return; }
+        var step = Step(p);
+        Move(step ?? p, d > 4.5f ? 1f : 0.5f, step != null ? 0.3f : 2.6f);
     }
 
     void Hurt()
@@ -523,7 +540,7 @@ public class Captive
     void Thrall()
     {
         var follow = R.Order == Order.Follow;
-        if (R.Order != Order.Gather || _task == 0) { if (Fight(follow ? Leader.position : Anchor, R.Order switch { Order.Follow => 14, Order.Guard => 18, _ => 8 })) return; }
+        if (R.Order != Order.Gather || _task == 0) { if (Fight(follow ? Leader.position : Anchor, R.Order switch { Order.Follow => 14, Order.Guard => 18, _ => 8 } * Config.Aggro)) return; }
         else if (_enemy) _enemy = null;
         if (Night && R.Order is Order.Stay or Order.Gather && _task == 0)
         {
@@ -552,8 +569,29 @@ public class Captive
         var t = Leader;
         var d = Fx.Flat(t.position - Pos).magnitude;
         if ((d > 45 || _stuck >= 3 && d > 8) && !Seen()) { Teleport(Behind(5)); return; }
-        if (d < 3.5f) { _an.SetFloat("Speed", 0); Face(t.position); if (Time.time > _poseAt) Pose(null); _stuckAt = Time.time + 3; return; }
-        Move(t.position - t.forward * 2.5f, d > 8 ? 1f : 0.5f, 0.8f);
+        if (d < 3.5f) { _trail.Clear(); _an.SetFloat("Speed", 0); Face(t.position); if (Time.time > _poseAt) Pose(null); _stuckAt = Time.time + 3; return; }
+        var step = Step(t.position);
+        Move(step ?? t.position - t.forward * 2.5f, d > 8 ? 1f : 0.5f, step != null ? 0.3f : 0.8f);
+    }
+
+    // 1.7.3: the leader's footsteps, about a metre apart. A follower walks where its leader walked, so it goes
+    // through the doorway they used instead of pushing straight at the wall beside it (it has no path finding).
+    readonly List<Vector3> _trail = new();
+    public static float TrailStep = 1f, TrailReach = 1.1f;
+    const int TrailMax = 60;
+
+    // The next footstep to walk to, or null once it has caught up with the newest one.
+    Vector3? Step(Vector3 leader)
+    {
+        if (_trail.Count == 0 || Fx.Flat(leader - _trail[^1]).sqrMagnitude > TrailStep * TrailStep)
+        {
+            if (_trail.Count >= TrailMax) _trail.RemoveAt(0);
+            _trail.Add(leader);
+        }
+        // Past the furthest footstep it has reached (the leader may have walked in a loop).
+        for (var j = _trail.Count - 1; j >= 0; j--)
+            if (Fx.Flat(_trail[j] - Pos).sqrMagnitude < TrailReach * TrailReach) { _trail.RemoveRange(0, j + 1); break; }
+        return _trail.Count > 0 ? _trail[0] : null;
     }
 
     void Gather()
@@ -779,6 +817,7 @@ public class Captive
     {
         Carry(0);
         _task = 0;
+        _trail.Clear();
         _enemy = null;
         _poseAt = 0;
     }
@@ -805,6 +844,7 @@ public class Captive
     void Teleport(Vector3 p)
     {
         A.SetPositionAndRotation(p, Quaternion.LookRotation(Fx.Flat(Leader.position - p) + Vector3.forward * 0.001f), true);
+        _trail.Clear();
         _last = p;
         _stuck = 0;
         _stuckAt = Time.time + 3;

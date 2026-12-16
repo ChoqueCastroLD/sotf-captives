@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7.3
+- Fixed: on dedicated servers a broken thrall could get back up, attack players and ignore orders. The game's own cannibal brain can no longer start or carry on a fight with a captive or thrall.
+- Multiplayer: orders given as a guest are sent again until the host gets them.
+- Thralls following you and captives on your leash walk the way you walked, so they get through doors and round corners instead of pushing against the wall.
+- New setting: thrall aggro range (0 = they never start a fight, 1 = as before, 2 = twice as far).
+
 ## 1.7.2
 - Multiplayer: a player joining asks the host again (a few times) until everything has arrived, instead of missing it when the first answer gets lost.
 - Multiplayer: giving, feeding, arming, tagging, tying, leading and collecting as a guest can no longer lose or duplicate the item when a network message gets lost. The request is sent again, never applied twice, and the item comes back if the host never answers.

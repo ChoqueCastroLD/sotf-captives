@@ -105,6 +105,18 @@ public class Captives : SonsMod, ICustomSaveable<Data>, IOnBeforeLoadSaveReceive
         }
     }
 
+    // 1.7.3: and doesn't act. Actions also start outside ChooseNextAction (the next step of a sequence, reactions),
+    // so a captive or thrall never starts one of the game's actions.
+    [HarmonyPatch(typeof(VailActor), nameof(VailActor.PerformAction))]
+    static class NoAct
+    {
+        static bool Prefix(VailActor __instance)
+        {
+            try { return !Camp.Held(__instance) || __instance.GetHealth() <= 0; }
+            catch (Exception e) { Once(e); return true; }
+        }
+    }
+
     [DebugCommand("captives")]
     static void Status(string args)
     {

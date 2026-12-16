@@ -401,7 +401,8 @@ public static class Camp
         Ordering = false;
         _padOff = Time.time + 0.6f;
         if (o is { } x && (int)x == GiveItem) _giveTo = c;
-        else if (o is { } y) Do(Net.Req.Order, c, (int)y);
+        // 1.7.3: sent again until the host answers (an order lost on the way left a thrall ignoring it).
+        else if (o is { } y) Do(Net.Req.Order, c, (int)y, refund: () => { });
     }
 
     // Cached for 0.25 s: walks every active actor.
