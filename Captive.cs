@@ -960,9 +960,11 @@ public class Captive
     {
         if (_clean > 0 && Time.time > _clean) Clean();
         if (_voiceE.isValid() && A) _voiceE.set3DAttributes(FMODUnity.RuntimeUtils.To3DAttributes(Head));
-        if (A && _head && R.Stage != Stage.Escaped && !Leaving)
+        // (No camera while the player is dead, in a cutscene or still loading, and never on a dedicated server.)
+        var cam = LocalPlayer.MainCamTr;
+        if (A && _head && cam && R.Stage != Stage.Escaped && !Leaving)
         {
-            var eye = LocalPlayer.MainCamTr.position;
+            var eye = cam.position;
             _lookW = Mathf.MoveTowards(_lookW, Vector3.Distance(eye, _head.position) < 9 && !A.IsDying() && !_enemy && _pose is not ("Sleep" or "EatFood") ? 1 : 0, Time.deltaTime * 2);
             if (_lookW > 0)
             {

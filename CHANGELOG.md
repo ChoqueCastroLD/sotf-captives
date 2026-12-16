@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.7.4
+- Fixed an error (seen in crash reports) when a captive or thrall was near while the player had no camera: dead, in a cutscene or still loading.
+
 ## 1.7.3
 - Fixed: on dedicated servers a broken thrall could get back up, attack players and ignore orders. The game's own cannibal brain can no longer start or carry on a fight with a captive or thrall.
 - Multiplayer: orders given as a guest are sent again until the host gets them.
