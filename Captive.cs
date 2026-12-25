@@ -265,7 +265,7 @@ public partial class Captive
     public void Tick(float hours)
     {
         _due += hours;
-        // (A server has no late update to keep them in place, or lay them down.)
+        // (On a server Camp.Late is not subscribed: keep them in place and lay them down here.)
         if (_put == null) Turning();
         else if (Camp.Ds) Stay();
         if (Camp.Ds && _pose == "Sleep") Rest();
