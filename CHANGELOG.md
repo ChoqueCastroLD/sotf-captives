@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.0.4
+- Runs only on the official RedLoader. On the Modstoke loader it now stays off and says so in the log: "This mod requires official RedLoader, you can install it using the SOTF Mods Launcher at https://sotf-mods.com/launcher".
+
 ## 2.0.3
 **Founding a colony**
 - **"Found it" couldn't be clicked**, so no colony could be founded with the mouse. The same went for renaming a thrall or a colony and for the box that asks before you tear down an altar. All of them take the mouse now. Thanks to fxs for the report!

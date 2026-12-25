@@ -11,6 +11,9 @@ namespace Captives;
 
 public class Captives : SonsMod, ICustomSaveable<Data>, IOnBeforeLoadSaveReceiver
 {
+    // Only on the official RedLoader (OfficialLoader.cs): on Modstoke the mod is not registered at all.
+    protected override void OnPreSupportModule() => OfficialLoader.Check("Captives Colonies");
+
     public Captives()
     {
         HarmonyPatchAll = false;
@@ -27,6 +30,7 @@ public class Captives : SonsMod, ICustomSaveable<Data>, IOnBeforeLoadSaveReceive
 
     protected override void OnInitializeMod()
     {
+        if (OfficialLoader.Missing) return;
         Config.Init();
         Patch();
     }
@@ -46,6 +50,7 @@ public class Captives : SonsMod, ICustomSaveable<Data>, IOnBeforeLoadSaveReceive
     // A dedicated server never calls OnSdkInitialized: it sets up before its save loads, or when its world starts.
     protected override void OnSdkInitialized()
     {
+        if (OfficialLoader.Missing) return;
         SettingsRegistry.CreateSettings(this, null, typeof(Config));
         Whistle.Prepare();
         Tones.Prepare();
@@ -54,10 +59,15 @@ public class Captives : SonsMod, ICustomSaveable<Data>, IOnBeforeLoadSaveReceive
         Setup();
     }
 
-    public void OnBeforeLoadSave() => Setup();
+    public void OnBeforeLoadSave()
+    {
+        if (OfficialLoader.Missing) return;
+        Setup();
+    }
 
     protected override void OnGameStart()
     {
+        if (OfficialLoader.Missing) return;
         Setup();
         _started = true;
         Safe(Buildings.Settle);
