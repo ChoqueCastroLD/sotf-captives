@@ -1,5 +1,75 @@
 # Changelog
 
+## 2.0.0
+The big one: your thralls can have a home now. Your captives from 1.x come along with their names, weapons and armour.
+
+**Colonies**
+- Build an altar, give your colony a name and a colour, and take your thralls in. They live there, never desert and never run away. Up to four colonies on an island.
+- Captives still on the rope can be taken in, too: they stay by the altar, fed by the village, until they give in.
+- By yourself you hold three captives and thralls; a colony grows from 4 to 12 people in five steps, from a camp to a kingdom, with gifts and sacrifices at the altar.
+- Twelve new buildings in the blueprint book, built with the game's own materials: altar, tent, large hut, feeding trough, stake, infirmary, storehouse, workshop, cooking pot, grave, temple and watchtower.
+- Everything inside the borders belongs to the colony by itself. You never assign a building to anyone.
+- They live by the hours of the day: they get up, pray, eat, work, sit by the fire and sleep in their own beds. Everything goes on while you are away.
+- The horn: when enemies come everyone grabs what they have and defends the place.
+- Twelve things to learn at the altar, from sharper tools to solafite edges.
+- Faith: it wears captives down faster, and the best of them won't serve without it.
+
+**Jobs**
+- 14 jobs, and it matters who you catch: painted cannibals hunt and fight, muddies dig, gold masks heal and preach, veterans make and mend things, giants cut wood.
+- New: farm, hunt, dig, craft, cook, heal, preach, mend, patrol, build, cut and carry wood.
+- They learn a trade by doing it, up to master.
+- The storehouse keeps what they bring, and you see it lying there. Tell the workshop what you always want to have and they keep it in stock.
+- Send two of them on a journey: a master priest and a master warrior win over a new member, others bring supplies or solafite.
+
+**Captives and thralls**
+- Muddies, painted cannibals, gold masks and giants too. The stronger, the longer its will holds out.
+- Wear a captive down with fear or win it over with care: it remembers.
+- Five ranks: broken, servant, loyal, trusted, sworn. Each shows on the body and unlocks jobs, weapons and armour.
+- Natures, feelings and friendships. You can see them in how they stand, sit and behave.
+- A beaten thrall goes down instead of dying. Help it up, or another one does. In a colony the dying are carried to the infirmary.
+- Your dead can be buried, but only on your colony's own ground, and their friends mourn at the grave.
+- Clothes, skins, trinkets, body paint and armband colours, tried on in front of you, and names of your own.
+
+**Giving orders**
+- Tap E for the notepad, hold E to take one along or send it back to work.
+- Notebook (J): everyone you hold on one page, with trade, hunger and feelings.
+- Whistle (H): call everyone, let your followers wait, or point at an enemy, a blueprint or a tree.
+- Radios for thralls: they hear you anywhere on the island.
+
+**Fights and movement**
+- Thralls fight with the game's own cannibal skills instead of taking turns to swing.
+- Stand by with a rope in your hand and they stop hitting the one you want to bind.
+- They walk with the game's own path finding, through doors, over slopes and into caves.
+- Real ropes: tied wrists and a leash that hangs, tightens and slides over the ground.
+
+**Multiplayer**
+- Everything works for guests and on dedicated servers.
+- The founder of a colony can name up to seven leaders who run it together.
+- Nothing breaks the altar of a colony: no blow, no mutant, no explosion, no other player. Only its founder can tear it down, after confirming it.
+- Server owners, and whoever hosts the game: `/colonies` and `/removecolony <name>` in the chat.
+
+**With other mods**
+- Water Wells, Garden Beds, Gone Fishing and Joyride: your people drink from the wells, water the beds, catch rare fish and fill up the vehicles.
+- Modern UI 2.2 shows your colonies on the maps.
+- The soldiers of Reinforcements and your thralls don't shoot at each other.
+
+**Speed**
+- Made for crowds: with 39 people in one place the mod takes about 1 ms per frame, and their AI costs the game less than before.
+- Dedicated servers: every captive and thrall still did all of the game's thinking there, unseen. They don't any more: with 35 people the test server went from 31 to 44 frames per second.
+- Fights among many wild cannibals: the mod no longer looks at every single thing they see and hear.
+- No more short freezes the first time something happens (a meal, an order, a fight): the mod gets ready while the world loads.
+
+**Fixed**
+- Possible random crashes, and dedicated servers that crashed while starting (since 1.6.2).
+- "Take this" opens the bag also when you hold something in your hand.
+- A full bag no longer keeps you from giving orders to a thrall with a pile.
+- Opening the backpack while leading a captive no longer counts as letting go of the rope.
+- Captives and thralls no longer stand still while a player in a multiplayer game has the backpack open.
+- They no longer grow angry at each other just from standing close together.
+- Wild cannibals no longer drag a thrall away that was struck down.
+
+Every player and the server need this version.
+
 ## 1.7.4
 - Fixed an error (seen in crash reports) when a captive or thrall was near while the player had no camera: dead, in a cutscene or still loading.
 

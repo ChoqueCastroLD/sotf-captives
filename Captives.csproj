@@ -55,6 +55,7 @@
       <Reference Include="Unity.RenderPipelines.HighDefinition.Runtime">
         <HintPath>$(GameDir)\_RedLoader\Game\Unity.RenderPipelines.HighDefinition.Runtime.dll</HintPath>
       </Reference>
+      <Reference Include="Sons.FieldOfView"><HintPath>$(GameDir)\_RedLoader\Game\Sons.FieldOfView.dll</HintPath></Reference>
       <Reference Include="Sons.Physics">
         <HintPath>$(GameDir)\_RedLoader\Game\Sons.Physics.dll</HintPath>
       </Reference>
@@ -123,7 +124,14 @@
       </Reference>
     </ItemGroup>
     <ItemGroup>
+      <Reference Include="Steamworks"><HintPath>$(GameDir)\_RedLoader\Game\com.rlabrecque.steamworks.net.dll</HintPath></Reference>
+      <Reference Include="UnityEngine.ParticleSystemModule"><HintPath>$(GameDir)\_RedLoader\Game\UnityEngine.ParticleSystemModule.dll</HintPath></Reference>
       <Reference Include="Sons.Ai.Vail"><HintPath>$(GameDir)\_RedLoader\Game\Sons.Ai.Vail.dll</HintPath></Reference>
+      <Reference Include="Unity.TextMeshPro"><HintPath>$(GameDir)\_RedLoader\Game\Unity.TextMeshPro.dll</HintPath></Reference>
+      <Reference Include="PackageTools"><HintPath>$(GameDir)\_RedLoader\Game\PackageTools.dll</HintPath></Reference>
+      <Reference Include="Sons.Atmosphere"><HintPath>$(GameDir)\_RedLoader\Game\Sons.Atmosphere.dll</HintPath></Reference>
+      <Reference Include="Sons.StatSystem"><HintPath>$(GameDir)\_RedLoader\Game\Sons.StatSystem.dll</HintPath></Reference>
+      <Reference Include="Drawing"><HintPath>$(GameDir)\_RedLoader\Game\Drawing.dll</HintPath></Reference>
       <Reference Include="Sons.Areas"><HintPath>$(GameDir)\_RedLoader\Game\Sons.Areas.dll</HintPath></Reference>
       <Reference Include="AstarPathfindingProject"><HintPath>$(GameDir)\_RedLoader\Game\AstarPathfindingProject.dll</HintPath></Reference>
       <Reference Include="Sons.Animation.Mae"><HintPath>$(GameDir)\_RedLoader\Game\Sons.Animation.Mae.dll</HintPath></Reference>
@@ -134,6 +142,8 @@
     </ItemGroup>
 
     <ItemGroup>
+      <EmbeddedResource Include="Assets\*.png" />
+      <EmbeddedResource Include="Assets\*.bin" LogicalName="Captives.%(Filename)%(Extension)" />
       <None Update="manifest.json">
         <CopyToOutputDirectory>Always</CopyToOutputDirectory>
       </None>

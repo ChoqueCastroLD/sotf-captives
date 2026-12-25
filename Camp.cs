@@ -1,12 +1,8 @@
-using Bolt;
 using Sons.Ai.Vail;
 using Sons.Gameplay;
-using Sons.Gameplay.GrabBag;
-using Sons.Input;
 using SonsSdk;
 using TheForest.Utils;
 using UnityEngine;
-using Object = UnityEngine.Object;
 using Random = UnityEngine.Random;
 
 namespace Captives;
@@ -14,112 +10,503 @@ namespace Captives;
 public class Data
 {
     public List<Rec> List = new();
+    // 2.0.0: the colonies, blueprints of ours still being built (kind, place, turn, pieces in) and what lies in the
+    // troughs (place, then the items).
+    public List<Town> Towns = new();
+    public List<float[]> Begun = new();
+    public List<float[]> Stock = new();
+    // Those who didn't make it.
+    public List<Dead> Dead = new();
 }
 
-public static class Camp
+// The camp: everyone you hold, who leads them, and what happens to them.
+public static partial class Camp
 {
-    public const int Max = 5, Rope = 403, Locator = 529;
+    public const int Rope = 403, Locator = 529;
     public static int GpsIcon = 0;
     public static readonly int[] Food = { 433, 436, 434, 425, 569, 570, 571, 438, 466, 421, 401 };
     // Leaf, bone, deer hide, tech, creepy and solafite armour: each one adds two pieces of the cannibals' own armour.
     public static readonly int[] Armours = { 473, 494, 519, 554, 593, 727 };
-    const int GiveItem = 5;
-    static Captive _giveTo;
-    static readonly string[] NotFood = { "CookingPot", "Leaf", "Money", "Severed" };
-    static readonly List<GameObject> Hidden = new();
-    static GiveItemsController _gic;
-    static readonly string[] Males = { "Grub", "Tusk", "Mudlark", "Ashface", "Knuckles", "Bram", "Crow", "Stump", "Gristle", "Rook", "Moss", "Scab", "Flint", "Burr", "Hollow" };
-    static readonly string[] Females = { "Thistle", "Ember", "Wren", "Nettle", "Ash", "Sorrel", "Briar", "Tansy", "Rue", "Hazel", "Fern", "Sedge" };
+
     public static Data Saved = new();
     public static readonly List<Captive> All = new();
-    static readonly Dictionary<IntPtr, bool> Kinds = new();
-    static readonly Dictionary<Captive, float> Missing = new();
+    static readonly Dictionary<IntPtr, Captive> Bodies = new();
+    static readonly List<Captive> Round = new();
     static bool _synced;
     static float _hours = -1;
     public static float Hour => _hours < 0 ? 12 : _hours % 24;
-    public static bool HasFood => Food.Any(f => LocalPlayer.Inventory.AmountOf(f, false, false) > 0);
-    static Transform _ui, _hint;
-    static ReceiveItemsInteractionTrigger _give;
+    public static bool Night => Hour is >= 21.5f or < 5.5f;
+    // (Host.) The day of the game, as its menu counts them: the first one is day 1.
+    public static int Day => VailWorldSimulation.Instance() is { } sim && sim ? sim.DaysPassed + 1 : 1;
+    // The day's work is done: time for the fire.
+    public static bool Dusk => Hour is >= 19.75f and < 21.5f;
 
-    static bool Full
+    public static int Count
     {
         get
         {
             var n = 0;
             foreach (var x in All) if (x.R.Stage != Stage.Escaped) n++;
-            return n >= Max;
+            return n;
         }
     }
-    public static bool IsFull => Full;
+
+    // Each player holds a few by themselves (a colony's people don't count), and there is a limit to how many there can
+    // be altogether.
+    public static int Band => Net.Client ? Net.HostMax : Config.Band;
+    // Everyone may command everyone's.
+    public static bool Open => Net.Client ? Net.HostOpen : Config.Open;
+    public static bool Crowded => Net.Client ? Net.HostFull : Count >= Config.Everyone;
+
+    public static int Holds(ulong player)
+    {
+        var s = Folk.Of(player);
+        var n = 0;
+        foreach (var c in All) if (c.R.Stage != Stage.Escaped && c.R.Town == 0 && (!Net.Online || c.R.Master == s)) n++;
+        return n;
+    }
+
+    public static bool Full(ulong player) => Crowded || Holds(player) >= Band;
+
+    // Whether a player may tell one of them what to do. (Anyone may feed it, heal it and help it up.)
+    public static bool May(ulong player, Captive c)
+    {
+        if (!Net.Online || Open) return true;
+        if (Towns.Of(c) is { } t) return Towns.Leads(player, t);
+        return c.R.Master == 0 || c.R.Master == Folk.Of(player);
+    }
+
+    // It obeys this player from now on.
+    public static void Claim(Captive c, ulong player)
+    {
+        c.R.Master = Folk.Of(player);
+        c.R.MasterName = Folk.NameOf(c.R.Master);
+        c.Owner = player;
+    }
+
+    // Nobody's body in this game: whoever it obeys isn't playing.
+    public const ulong Nobody = ulong.MaxValue;
+
+    static ulong Seat(ulong steam) => steam == 0 || !Ds && steam == Folk.Me ? 0 : Folk.Player(steam) is var p and not 0 ? p : Nobody;
+
+    // (Host.) A player who came back: whoever obeys them knows them again.
+    public static void Known(ulong player, ulong steam)
+    {
+        foreach (var c in All)
+            if (c.Owner != player ? c.R.Master != steam : c.R.Master != 0) continue;
+            else { Claim(c, player); Net.Dirty(c); }
+    }
+
+    // Whether it hears what a player says: from close by, or by radio when both carry one.
+    public static bool Hears(Captive c, Vector3 at, bool radio) => radio && c.R.Radio || c.A && (c.Pos - at).sqrMagnitude < Earshot * Earshot;
+
+    // Someone who keeps watch over a colony is awake to sound the horn.
+    public static bool Calls(Town t)
+    {
+        if (t.Count(Site.Tower) == 0) return false;
+        foreach (var c in All) if (c.R.Town == t.Id && c.A && c.R.Stage == Stage.Thrall && c.R.Down <= 0 && !c.Asleep && c.Busy is Order.Guard or Order.Patrol) return true;
+        return false;
+    }
+
+    // Before the game writes its save: what stands half built, what lies in the troughs, and where followers are.
+    public static void Pack()
+    {
+        if (!Host || !_synced) return;
+        Saved.Begun = Buildings.Unfinished();
+        Saved.Stock = Buildings.Stocks();
+        foreach (var c in All) if (c.A && c.R.Stage == Stage.Thrall && c.R.Order == Order.Follow) c.Anchor = c.Pos;
+    }
+
+    // ---- who is who ----
+
+    // The bodies in the world by their pointer, so asking "is this one of ours?" costs one lookup.
+    public static void Own(Captive c, VailActor a)
+    {
+        Disown(c);
+        Bodies[c.Key = a.Pointer] = c;
+    }
+
+    public static void Disown(Captive c)
+    {
+        if (c.Key != IntPtr.Zero && Bodies.TryGetValue(c.Key, out var x) && x == c) Bodies.Remove(c.Key);
+        c.Key = IntPtr.Zero;
+    }
+
+    // (Asked about every creature near, all the time: first the cheap question.)
+    public static Captive Of(VailActor a) => Bodies.Count > 0 && a is not null && Bodies.TryGetValue(a.Pointer, out var c) && a ? c : null;
+
+    public static bool Held(VailActor a) => Of(a) is { Holding: true };
+
+    public static Captive ByRec(int id)
+    {
+        foreach (var c in All) if (c.R.Id == id) return c;
+        return null;
+    }
 
     // Players: 0 (or Net.Me) is this machine's player, anything else a remote player's entity id.
     public static bool Mine(Captive c) => c.Owner == 0 || c.Owner == Net.Me;
 
     // A dedicated server plays no one (its hidden stand-in player at the spawn point is not a player).
-    public static bool Ds => RedLoader.Utils.LoaderEnvironment.IsDedicatedServer;
+    public static readonly bool Ds = RedLoader.Utils.LoaderEnvironment.IsDedicatedServer;
     public static Transform Self => Ds ? null : LocalPlayer.Transform;
 
-    public static Transform Player(ulong id) => id == 0 || id == Net.Me ? Self : Net.Find<Transform>(id);
+    static readonly Dictionary<ulong, (Transform T, float Until)> Remote = new();
+
+    public static Transform Player(ulong id)
+    {
+        if (id == 0 || id == Net.Me) return Self;
+        if (id == Nobody) return null;
+        if (Remote.TryGetValue(id, out var x) && Time.time < x.Until && x.T) return x.T;
+        var t = Net.Find<Transform>(id);
+        Remote[id] = (t, Time.time + 1);
+        return t;
+    }
+
+    // The nearest player. Asked for by every captive on every tick: the list of players is read twice a second.
+    static readonly List<Transform> Players = new();
+    static float _playersAt = -1;
+
+    static void ReadPlayers()
+    {
+        if (Time.time < _playersAt) return;
+        _playersAt = Time.time + 0.5f;
+        Players.Clear();
+        if (Self is { } me && me) Players.Add(me);
+        if (!Net.Online || !PlayerTracker.Instance) return;
+        var stand = LocalPlayer.Transform ? LocalPlayer.Transform.Pointer : IntPtr.Zero;
+        foreach (var x in PlayerTracker.Instance.AllPlayers) if (x && x.transform.Pointer != stand) Players.Add(x.transform);
+    }
 
     public static Transform Nearest(Vector3 p)
     {
-        var best = Self;
-        if (!Net.Online || !PlayerTracker.Instance) return best;
-        var d = best ? Vector3.Distance(best.position, p) : float.MaxValue;
-        var stand = Ds && LocalPlayer.Transform ? LocalPlayer.Transform.Pointer : IntPtr.Zero;
-        foreach (var x in PlayerTracker.Instance.AllPlayers)
-            if (x && x.transform.Pointer != stand && Vector3.Distance(x.transform.position, p) < d) { d = Vector3.Distance(x.transform.position, p); best = x.transform; }
+        ReadPlayers();
+        Transform best = null;
+        var d = float.MaxValue;
+        foreach (var t in Players)
+            if (t && (t.position - p).sqrMagnitude is var x && x < d) { d = x; best = t; }
         return best;
     }
 
+    // The player a collider belongs to.
+    public static Transform PlayerIn(Collider c)
+    {
+        ReadPlayers();
+        var x = c.transform;
+        foreach (var t in Players) if (t && x.IsChildOf(t)) return t;
+        return null;
+    }
+
     // The cave or bunker a player is in (0 = the surface).
-    public static int AreaOf(ulong player) => player == 0 || player == Net.Me ? (int)Sons.Areas.CaveEntranceManager.CurrentAreaMask : Net.AreaOf(player);
+    public static int AreaOf(ulong player) => player == 0 || player == Net.Me ? Ds ? 0 : (int)Sons.Areas.CaveEntranceManager.CurrentAreaMask : Net.AreaOf(player);
 
-    public static ulong NearestId(Vector3 p) => Nearest(p) is { } t && t != Self ? Net.IdOf(t) : Net.Me;
-
-    // The player whose request is running on the host (0 = none): HUD messages go to them.
+    // The player whose request is running on the host (0 = none): items they get back go to them.
     public static ulong Doer;
 
     public static bool Host => !BoltNetwork.isRunning || BoltNetwork.isServer;
 
+    // ---- how players move ----
+
+    sealed class Stride
+    {
+        public Vector3 Last, Dir;
+        public float At, Moved = -9;
+    }
+
+    static readonly Dictionary<ulong, Stride> Strides = new();
+
+    static Stride Walk(ulong owner, Transform t)
+    {
+        if (!Strides.TryGetValue(owner, out var s)) Strides[owner] = s = new Stride { Last = t.position, Dir = Fx.Flat(t.forward).normalized, At = Time.time };
+        var dt = Time.time - s.At;
+        if (dt < 0.15f) return s;
+        var d = Fx.Flat(t.position - s.Last);
+        if (d.magnitude > 0.7f * dt)
+        {
+            s.Dir = (s.Dir + d.normalized * 0.6f).normalized;
+            if (s.Dir == Vector3.zero) s.Dir = d.normalized;
+            s.Moved = Time.time;
+        }
+        s.Last = t.position;
+        s.At = Time.time;
+        return s;
+    }
+
+    // Which way a player is walking (the way they last walked while they stand), and whether they are walking now.
+    public static Vector3 Heading(ulong owner, Transform t) => Walk(owner, t).Dir;
+    public static bool Moving(ulong owner) => Strides.TryGetValue(owner, out var s) && Time.time - s.Moved < 0.4f;
+
+    // ---- enemies ----
+
+    static readonly List<VailActor> Foes = new();
+    static float _foesAt;
+
+    // Andy can't be killed: thralls would fight him until they die.
+    static bool Hostile(VailActor a) => a && a.ClassId is VailActorClassId.Cannibal or VailActorClassId.Creepy && a.TypeId != VailActorTypeId.Andy && !a.IsDead() && !a.IsDying() && !Leave(a);
+
+    // The nearest enemy to a thrall within range of where it belongs. If it isn't told to attack on sight, only one that
+    // is already after somebody, or right next to it. The list of enemies around is made twice a second for everyone.
+    public static VailActor Foe(Vector3 home, Vector3 from, float range, bool onSight, out float d)
+    {
+        if (Time.time > _foesAt)
+        {
+            _foesAt = Time.time + 0.5f;
+            Foes.Clear();
+            foreach (var a in VailActorManager.GetActiveActors()) if (Hostile(a)) Foes.Add(a);
+        }
+        VailActor best = null;
+        d = float.MaxValue;
+        foreach (var a in Foes)
+        {
+            if (!a) continue;
+            var p = a.transform.position;
+            if ((p - home).sqrMagnitude > range * range) continue;
+            var x = Vector3.Distance(p, from);
+            if (x >= d || !onSight && x > 6 && !a.IsInCombatAwareState() || !Hostile(a)) continue;
+            d = x;
+            best = a;
+        }
+        return best;
+    }
+
+    static readonly Dictionary<IntPtr, float> Beaten = new();
+
+    // An enemy that just fell: true once, for whoever was on it.
+    public static bool Slain(VailActor a)
+    {
+        if (!a.IsDying() && !a.IsDead() && a.GetHealth() > 0) return false;
+        if (Beaten.TryGetValue(a.Pointer, out var t) && Time.time < t) return false;
+        if (Beaten.Count > 40) Beaten.Clear();
+        Beaten[a.Pointer] = Time.time + 90;
+        return true;
+    }
+
+    static float _alarmAt;
+
+    // One of us was hit: those around it know there is a fight.
+    public static void Alarm(Captive c)
+    {
+        if (Time.time < _alarmAt || !c.A) return;
+        _alarmAt = Time.time + 0.5f;
+        foreach (var o in All) if (o != c && o.A && o.R.Stage == Stage.Thrall && (o.Pos - c.Pos).sqrMagnitude < 18 * 18) o.Alarm(null);
+    }
+
+    // ---- together ----
+
+    public static int Index(Captive c)
+    {
+        var i = All.IndexOf(c);
+        return i < 0 ? 0 : i;
+    }
+
+    public static int Fallen { get; private set; }
+
+    public static void Closer(Captive a, Captive b, float by)
+    {
+        void One(Captive x, Captive y) => x.R.Pals[y.R.Id] = Mathf.Clamp(x.R.Pals.GetValueOrDefault(y.R.Id) + by, 0, 100);
+        One(a, b);
+        One(b, a);
+    }
+
+    // Whoever is around and free claps for two friends sparring.
+    public static void Watch(Captive a, Captive b)
+    {
+        var n = 0;
+        foreach (var o in All)
+            if (o != a && o != b && n < 3 && o.A && o.AtHome && o.R.Order != Order.Stay && (o.Pos - a.Pos).sqrMagnitude < 14 * 14 && o.Join(o.Cheer((a.Pos + b.Pos) / 2), "cheer")) n++;
+    }
+
+    static float _aidAt;
+
+    // Someone is down: the nearest of its friends that isn't fighting runs over.
+    static void Aid()
+    {
+        if (Fallen == 0 || Time.time < _aidAt) return;
+        _aidAt = Time.time + 1;
+        for (var i = 0; i < All.Count; i++)
+        {
+            var c = All[i];
+            if (!c.NeedsHelp) continue;
+            Captive best = null;
+            var d = 40f;
+            foreach (var o in All)
+                if (o != c && o.CanHelp && (o.Pos - c.Pos).magnitude / (1 + o.R.Pals.GetValueOrDefault(c.R.Id) / 100) is var x && x < d) { d = x; best = o; }
+            best?.GoHelp(c);
+        }
+    }
+
+    // One went down: the ones around cry out for it.
+    public static void CallHelp(Captive c)
+    {
+        Fallen++;
+        _aidAt = Time.time + 1.5f;
+        foreach (var o in All)
+            if (o != c && o.A && o.R.Down <= 0 && o.R.Stage == Stage.Thrall && (o.Pos - c.Pos).sqrMagnitude < 25 * 25) { o.Voice("distant_call_short"); return; }
+    }
+
+    // One of us died: its friends come to the body.
+    public static void Grieve(Captive c)
+    {
+        if (c.Mourned || !c.A) return;
+        c.Mourned = true;
+        var at = c.Pos;
+        foreach (var o in All)
+            if (o != c && o.A && o.R.Order != Order.Release && (o.Pos - at).sqrMagnitude < 40 * 40 && o.R.Pals.GetValueOrDefault(c.R.Id) >= 25)
+            {
+                o.Feels(Feeling.Grieving, 900);
+                o.Note("lost " + c.R.Name);
+                o.Join(o.Mourn(at), "mourn");
+            }
+    }
+
+    // A downed thrall nobody helped in time. What you gave it stays by its body.
+    public static void Die(Captive c)
+    {
+        Grieve(c);
+        Graves.Fell(c);
+        if (Towns.Of(c) is { } t) Towns.Lost(t, 12);
+        c.Shed();
+        if (c.R.Weapon > 0 && c.A) Jobs.Drop(c.R.Weapon, c.Pos + Vector3.up * 0.5f, c.Pos + Vector3.forward);
+        // (Of its radio only the board is left.)
+        if (c.R.Radio && c.A) Jobs.Drop(416, c.Pos + Vector3.up * 0.5f, c.Pos + Vector3.right);
+        c.R.Weapon = 0;
+        c.Arm();
+        if (c.A) { c.A.ForceDeath(); c.Gone = true; Remove(c); }
+    }
+
+    static float _socialAt;
+    // (The first round only finds out who already is whose friend.)
+    static bool _pals;
+    static readonly Dictionary<ulong, int> Row = new();
+    static readonly List<Vector3> Spots = new();
+
+    static float Apart(Vector3 a, Vector3 b) => (a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y) + (a.z - b.z) * (a.z - b.z);
+
+    // Every few seconds: followers get their place in line, friends grow closer, and the island makes room for its
+    // cannibals that now live with you.
+    static void Society()
+    {
+        if (Time.time < _socialAt) return;
+        var dt = 3f;
+        _socialAt = Time.time + dt;
+        Row.Clear();
+        Spots.Clear();
+        foreach (var c in All) Spots.Add(c.A && c.R.Stage == Stage.Thrall ? c.Pos : new Vector3(0, -9999 - Spots.Count * 99, 0));
+        int cannibals = 0, muddies = 0, down = 0;
+        for (var i = 0; i < All.Count; i++)
+        {
+            var c = All[i];
+            if (c.R.Stage == Stage.Escaped) continue;
+            if ((VailActorTypeId)c.R.Type is VailActorTypeId.MuddyMale or VailActorTypeId.MuddyFemale) muddies++; else cannibals++;
+            if (c.R.Down > 0) down++;
+            if (c.R.Stage == Stage.Bound || c.R.Order == Order.Follow) { var k = c.LeaderKey; var n = Row.GetValueOrDefault(k); c.Place = n; Row[k] = n + 1; }
+            var pal = c.Pal;
+            c.Pal = 0;
+            var most = 25f;
+            foreach (var (id, how) in c.R.Pals) if (how >= most) { most = how; c.Pal = id; }
+            if (pal == 0 && _pals && ByRec(c.Pal) is { } made) c.Note("made friends with " + made.R.Name);
+            c.Steps = Ranks.Steps(c.R);
+            if (Spots[i].y < -9000) { c.Reflect(dt); continue; }
+            if (c.Company < Time.time && Nearest(Spots[i]) is { } someone && Apart(someone.position, Spots[i]) < 30 * 30) c.Company = Time.time + 5;
+            c.Reflect(dt);
+            for (var j = i + 1; j < All.Count; j++)
+            {
+                var o = All[j];
+                var apart = Apart(Spots[i], Spots[j]);
+                if (apart < 25 * 25) c.Company = o.Company = Time.time + 5;
+                if (apart < 7 * 7) Closer(c, o, dt * (c.Is(Trait.Cheerful) || o.Is(Trait.Cheerful) ? 0.05f : 0.03f));
+            }
+        }
+        Fallen = down;
+        _pals = true;
+        Native.Room(cannibals, muddies);
+    }
+
+    // ---- the round ----
+
     public static void Reset(Data data)
     {
+        ClosePad();
         foreach (var c in All) c.Dispose();
         All.Clear();
+        Bodies.Clear();
+        Round.Clear();
+        Players.Clear();
+        Remote.Clear();
+        _playersAt = -1;
+        Strides.Clear();
+        Foes.Clear();
+        Beaten.Clear();
+        Victims.Clear();
+        _virginia = null;
+        _virginiaAt = _mercyAt = 0;
+        _foesAt = _alarmAt = _socialAt = _aidAt = 0;
+        Fallen = 0;
+        _pals = false;
         Kinds.Clear();
-        Missing.Clear();
+        Jobs.Clear();
+        Fields.Clear();
+        Native.Forget();
         Saved = data ?? new Data();
         _synced = false;
         _hours = -1;
-        if (Ordering) InputSystem.SetState(InputState.Menu, false);
-        Ordering = false;
-        _padOff = 0;
-        _held = 0;
-        _scaring = false;
-        Hidden.Clear();
-        _downedAt = _postAt = 0;
-        _feeding = _giveTo = null;
+        ForgetHands();
         Net.Clear();
-        Net.Downed.Clear();
+        Towns.Reset();
+        Graves.Reset();
+        Buildings.Reset(Saved);
+        Scenery.Reset();
     }
 
-    public static bool Held(VailActor a)
+    // A record from before 2.0: what it already had it keeps.
+    static void Update(Rec r)
     {
-        foreach (var c in All) if (c.Holding && c.Owns(a)) return true;
-        return false;
+        r.Look ??= new[] { -1, -1, -1, -1, -1, -1 };
+        if (r.Look.Length < 6) r.Look = r.Look.Concat(Enumerable.Repeat(-1, 6 - r.Look.Length)).ToArray();
+        r.Pals ??= new();
+        r.Load ??= new();
+        r.Note ??= "";
+        r.MasterName ??= "";
+        if (r.Skill == null || r.Skill.Length < Rec.Trades) r.Skill = (r.Skill ?? Array.Empty<float>()).Concat(new float[Rec.Trades]).Take(Rec.Trades).ToArray();
+        if (r.V >= Rec.Now) return;
+        var was = r.V;
+        r.V = Rec.Now;
+        // Whoever's game it is, they are theirs. (On a server, whoever gives one its first order.)
+        if (r.Master == 0 && !Ds) (r.Master, r.MasterName) = (Folk.Me, Folk.MyName);
+        if (was >= 2) return;
+        r.Trait = Traits.Of(r.Id);
+        if (r.Stage != Stage.Thrall) return;
+        r.Rank = r.Armor > 6 || r.WeaponPlated ? Rank.Trusted : Rank.Loyal;
+        r.Deeds = Ranks.Start(r.Rank);
+        r.Stance = Stance.Attack;
+        r.Care = 100;
     }
 
-    public static VailActor ById(int id) => VailActorManager.GetActiveActors().FirstOrDefault(x => x && x.GetWorldSimActor()?.UniqueId == id);
+    // (A guest's machine doesn't live the creatures' days: there the clock of the sky tells the time.)
+    static float _clockAt;
+
+    static void Clock()
+    {
+        if (_hours >= 0 && Time.time < _clockAt && Time.time > _clockAt - 3) return;
+        _clockAt = Time.time + 1;
+        var now = Sons.Environment.TimeOfDayHolder.GetTimeOfDay();
+        _hours = now.Hours + now.Minutes / 60f;
+    }
 
     public static void Tick()
     {
-        if (!Ds && !LocalPlayer.Transform) return;
+        if (!Ds)
+        {
+            if (!LocalPlayer.Transform || !LocalPlayer.Inventory) return;
+            _roped = Roped();
+        }
         if (!Host)
         {
+            Clock();
             Heads();
             Interact();
-            Net.ClientArea();
-            Net.ClientTick(Ordering || _padOff > 0 || LocalPlayer.Inventory.IsRightHandHolding(Rope));
+            Net.ClientTick(_roped);
+            Buildings.Tick();
+            Scenery.Tick();
             return;
         }
         var sim = VailWorldSimulation.Instance();
@@ -127,383 +514,138 @@ public static class Camp
         if (!_synced)
         {
             _synced = true;
-            All.AddRange(Saved.List.Select(r => new Captive(r)));
-            if (!Ds && All.Any(c => c.R.Stage == Stage.Bound)) Hold();
+            foreach (var r in Saved.List)
+            {
+                Update(r);
+                All.Add(new Captive(r) { Owner = Seat(r.Master), Waiting = r.Stage == Stage.Bound && r.Town != 0 ? float.MaxValue : 0 });
+            }
+            Towns.Load(Saved);
+            Graves.Load(Saved);
+            if (!Ds && All.Any(c => c.R.Stage == Stage.Bound && c.Waiting <= 0)) Hold();
         }
         // Nobody on the server: nothing to lead, feed or keep.
         if (Ds && !Nearest(Vector3.zero)) return;
         var h = sim.TimeInHours;
         var dh = _hours < 0 ? 0 : Mathf.Clamp(h - _hours, 0, 12);
         _hours = h;
-        foreach (var c in All.ToArray())
+        Society();
+        Aid();
+        Mercy();
+        Round.Clear();
+        Round.AddRange(All);
+        foreach (var c in Round)
         {
-            var ws = c.World;
-            Missing[c] = ws == null ? Missing.GetValueOrDefault(c) + Time.deltaTime : 0;
-            if (ws != null && ws.IsDead() || c.A && c.A.IsDead() && c.A.GetWorldSimActor()?.UniqueId == c.R.Id) { Remove(c); continue; }
-            if (Missing[c] > 60) { RLog(c.R.Name + " lost (no world actor)"); Remove(c); continue; }
-            try { c.Tick(dh); c.Keep(); } catch (Exception e) { RLog(c.R.Name + " " + e); }
+            if (!All.Contains(c)) continue;
+            try
+            {
+                if (!Lives(c)) continue;
+                c.Tick(dh);
+                c.Keep();
+            }
+            catch (Exception e) { Captives.Once(e); }
         }
         Leash();
+        Buildings.Tick();
+        Towns.Tick(dh);
         if (!Ds)
         {
             Heads();
             Interact();
+            Scenery.Tick();
         }
         Net.HostTick();
     }
 
+    // Still in the world: checked twice a second.
+    static bool Lives(Captive c)
+    {
+        if (Time.time < c.CheckAt) return true;
+        c.CheckAt = Time.time + 0.5f;
+        var ws = c.World;
+        c.Missing = ws == null ? c.Missing + 0.5f : 0;
+        if (ws != null && ws.IsDead() || c.A && c.A.IsDead() && c.A.GetWorldSimActor()?.UniqueId == c.R.Id)
+        {
+            if (c.R.Stage == Stage.Thrall) { Grieve(c); Graves.Fell(c); }
+            Remove(c);
+            return false;
+        }
+        if (c.Missing <= 60) return true;
+        RedLoader.RLog.Msg($"[Captives] {c.R.Name} lost (no world actor)");
+        Remove(c);
+        return false;
+    }
+
     public static void Late()
     {
-        var ours = Giving && _give && _gic.Target == _give.transform && _gic._grabBagController;
-        if (ours && Hidden.Count == 0)
-            foreach (var g in _gic._grabBagController._categoryGroups)
-                if (g._categoryType == GrabBagCategory.Cooking)
-                    foreach (var l in g._layoutItemGroups)
-                        if (NotFood.Any(n => l.name.StartsWith(n))) { l.gameObject.SetActive(false); Hidden.Add(l.gameObject); }
-        if (!ours && Hidden.Count > 0)
-        {
-            foreach (var g in Hidden) if (g) g.SetActive(true);
-            Hidden.Clear();
-        }
-        if (_padOff > 0 && Time.time > _padOff)
-        {
-            _padOff = 0;
-            LocalPlayer.RobbyInteraction.ShowPadAndPen(false);
-            LocalPlayer.Animator.SetLayerWeight(PadLayer, 0);
-            if (_held > 0) LocalPlayer.Inventory.TryEquip(_held, false, false, false);
-            if (_giveTo is { } g) { _giveTo = null; if (g.A && All.Contains(g)) Give(g); }
-        }
-        foreach (var c in All) c.Late();
-    }
-
-    static void Interact()
-    {
-        var (at, item, text, act) = LocalPlayer.IsInWorld ? Choose() : default;
-        Fx.Prompt(ref _ui, at, item, text);
-        var d = text == null && LocalPlayer.IsInWorld && !Full ? Downed() ?? Waiting()?.A : null;
-        Fx.Prompt(ref _hint, d ? d.transform.position + Vector3.up * 0.4f : default, Rope, d ? "Bind" : null, "screen.iconOnly", 10f);
-        if (act != null && InputSystem.InputMapping.@default.Take.WasPerformedThisFrame()) act();
-    }
-
-    static bool Giving => _gic && _gic.InteractionInProcess;
-
-    static (Vector3, int, string, Action) Choose()
-    {
-        if (Ordering || Giving) return default;
-        var inv = LocalPlayer.Inventory;
-        var rope = inv.IsRightHandHolding(Rope);
-        // Nothing to offer without a rope in hand or anyone in the camp: skip the per-frame looking around.
-        if (!rope && All.Count == 0) return default;
-        var food = 0;
-        foreach (var f in Food) if (inv.AmountOf(f, false, false) > 0) { food = f; break; }
-        var t = Target();
-        var c = t ? Owner(t) : null;
-        if (c != null && c.R.Stage != Stage.Escaped && !c.Leaving)
-        {
-            if (c.Waiting > 0 && rope) return (c.Chest, Rope, "Bind", () => { Hold(); Do(Net.Req.Rebind, c); });
-            if (!c.R.Gps && inv.IsRightHandHolding(Locator)) return (c.Chest, Locator, "Attach GPS to " + c.R.Name, () => { inv.RemoveItem(Locator, 1, false, false, false, null, false); Do(Net.Req.Tag, c, refund: () => GiveBack(Locator)); });
-            // The give bag only has slots for the crafted axe and club, so any other weapon is handed over from the hand.
-            var held = inv.RightHandItem?._itemID ?? 0;
-            if (Captive.Weapons.ContainsKey(held) && Wants(c, held))
-                return (c.Chest, held, "Arm " + c.R.Name, () =>
-                {
-                    var plated = Plated(inv.RightHandItem);
-                    inv.RemoveItem(held, 1, false, false, false, null, false);
-                    Do(Net.Req.Give, c, held, plated ? 1 : 0, refund: () => GiveBack(held, 1, plated));
-                    if (Net.Client) c.R.Weapon = held;
-                });
-            if (food > 0 && (Hungry(c) || Wounded(c))) return (c.Chest, food, "Feed " + c.R.Name, () => Give(c));
-            if (c.R.Stage == Stage.Thrall && c.Stash > 0) return (c.Chest, Captive.Stick, $"Take {c.R.Name}'s pile", () => { var (s, r) = Collect(c); Do(Net.Req.Collect, c, s, r, refund: () => { Drop(Captive.Stick, s); Drop(Captive.Rock, r); }); });
-            if (c.R.Stage == Stage.Thrall) return (c.Chest, 0, $"{c.R.Name}: {Label(c.R.Order)}", () => Orders(c));
-        }
-        // Posts only matter with a tied captive or a bound one on the rope, so the overlap queries stay off otherwise.
-        var top = default(Vector3);
-        var any = false;
-        foreach (var x in All) if (x.R.Stage == Stage.Tied || rope && x.R.Stage == Stage.Bound) { any = true; break; }
-        var post = any ? Post(out top) : null;
-        if (post)
-        {
-            Captive tied = null;
-            foreach (var x in All) if (x.R.Stage == Stage.Tied && Fx.Flat(x.Anchor - top).magnitude < 1f) { tied = x; break; }
-            if (tied != null) return (top + Vector3.up * 0.2f, Rope, "Untie " + tied.R.Name, () => { inv.AddItem(Rope, 1, true, false, null); Hold(); Do(Net.Req.Lead, tied, refund: () => Drop(Rope, 1)); });
-            Captive led = null;
-            if (rope) foreach (var x in All) if (x.R.Stage == Stage.Bound && x.A && Mine(x) && Vector3.Distance(x.Pos, top) < 10) { led = x; break; }
-            var at = post.bounds.center;
-            if (led != null) return (top + Vector3.up * 0.2f, Rope, "Tie " + led.R.Name + " here", () => { inv.RemoveItem(Rope, 1, false, false, false, null, false); Do(Net.Req.Tie, led, v: at, refund: () => GiveBack(Rope)); });
-        }
-        if (c is { R.Stage: Stage.Tied, Leaving: false } && Time.time > c.Shaken) return (c.Chest, 0, $"Intimidate {c.R.Name} ({c.R.Will:0}% will)", () => Do(Net.Req.Intimidate, c));
-        return rope && t && !Full && !Held(t) && Capturable(t) && Subdued(t) ? (t.transform.position + Vector3.up * (t.IsDying() || Net.Client ? 0.4f : 1.3f), Rope, "Bind", () => BindBy(t)) : default;
-    }
-
-    // Runs an action on the host, or asks the host for it from a client. The caller already changed its own inventory;
-    // refund undoes that change if the host never answers.
-    static void Do(Net.Req req, Captive c, int a = 0, int b = 0, Vector3 v = default, Action refund = null)
-    {
-        if (Net.Client) Net.Ask(req, c.R.Id, a, b, v, refund);
-        else Handle(req, Net.Me, c.R.Id, a, b, v);
-    }
-
-    // Takes back items this player got for a request the host never answered.
-    static void Drop(int id, int n)
-    {
-        if (n > 0 && LocalPlayer.Inventory) LocalPlayer.Inventory.RemoveItem(id, n, false, false, false, null, false);
-    }
-
-    static void BindBy(VailActor t)
-    {
-        if (Net.Client) Net.Ask(Net.Req.Bind, (long)Net.IdOf(t));
-        else Bind(t, Net.Me);
-    }
-
-    // Host: an action from a player (this machine's or a client's). Checked again here, the client's view can be late.
-    public static void Handle(Net.Req req, ulong player, long target, int a, int b, Vector3 v)
-    {
-        Doer = player;
-        try
-        {
-            if (req == Net.Req.Bind)
-            {
-                var t = Net.Find<VailActor>((ulong)target);
-                if (t && !t.IsDead() && !Full && !Held(t) && Capturable(t) && Subdued(t)) Bind(t, player);
-                return;
-            }
-            if (req == Net.Req.Head) { ScareAt(v); return; }
-            var c = All.FirstOrDefault(x => x.R.Id == target);
-            if (c == null) return;
-            switch (req)
-            {
-                case Net.Req.Rebind when c.Waiting > 0:
-                    c.Waiting = 0;
-                    c.Owner = player;
-                    c.Slack = -2;
-                    if (c.A) Fx.Sound(Fx.RopeBind, c.Pos);
-                    break;
-                case Net.Req.Tag when !c.R.Gps:
-                    c.R.Gps = true;
-                    c.Gps(true);
-                    if (c.A) Fx.Sound(Fx.Drop, c.Chest);
-                    break;
-                case Net.Req.Collect:
-                    c.R.Sticks = Mathf.Max(0, c.R.Sticks - a);
-                    c.R.Rocks = Mathf.Max(0, c.R.Rocks - b);
-                    if (c.A) Fx.Sound(Fx.Drop, c.Pos);
-                    break;
-                case Net.Req.Order when c.R.Stage == Stage.Thrall:
-                    c.Owner = player;
-                    Command(c, (Order)a);
-                    break;
-                case Net.Req.Lead when c.R.Stage == Stage.Tied:
-                    c.Untie();
-                    c.Owner = player;
-                    c.Slack = -2;
-                    if (c.A) Fx.Sound(Fx.RopeSlide, c.Pos);
-                    break;
-                case Net.Req.Tie when c.R.Stage == Stage.Bound:
-                    var post = Physics.OverlapSphere(v, 0.6f, ~0, QueryTriggerInteraction.Ignore).FirstOrDefault(IsPost);
-                    if (!post) { Net.GiveTo(player, Rope, 1); break; }
-                    c.Tie(post);
-                    Fx.Sound(Fx.RopeBind, c.Anchor);
-                    break;
-                case Net.Req.Intimidate when c.R.Stage == Stage.Tied && Time.time > c.Shaken:
-                    Intimidate(c);
-                    break;
-                case Net.Req.Feed when (Hungry(c) || Wounded(c)) && Food.Contains(a):
-                    Feed(c, a, false);
-                    break;
-                case Net.Req.Give when !Food.Contains(a):
-                    if (Wants(c, a)) Take(c, a, b == 1);
-                    else Net.GiveTo(player, a, 1, b == 1);
-                    break;
-            }
-        }
-        finally { Doer = 0; }
-    }
-
-    static readonly ushort[] Posts = { 12, 480, 148, 484 };
-
-    static Collider _post;
-    static Vector3 _top;
-    static float _postAt, _downedAt;
-    static VailActor _downed;
-
-    // Cached for 0.15 s: up to 12 overlap queries per call.
-    public static Collider Post(out Vector3 top)
-    {
-        if (Time.time < _postAt) { top = _top; return _post ? _post : null; }
-        _postAt = Time.time + 0.15f;
-        _post = FindPost(out _top);
-        top = _top;
-        return _post;
-    }
-
-    static Collider FindPost(out Vector3 top)
-    {
-        top = default;
+        Bag();
+        PadLate();
+        if (All.Count == 0) return;
+        // (No camera while the player is dead, in a cutscene or still loading, and never on a dedicated server.)
         var cam = LocalPlayer.MainCamTr;
-        for (var d = 0.6f; d <= 4f; d += 0.3f)
-        {
-            var post = Physics.OverlapSphere(cam.position + cam.forward * d, 0.5f, ~0, QueryTriggerInteraction.Ignore).FirstOrDefault(IsPost);
-            if (!post) continue;
-            top = new Vector3(post.bounds.center.x, post.bounds.max.y, post.bounds.center.z);
-            return post;
-        }
-        return null;
+        bool sees = cam;
+        var eye = sees ? cam.position : default;
+        foreach (var c in All) c.Late(sees, eye);
     }
 
-    public static bool IsPost(Collider c)
-    {
-        var e = c.GetComponentInParent<Construction.StructureElement>();
-        return e && Posts.Contains(e.ProfileID);
-    }
+    // ---- what becomes of them ----
 
-    static string Label(Order o) => o switch { Order.Follow => "Follow me", Order.Stay => "Wait here", Order.Gather => "Gather", Order.Guard => "Guard here", _ => "Set free" };
-
-    public static bool Ordering { get; private set; }
-    static float _padOff;
-    static int _held;
-    const int PadRaise = -372702304, PadLower = 1597367066;
-    static int PadLayer => LocalPlayer.Animator.GetLayerIndex("fullBodyActions");
-
-    static void Orders(Captive c)
-    {
-        var pad = LocalPlayer.RobbyInteraction;
-        var inv = LocalPlayer.Inventory;
-        _held = inv.RightHandItem?._itemID ?? 0;
-        inv.StashRightHandItem(false, false, true);
-        pad.CreatePadAndPenIfNeeded();
-        var ui = pad._tactiPad;
-        ui.ClearMenu();
-        ui.AddCarouselMenu(0);
-        for (var i = 0; i < 5; i++) ui.AddMenuItem(0, i, Label((Order)i), -1);
-        ui.AddMenuItem(0, GiveItem, "Give items", -1);
-        ui.SetOrderFinishedAction((Action)(() => Close(c, (Order)ui.GetSelection(0))));
-        ui.SetOrderCanceledAction((Action)(() => Close(c, null)));
-        And(ui, false);
-        pad.ShowPadAndPen(true);
-        InputSystem.SetState(InputState.Menu, true);
-        ui.Show(true);
-        LocalPlayer.Animator.SetLayerWeight(PadLayer, 1);
-        LocalPlayer.Animator.Play(PadRaise, -1, 0);
-        ui._animator.Play(PadRaise, -1, 0);
-        Ordering = true;
-        _padOff = 0;
-    }
-
-    static void And(Sons.Gui.RobbyWorldUi ui, bool on) => ui._canvas.transform.Find("Panel/AndText")?.gameObject.SetActive(on);
-
-    static void Close(Captive c, Order? o)
-    {
-        var ui = LocalPlayer.RobbyInteraction._tactiPad;
-        LocalPlayer.Animator.Play(PadLower, -1, 0);
-        ui._animator.Play(PadLower, -1, 0);
-        And(ui, true);
-        InputSystem.SetState(InputState.Menu, false);
-        Ordering = false;
-        _padOff = Time.time + 0.6f;
-        if (o is { } x && (int)x == GiveItem) _giveTo = c;
-        // 1.7.3: sent again until the host answers (an order lost on the way left a thrall ignoring it).
-        else if (o is { } y) Do(Net.Req.Order, c, (int)y, refund: () => { });
-    }
-
-    // Cached for 0.25 s: walks every active actor.
-    static VailActor Downed()
-    {
-        if (Time.time >= _downedAt) { _downedAt = Time.time + 0.25f; _downed = FindDowned(); }
-        return _downed && !Held(_downed) ? _downed : null;
-    }
-
-    static VailActor FindDowned() => VailActorManager.GetActiveActors().ToArray().Where(a => a && !a.IsDead() && Capturable(a) && Subdued(a) && !Held(a) && Vector3.Distance(a.transform.position, LocalPlayer.Transform.position) < 10).OrderBy(a => Vector3.Distance(a.transform.position, LocalPlayer.Transform.position)).FirstOrDefault();
-
-    // Plain loops: these run every frame.
-    static Captive Owner(VailActor a)
-    {
-        foreach (var x in All) if (x.Owns(a)) return x;
-        return null;
-    }
-
-    static Captive Waiting()
-    {
-        foreach (var x in All) if (x.Waiting > 0 && x.A) return x;
-        return null;
-    }
-
-    public static VailActor Target()
-    {
-        var cam = LocalPlayer.MainCamTr;
-        VailActor best = null;
-        var bestAngle = 22f;
-        foreach (var a in VailActorManager.GetActiveActors())
-        {
-            if (!a || a.ClassId != VailActorClassId.Cannibal || a.IsDead()) continue;
-            var c = Owner(a);
-            var p = c != null ? Vector3.Lerp(a.transform.position, c.Head, 0.65f) : a.transform.position + Vector3.up * (a.IsDying() ? 0.4f : 1.1f);
-            var to = p - cam.position;
-            if (to.magnitude > 4.5f) continue;
-            var angle = Vector3.Angle(cam.forward, to);
-            if (angle < bestAngle) { bestAngle = angle; best = a; }
-        }
-        return best;
-    }
+    // Whether a body can be bound at all: it has to be able to sit, and it is one of the island's people.
+    static readonly Dictionary<IntPtr, bool> Kinds = new();
 
     public static bool Capturable(VailActor a)
     {
         if (a.ClassId != VailActorClassId.Cannibal) return false;
         if (Kinds.TryGetValue(a.Pointer, out var ok)) return ok;
         var an = a.GetAnimator();
-        // Human-sized cannibals: men and muddy women limp, the other women share one controller without a limp.
-        // The biggest bodies (heavy, fat women) have neither and stay out.
-        ok = a.ClassId == VailActorClassId.Cannibal && an && an.parameters.Any(p => p.name == "Sit")
-            && (an.parameters.Any(p => p.name == "Limping") || an.runtimeAnimatorController && an.runtimeAnimatorController.name.StartsWith("FemaleCannibal"));
-        Kinds[a.Pointer] = ok;
-        return ok;
+        ok = false;
+        if (an) foreach (var p in an.parameters) if (p.name == "Sit") { ok = true; break; }
+        return Kinds[a.Pointer] = ok;
     }
+
+    public static float WoundedWoman = 0.35f, WoundedGiant = 0.25f;
 
     // Clients don't see the actor's status effects, so the host sends the list of downed capturable cannibals.
     public static bool Subdued(VailActor a)
     {
         if (Net.Client) return Net.Downed.Contains(Net.IdOf(a));
-        var s = a.GetState()._id;
-        // Women run from a losing fight instead of going down: a badly wounded one can be bound.
-        return a.IsDying() || s == State.Stunned._id || s == State.Electrocuted._id || a.HasStatusEffect(StatusEffectType.Electrocute) || a.HasStatusEffect(StatusEffectType.Stun) || a.HasStatusEffect(StatusEffectType.KnockDown)
-            || a._isFemale && a.GetHealth() < a.GetMaxHealth() * WoundedWoman;
+        if (Floored(a)) return true;
+        // Women run from a losing fight and giants never go down: a badly wounded one can be bound.
+        var left = Kind.Of((int)a.TypeId).Big ? WoundedGiant : a._isFemale ? WoundedWoman : 0;
+        return left > 0 && a.GetHealth() < a.GetMaxHealth() * left;
     }
 
-    public static float WoundedWoman = 0.35f;
-
-    // Andy can't be killed: thralls would fight him until they die.
-    public static bool Hostile(VailActor a) => a && (a.ClassId == VailActorClassId.Cannibal || a.ClassId == VailActorClassId.Creepy) && a.TypeId != VailActorTypeId.Andy && !a.IsDead() && !a.IsDying() && !All.Any(c => c.Holding && c.Owns(a));
-
-    public static VailActor Enemy(Vector3 center, float range)
+    // It lies there or can't move (known on the host only).
+    static bool Floored(VailActor a)
     {
-        VailActor best = null;
-        foreach (var a in VailActorManager.GetActiveActors())
-        {
-            if (!Hostile(a)) continue;
-            var d = Vector3.Distance(center, a.transform.position);
-            if (d < range) { range = d; best = a; }
-        }
-        return best;
+        var s = a.GetState()._id;
+        return a.IsDying() || s == State.Stunned._id || s == State.Electrocuted._id || a.HasStatusEffect(StatusEffectType.Electrocute) || a.HasStatusEffect(StatusEffectType.Stun) || a.HasStatusEffect(StatusEffectType.KnockDown);
+    }
+
+    public static VailActor ById(int id)
+    {
+        foreach (var x in VailActorManager.GetActiveActors()) if (x && x.GetWorldSimActor()?.UniqueId == id) return x;
+        return null;
     }
 
     public static Captive Bind(VailActor a, ulong player = 0)
     {
         var ws = a.GetWorldSimActor();
         if (ws == null) return null;
-        var c = All.FirstOrDefault(x => x.R.Id == ws.UniqueId);
+        var c = ByRec(ws.UniqueId);
         if (c != null && c.R.Stage != Stage.Escaped) return c;
-        if (Full) return null;
+        if (Full(player)) return null;
         if (c == null)
         {
-            var taken = All.Select(x => x.R.Name).ToHashSet();
-            var pool = (a._isFemale ? Females : Males).Where(n => !taken.Contains(n)).ToArray();
-            c = new Captive(new Rec { Id = ws.UniqueId, Name = pool.Length > 0 ? pool[Random.Range(0, pool.Length)] : "Captive " + (All.Count + 1), Hunger = 5 });
+            var name = Names.Pick(a._isFemale, All.Select(x => x.R.Name).ToHashSet(), All.Count + 1);
+            c = new Captive(new Rec { V = Rec.Now, Id = ws.UniqueId, Type = (int)a.TypeId, Trait = Traits.Of(ws.UniqueId), Name = name, Hunger = 5 });
             All.Add(c);
             Saved.List.Add(c.R);
             VailWorldSimulation.Instance().RemoveActorFromFamily(ws);
         }
         c.R.Stage = Stage.Bound;
         c.R.Escaped = 0;
-        c.Owner = player;
+        c.R.Town = 0;
+        Claim(c, player);
         c.Slack = -2;
         c.Waiting = 0;
         a.ClearStatusEffects();
@@ -511,34 +653,66 @@ public static class Camp
         c.Acquire(true);
         Fx.Sound(Fx.RopeBind, a.transform.position);
         c.Voice("idle_in_noose_trap");
+        Net.Dirty(c);
         return c;
     }
 
-    static void Hold()
+    // Talked round far from here by those who went to look for it: it comes along of its own free will.
+    public static Captive Recruit(WorldSimActor ws, Town t)
     {
-        var inv = LocalPlayer.Inventory;
-        if (inv.AmountOf(Rope, false, false) == 0) inv.AddItem(Rope, 1, true, false, null);
-        inv.TryEquip(Rope, false, false, false);
-        foreach (var c in All) if (Mine(c)) c.Slack = Mathf.Min(c.Slack, -2);
+        if (ws == null || ByRec(ws.UniqueId) != null) return null;
+        var her = ws.TypeId is VailActorTypeId.MuddyFemale or VailActorTypeId.FatFemale or VailActorTypeId.Angel or VailActorTypeId.Brandy or VailActorTypeId.Crystal or VailActorTypeId.Destiny or VailActorTypeId.Elise or VailActorTypeId.PaintedFemale;
+        var c = new Captive(new Rec
+        {
+            V = Rec.Now, Id = ws.UniqueId, Type = (int)ws.TypeId, Trait = Traits.Of(ws.UniqueId), Name = Names.Pick(her, All.Select(x => x.R.Name).ToHashSet(), All.Count + 1), Hunger = 20,
+            Stage = Stage.Thrall, Will = 0, Care = 100, Rank = Rank.Servant, Deeds = Ranks.Start(Rank.Servant), Town = t.Id, Order = Order.Trip, Job = Order.Free,
+        }) { Anchor = ws.Position() };
+        All.Add(c);
+        Saved.List.Add(c.R);
+        VailWorldSimulation.Instance().RemoveActorFromFamily(ws);
+        ws._alwaysRelevant = true;
+        c.Acquire(true);
+        Net.Dirty(c);
+        return c;
     }
 
-    // A led captive whose leader lets go of the rope for 1 s runs (will >= 50) or waits scared for 30 s.
+    // A led captive whose leader lets go of the rope for 1 s runs (will >= 50) or waits scared for 30 s. One that a
+    // colony took in has nowhere to run to.
     static void Leash()
     {
-        foreach (var c in All.ToArray())
+        for (var i = All.Count - 1; i >= 0; i--)
         {
+            var c = All[i];
             if (c.R.Stage != Stage.Bound || !c.A || c.Leaving || c.Waiting > 0) continue;
             if (HoldsRope(c.Owner)) { c.Slack = Mathf.Max(c.Slack, 0); continue; }
             if ((c.Slack += Time.deltaTime) < 1f) continue;
             c.Slack = 0;
+            if (c.R.Town != 0 && Towns.Of(c) != null) { c.Waiting = float.MaxValue; continue; }
             if (c.R.Will >= 50) { Escape(c); continue; }
             c.Waiting = Time.time + 30;
             c.Voice("freakout", 3);
         }
     }
 
+    // The rope is in this player's hand. Looking into the backpack isn't letting go of it: the game puts away what you
+    // hold and takes the bag, and it all takes a moment, before and after.
+    static bool _roped;
+    static float _ropedAt;
+    const int Backpack = 402;
+
+    static bool Roped()
+    {
+        var inv = LocalPlayer.Inventory;
+        var bag = !LocalPlayer.IsInWorld;
+        if (!bag && (Ordering || _padOff > 0 || inv.IsRightHandHolding(Rope))) { _ropedAt = Time.time; return true; }
+        if (!_roped) return false;
+        var right = bag ? Backpack : inv.RightHandItem?._itemID ?? 0;
+        if (right == Backpack) _ropedAt = Time.time;
+        return right == Backpack || right == 0 && Time.time - _ropedAt < 1.3f;
+    }
+
     static bool HoldsRope(ulong player) => player == 0 || player == Net.Me
-        ? !Ds && Ordering || _padOff > 0 || LocalPlayer.Inventory.IsRightHandHolding(Rope)
+        ? !Ds && _roped
         : Net.HoldsRope(player);
 
     static void Intimidate(Captive c)
@@ -547,280 +721,105 @@ public static class Camp
         c.Frighten(8);
     }
 
-    static bool _scaring;
-
-    static void Heads()
-    {
-        if (!All.Any(c => c.R.Stage <= Stage.Tied)) { _scaring = false; return; }
-        var an = LocalPlayer.Animator;
-        var h = Sons.Animation.AnimationHashes.SeveredHeadScareHash;
-        var now = false;
-        for (var l = 0; l < an.layerCount && !now; l++) now = an.GetCurrentAnimatorStateInfo(l) is var s && (s.shortNameHash == h || s.fullPathHash == h);
-        if (now && !_scaring)
-        {
-            var at = LocalPlayer.Transform.position;
-            if (Net.Client) Net.Ask(Net.Req.Head, 0, v: at);
-            else { Doer = Net.Me; ScareAt(at); Doer = 0; }
-        }
-        _scaring = now;
-    }
-
     static void ScareAt(Vector3 at)
     {
-        foreach (var c in All.Where(c => c.A && c.R.Stage <= Stage.Tied && !c.Leaving && Vector3.Distance(c.Pos, at) < 10)) c.ShownHead();
-    }
-
-    [HarmonyLib.HarmonyPatch(typeof(VailActor), nameof(VailActor.IsValidStimuli))]
-    static class Ignored
-    {
-        static void Postfix(VailActor __instance, IStimuli stimuli, ref bool __result)
-        {
-            // On an error the game's answer stands.
-            try
-            {
-                if (__result && __instance.ClassId == VailActorClassId.Other && stimuli?.TryCast<MonoBehaviourStimuli>() is { } s && s.ParentActor is { } a && (Held(a) || !Full && Capturable(a) && Subdued(a))) __result = false;
-            }
-            catch (Exception e) { Captives.Once(e); }
-        }
-    }
-
-    // The player's traps know their own people: captives and thralls walk over them without setting them off.
-    [HarmonyLib.HarmonyPatch(typeof(Sons.Gameplay.Traps.BaseTrapController), nameof(Sons.Gameplay.Traps.BaseTrapController.IgnoreActor))]
-    internal static class TrapsIgnore
-    {
-        static void Postfix(VailActor actor, ref bool __result)
-        {
-            if (!__result && actor && Held(actor)) __result = true;
-        }
-    }
-
-    // (Some traps, like the bone maker, don't ask IgnoreActor: stopped where whoever stepped in is first seen.)
-    [HarmonyLib.HarmonyPatch(typeof(Sons.Gameplay.Traps.BaseTrapController), nameof(Sons.Gameplay.Traps.BaseTrapController.OnTrapTriggered))]
-    static class TrapsStepped
-    {
-        static bool Prefix(Collider obj)
-        {
-            if (All.Count == 0 || !obj) return true;
-            var a = obj.GetComponentInParent<VailActor>();
-            return !(a && Held(a));
-        }
+        foreach (var c in All) if (c.A && c.R.Stage <= Stage.Tied && !c.Leaving && Vector3.Distance(c.Pos, at) < 10) c.ShownHead();
     }
 
     public static bool Hungry(Captive c) => c.R.Hunger >= (c.R.Stage == Stage.Thrall ? 60 : 25);
 
     public static bool Wounded(Captive c) => Net.Client ? c.Sore : c.A && c.A.GetHealth() < c.A.GetMaxHealth() - 1;
 
-    static Captive _feeding;
-
-    static void Give(Captive c)
+    // From your hand: food fills it, heals it and wins it over, more when it needed it.
+    static void Feed(Captive c, int id)
     {
-        if (!_give)
+        if (Hungry(c))
         {
-            var src = GameObject.Find("LocalPlayer/ControllerObjects/ReceiveItemsInteractionTrigger");
-            src.SetActive(false);
-            var go = Object.Instantiate(src);
-            src.SetActive(true);
-            Object.Destroy(go.GetComponent<Collider>());
-            _give = go.GetComponent<ReceiveItemsInteractionTrigger>();
-            _give._isLocalPlayer = false;
-            var modes = _give._validGrabBagCategoriesForGameModes;
-            for (var i = modes.Count - 1; i >= 0; i--) if (modes[i]._category is not (GrabBagCategory.Food or GrabBagCategory.Cooking or GrabBagCategory.MeleeWeapons or GrabBagCategory.Armour)) modes.RemoveAt(i);
-            _gic = GameObject.Find("LocalPlayer/ControllerObjects/SpecialActions").GetComponent<GiveItemsController>();
+            if (c.R.Stage == Stage.Thrall) { c.R.Will = Mathf.Max(0, c.R.Will - 5); c.R.Care += 3; c.Earn(3); }
+            else c.Lower(15, 1);
         }
-        // Captives only take food; thralls also take weapons and armour.
-        var cats = _give._validGrabBagCategories;
-        cats.Clear();
-        cats.Add(GrabBagCategory.Food);
-        cats.Add(GrabBagCategory.Cooking);
-        if (c.R.Stage == Stage.Thrall) { cats.Add(GrabBagCategory.MeleeWeapons); cats.Add(GrabBagCategory.Armour); }
-        var cam = LocalPlayer.MainCamTr;
-        _give.transform.position = cam.position + (c.Chest - cam.position).normalized * 1.2f;
-        _give._vailActor = c.A;
-        _feeding = c;
-        _give.gameObject.SetActive(true);
-        _give.BeginInteraction();
-    }
-
-    [HarmonyLib.HarmonyPatch(typeof(GiveItemsController), nameof(GiveItemsController.TryGiveNpcItemOfflineOrServer))]
-    static class Receive
-    {
-        static bool Prefix(VailActor actor, Sons.Inventory.ItemInstance itemInstance, ref bool __result)
-        {
-            var c = All.FirstOrDefault(x => x.Owns(actor));
-            if (c == null) return true;
-            var id = itemInstance._itemID;
-            __result = Wants(c, id);
-            if (!__result) return false;
-            Doer = Net.Me;
-            try { Take(c, id, Plated(itemInstance)); }
-            finally { Doer = 0; }
-            return false;
-        }
-    }
-
-    // Client: the give bag targets the host's actor, so the food goes to the host as a request.
-    [HarmonyLib.HarmonyPatch(typeof(GiveItemsController), nameof(GiveItemsController.TryAddItem))]
-    static class ClientFeed
-    {
-        static bool Prefix(GiveItemsController __instance, Sons.Inventory.ItemInstance itemInstance, ref bool __result)
-        {
-            if (!Net.Client || !_give || __instance.Target != _give.transform || _feeding == null) return true;
-            var id = itemInstance._itemID;
-            var c = _feeding;
-            __result = Wants(c, id);
-            if (!__result) return false;
-            if (Food.Contains(id))
-            {
-                Net.Ask(Net.Req.Feed, c.R.Id, id, refund: () => GiveBack(id));
-                c.R.Hunger = 0;
-                c.Sore = false;
-            }
-            else
-            {
-                // Seen locally at once so the bag can't take a second one before the next snapshot.
-                var plated = Plated(itemInstance);
-                Net.Ask(Net.Req.Give, c.R.Id, id, plated ? 1 : 0, refund: () => GiveBack(id, 1, plated));
-                if (Captive.Weapons.ContainsKey(id)) c.R.Weapon = id;
-                else c.R.Armor = Mathf.Min(Captive.ArmorMax, (c.R.Armor < 0 ? c.Pieces() : c.R.Armor) + Captive.ArmorPerItem);
-            }
-            return false;
-        }
-    }
-
-    // Food when hungry or hurt; a weapon or armour for a thrall.
-    public static bool Wants(Captive c, int id)
-    {
-        if (Food.Contains(id)) return Hungry(c) || Wounded(c);
-        if (c.R.Stage != Stage.Thrall || c.Leaving) return false;
-        if (Captive.Weapons.ContainsKey(id)) return id != c.R.Weapon;
-        return Armours.Contains(id) && c.CanArmor && (c.R.Armor < 0 ? c.Pieces() : c.R.Armor) < Captive.ArmorMax;
-    }
-
-    public static bool Plated(Sons.Inventory.ItemInstance ii) => ii != null && ii.TryGetModule<Sons.Inventory.ItemPlatingItemInstanceModule>(out var p) && p.IsPlated;
-
-    // Puts an item back in this player's inventory, solafite plating included. If they can't carry another
-    // (one katana, one machete...), it lands at their feet instead of being lost.
-    public static void GiveBack(int id, int count = 1, bool plated = false)
-    {
-        var inv = LocalPlayer.Inventory;
-        if (!inv) return;
-        for (var i = 0; i < count; i++)
-        {
-            Sons.Inventory.ItemInstance ii = null;
-            if (plated)
-            {
-                ii = new Sons.Inventory.ItemInstance(id);
-                ii.GetOrAddModule<Sons.Inventory.ItemPlatingItemInstanceModule>(out var pm);
-                pm.SetIsPlated(true);
-            }
-            if (inv.HasRoomFor(id)) inv.AddItem(id, 1, true, false, ii);
-            else TheForest.Items.Inventory.PlayerInventory.DropItemInternal(id, ii ?? new Sons.Inventory.ItemInstance(id), false, out _, 1);
-        }
-    }
-
-    // Host: a thrall takes what it was given. A replaced weapon goes back to the giver.
-    static void Take(Captive c, int id, bool plated = false)
-    {
-        if (Food.Contains(id)) { Feed(c, id, false); return; }
-        if (Captive.Weapons.ContainsKey(id))
-        {
-            if (c.R.Weapon > 0) Net.GiveTo(Doer, c.R.Weapon, 1, c.R.WeaponPlated);
-            c.R.Weapon = id;
-            c.R.WeaponPlated = plated;
-            c.Arm();
-            c.Act("IdleFidget", 2);
-        }
-        else
-        {
-            c.AddArmor();
-            c.Act("CatchBreath", 2);
-        }
-        if (c.A) Fx.Sound(Fx.Drop, c.Chest);
-        c.Voice("idle_calm_exhales");
-    }
-
-    public static void Feed(Captive c, int id, bool take = true)
-    {
-        if (take) LocalPlayer.Inventory.RemoveItem(id, 1, false, false, false, null, false);
-        if (Hungry(c)) c.R.Will = Mathf.Max(0, c.R.Will - (c.R.Stage == Stage.Thrall ? 5 : 15));
         c.R.Hunger = 0;
         c.Heal(30);
-        c.Eat(id);
+        c.Feels(Feeling.Grateful, 240);
+        if (c.A && c.R.Down <= 0) c.Eat(id);
     }
 
-    // The player's half of taking a thrall's pile: returns how many sticks and rocks fit in the inventory.
-    public static (int, int) Collect(Captive c)
+    // (Of a crowd that gets the same order, only a couple grunt.)
+    public static void Command(Captive c, Order o, bool answers = true)
     {
-        var inv = LocalPlayer.Inventory;
-        int Give(int id, int n)
-        {
-            if (n <= 0) return 0;
-            var before = inv.AmountOf(id, true, false);
-            inv.AddItem(id, n, true, false, null);
-            return inv.AmountOf(id, true, false) - before;
-        }
-        var s = Give(Captive.Stick, c.R.Sticks);
-        var r = Give(Captive.Rock, c.R.Rocks);
-        if (Net.Client) { c.R.Sticks -= s; c.R.Rocks -= r; }
-        return (s, r);
-    }
-
-    public static void Command(Captive c, Order o)
-    {
+        c.Heeled = false;
+        c.Trek = o == Order.Follow && c.TooFar;
+        if (c.R.Order == Order.Release && o != Order.Release) c.Dismiss();
         c.R.Order = o;
+        c.Since = Time.time;
+        c.Idle = false;
         c.ResetTask();
-        if (o != Order.Follow && c.A) c.Anchor = c.Pos;
+        // In a colony any work is its trade from then on; "wait here" and "come with me" are only for a while.
+        if (Towns.Of(c) is { } t && o is not (Order.Follow or Order.Stay or Order.Release)) { c.R.Job = o; c.Anchor = t.Pos; c.R.Area = t.Area; }
+        else if (o != Order.Follow && c.A) c.Anchor = c.Pos;
         if (o == Order.Release)
         {
-            // A freed thrall hands back the weapon it was given; armour stays on its body.
+            // A freed thrall hands back the weapon and the radio it was given; armour stays on its body.
             if (c.R.Weapon > 0) Net.GiveTo(Doer, c.R.Weapon, 1, c.R.WeaponPlated);
+            if (c.R.Radio) Net.GiveTo(Doer, Radio.Id, 1);
+            c.R.Radio = false;
+            c.Wire();
             c.R.Weapon = 0;
             c.R.WeaponPlated = false;
             c.Arm();
             c.Dismiss();
         }
-        c.Voice("idle_calm_exhales");
+        else if (c.A && !c.Fighting && c.R.Down <= 0) c.Act(c.R.Rank >= Rank.Loyal ? "IdleLook" : "Crouch", 0.7f);
+        if (answers) c.Voice("idle_calm_exhales");
+        Net.Dirty(c);
     }
 
-    public static void SetFree(Captive c) => c.StartLeaving();
-
+    // Its will is gone: what it becomes depends on how it was broken.
     public static void Broken(Captive c)
     {
         if (c.R.Stage == Stage.Tied) Net.GiveTo(c.Owner, Rope, 1);
+        var home = Towns.Of(c);
         c.R.Stage = Stage.Thrall;
         c.R.Will = 0;
-        c.R.Order = Order.Stay;
+        c.R.Order = home != null ? c.R.Job = Order.Free : Order.Stay;
+        // Won over more than scared: it starts a step closer to you.
+        c.R.Rank = c.R.Cowed ? Rank.Broken : Rank.Servant;
+        c.R.Deeds = Ranks.Start(c.R.Rank);
         c.ResetTask();
         c.Untie();
-        if (c.A) c.Anchor = c.Pos;
+        if (home != null) c.Anchor = home.Pos;
+        else if (c.A) c.Anchor = c.Pos;
         c.Apply();
         c.Act("Pray", 6);
+        c.Arm();
+        c.Look();
         c.Voice("idle_praying", 5);
+        c.Note("joined " + (home?.Name ?? "you"));
+        if (home != null) Towns.Pleased(home, 5);
     }
 
     public static void Escape(Captive c)
     {
+        var a = c.A;
+        var at = a ? c.Pos : default;
+        if (a) c.Voice("freakout", 3);
         c.R.Stage = Stage.Escaped;
         c.R.Escaped = 24;
+        c.R.Town = 0;
         c.Waiting = 0;
         c.Release(true);
-        if (c.A) { Fx.Sound(Fx.Snap, c.Pos); c.Voice("freakout", 3); }
+        if (a) Fx.Sound(Fx.Snap, at);
+        Net.Dirty(c);
     }
 
-    public static void Desert(Captive c)
-    {
-        c.Release(false);
-        Remove(c);
-    }
+    // It leaves for good: hungry too long, let go, or forgotten.
+    public static void Desert(Captive c) => Leave(c);
+    public static void Forget(Captive c) => Leave(c);
+    public static void Free(Captive c) => Leave(c);
 
-    public static void Forget(Captive c)
+    static void Leave(Captive c)
     {
-        c.Release(false);
-        Remove(c);
-    }
-
-    public static void Free(Captive c)
-    {
+        c.Shed();
         c.Release(false);
         Remove(c);
     }
@@ -832,46 +831,7 @@ public static class Camp
         c.Gps(false);
         All.Remove(c);
         Saved.List.Remove(c.R);
-        Missing.Remove(c);
+        foreach (var o in All) o.R.Pals.Remove(c.R.Id);
+        Net.Left();
     }
-
-    // Captives don't keep the player awake: the sleep check runs with their actors switched off for that moment,
-    // and the "enemy nearby" pass on sleeping neither counts nor moves them.
-    [HarmonyLib.HarmonyPatch(typeof(SleepingManager), nameof(SleepingManager.InCombat))]
-    static class SleepNear
-    {
-        static readonly List<VailActor> Off = new();
-
-        static void Prefix()
-        {
-            foreach (var c in All) if (c.Holding && c.A.enabled) { c.A.enabled = false; Off.Add(c.A); }
-        }
-
-        static void Postfix()
-        {
-            foreach (var a in Off) if (a) a.enabled = true;
-            Off.Clear();
-        }
-    }
-
-    static bool Ours(WorldSimActor w) => w != null && All.Any(c => c.R.Stage != Stage.Escaped && c.R.Id == w.UniqueId);
-
-    [HarmonyLib.HarmonyPatch(typeof(SleepingManager.NearEnemyCheck), nameof(SleepingManager.NearEnemyCheck.ChooseClosestActor))]
-    static class NotEnemies
-    {
-        static void Prefix(SleepingManager.NearEnemyCheck __instance)
-        {
-            var l = __instance._actors;
-            if (l == null || All.Count == 0) return;
-            for (var i = l.Count - 1; i >= 0; i--) if (Ours(l[i])) l.RemoveAt(i);
-        }
-    }
-
-    [HarmonyLib.HarmonyPatch(typeof(SleepingManager.NearEnemyCheck), nameof(SleepingManager.NearEnemyCheck.MoveWorldActor))]
-    static class NotMoved
-    {
-        static bool Prefix(WorldSimActor worldActor) => !Ours(worldActor);
-    }
-
-    static void RLog(string s) => RedLoader.RLog.Msg("[Captives] " + s);
 }
