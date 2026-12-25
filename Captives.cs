@@ -1,3 +1,4 @@
+using System.Collections;
 using HarmonyLib;
 using RedLoader;
 using Sons.Ai.Vail;
@@ -79,7 +80,7 @@ public class Captives : SonsMod, ICustomSaveable<Data>, IOnBeforeLoadSaveReceive
     {
         if (_setup) return;
         _setup = true;
-        Ahead();
+        if (!RedLoader.Utils.LoaderEnvironment.IsDedicatedServer) Ahead().RunCoro();
         SonsSaveTools.Register(this);
         Safe(Radio.Register);
         SonsSdk.Networking.Packets.Register(Net.Event);
@@ -93,9 +94,11 @@ public class Captives : SonsMod, ICustomSaveable<Data>, IOnBeforeLoadSaveReceive
     }
 
     // .NET compiles a method the first time it runs, which can take a frame or two: the first page of the notebook, the
-    // first building, the first fight. A thread of its own does all of it before the game has begun, for our methods and
-    // for everything they call.
-    static void Ahead()
+    // first building, the first fight. Ours, and everything they call, are done ahead instead: a few milliseconds of each
+    // frame while the title and the loading screen are up. What is left when the game begins is compiled when it is needed.
+    // (Never on a thread of its own, as 2.0.0 did. Looking up what a method calls asks the game about its types, and the
+    // game doesn't know that thread: if its memory has to be cleaned up just then, it stops with "Fatal error in GC".)
+    static IEnumerator Ahead()
     {
         var done = new HashSet<System.Reflection.MethodBase>();
         void Make(System.Reflection.MethodBase m)
@@ -105,22 +108,31 @@ public class Captives : SonsMod, ICustomSaveable<Data>, IOnBeforeLoadSaveReceive
             try { System.Runtime.CompilerServices.RuntimeHelpers.PrepareMethod(m.MethodHandle, args); }
             catch { }
         }
-
-        var t = new Thread(() =>
+        IEnumerable<System.Reflection.MethodBase> Calls(System.Reflection.MethodBase m)
         {
-            foreach (var type in AccessTools.GetTypesFromAssembly(typeof(Captives).Assembly))
+            try { return m.GetMethodBody() == null ? Array.Empty<System.Reflection.MethodBase>() : PatchProcessor.ReadMethodBody(m).Select(x => x.Value as System.Reflection.MethodBase).ToArray(); }
+            catch { return Array.Empty<System.Reflection.MethodBase>(); }
+        }
+
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        foreach (var type in AccessTools.GetTypesFromAssembly(typeof(Captives).Assembly))
+        {
+            if (type.ContainsGenericParameters) continue;
+            foreach (var m in type.GetMethods(AccessTools.allDeclared).Cast<System.Reflection.MethodBase>().Concat(type.GetConstructors(AccessTools.allDeclared)))
             {
-                if (type.ContainsGenericParameters) continue;
-                foreach (var m in type.GetMethods(AccessTools.allDeclared).Cast<System.Reflection.MethodBase>().Concat(type.GetConstructors(AccessTools.allDeclared)))
-                    try
+                Make(m);
+                foreach (var x in Calls(m))
+                {
+                    if (clock.ElapsedMilliseconds >= 3)
                     {
-                        Make(m);
-                        if (m.GetMethodBody() != null) foreach (var x in PatchProcessor.ReadMethodBody(m)) Make(x.Value as System.Reflection.MethodBase);
+                        yield return null;
+                        if (_started) yield break;
+                        clock.Restart();
                     }
-                    catch { }
+                    Make(x);
+                }
             }
-        }) { IsBackground = true, Name = "Captives", Priority = System.Threading.ThreadPriority.BelowNormal };
-        t.Start();
+        }
     }
 
     static readonly HashSet<string> Seen = new();

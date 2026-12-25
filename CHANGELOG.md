@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.0.1
+- Fixed: the game could freeze while it was starting, or stop with an error box ("Fatal error in GC"). It struck at random. If 2.0.0 did that to you, this was why.
+
 ## 2.0.0
 The big one: your thralls can have a home now. Your captives from 1.x come along with their names, weapons and armour.
 
