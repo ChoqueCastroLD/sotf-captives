@@ -115,6 +115,9 @@ public partial class Captive
         _face = true;
         _an = a.GetAnimator();
         _hits = _an.GetLayerIndex("Hits");
+        _rep = a.GetComponentInChildren<CoopMecanimReplicator>(true);
+        _told = _rep && _rep._layersToSync is { Length: > 0 } layers ? layers[0] : null;
+        _strays = 0;
         _params.Clear();
         foreach (var p in _an.parameters) _params[p.name] = p.nameHash;
         _speed = -1;
@@ -262,9 +265,10 @@ public partial class Captive
     public void Tick(float hours)
     {
         _due += hours;
-        // (A server has no late update to keep them in place.)
+        // (A server has no late update to keep them in place, or lay them down.)
         if (_put == null) Turning();
         else if (Camp.Ds) Stay();
+        if (Camp.Ds && _pose == "Sleep") Rest();
         if (Time.time < _next) return;
         _next = Time.time + (Brain ? 0.1f : 0.045f);
         var h = _due;
@@ -588,25 +592,105 @@ public partial class Captive
     // (Muddies have no way to sit: they curl up instead.)
     bool _curled;
     public bool Asleep => _pose == "Sleep" && !_curled;
-    // (Seen on the body: the other players' machines don't know its plans.)
-    public bool Sleeping => Camp.Host ? Asleep : A && On("Sleep") && (Camp.Night || !Kind.Ways.ContainsKey("Sit"));
+    // (The other players' machines don't know its plans: they go by the clip its body is in at the host's.)
+    public bool Sleeping => Camp.Host ? Asleep : A && _told != null && InBed.Contains(_told.Hash_Recv) && (Camp.Night || !Kind.Ways.ContainsKey("Sit"));
 
     // Whether it jumps over what is in its way.
     void Hops(bool on) { if (A) A._jumpMinHeight = on ? 0.15f : 50; }
 
-    public void Pose(string b)
+    // (`secs`: about how long it will be at it.)
+    public void Pose(string b, float secs = 3)
     {
         if (!_an) return;
         var curls = b != "Sleep";
+        var bends = b == "InvestigateBush";
         b = Has(b);
+        bends &= b is "InvestigateBush" or "DrinkWater";
         _curled = curls && b == "Sleep";
-        if (_pose == b) return;
+        if (_pose == b)
+        {
+            // (Once more, as with each blow of a hammer.)
+            if (bends) Bend(b, secs, 3);
+            return;
+        }
         if (_pose != null) Set(_pose, false);
         _pose = b;
         // (With a wall or a tree in front of it, it would jump up again and again instead.)
         Hops(b == null);
         if (b == "Sleep") SetInt("RandomClipSelection", 1);
-        if (b != null) { Set(b, true); _posed = true; }
+        if (b == null) return;
+        Set(b, true);
+        _posed = true;
+        if (bends) Bend(b, secs, 1);
+    }
+
+    // Left alone, the game's clips take up to seven seconds to get down there, and play to their end long after their switch
+    // went off. So it starts where the body bends (lowest at the end), and Loose lets go of it.
+    const int Standing = 982475033, Bush = 1483236673, Kneeling = -569014872;
+
+    // (`knees`: how far into its clip, for those who go down on their knees for it.)
+    void Bend(string b, float secs, float knees)
+    {
+        var clip = b == "InvestigateBush" ? Bush : Kneeling;
+        if (_an.HasState(0, clip)) Play(clip, 0.35f, clip == Bush ? Mathf.Clamp(7.6f - secs, 1, 6.2f) : knees, clip == Bush ? 10 : 8.4f);
+    }
+
+    // The switch of a gesture just went off, in this clip. Where there is a clip for getting up, that one plays until it stands.
+    // How long it still takes to be upright, or below 0: not to be told yet.
+    float Loose(int clip, bool low)
+    {
+        if (!_an.isActiveAndEnabled) return 0;
+        if (_an.IsInTransition(0)) return -1;
+        var s = _an.GetCurrentAnimatorStateInfo(0);
+        if (s.fullPathHash == Standing) return 0;
+        if (s.fullPathHash != clip && s.length < 6.5f && s.normalizedTime < 0.45f) return -1;
+        var secs = low ? 0.7f : 0.4f;
+        Settle(secs);
+        return secs;
+    }
+
+    // Out of a gesture at once.
+    void Up()
+    {
+        Pose(null);
+        if (_posed) Settle();
+    }
+
+    // ---- the other players' screens ----
+
+    // How the game tells the other players' machines of its clips, and what it told (or was told) last.
+    CoopMecanimReplicator _rep;
+    MecanimLayerConfig _told;
+    float _mimicAt;
+    int _strays;
+
+    // Lying down or already asleep; and with those, whatever else takes both hands.
+    static readonly HashSet<int> InBed = new() { 1753246119, 1965526287, 1387278262, -316098693, -219849562, 1936574593, 82911550 };
+    static readonly HashSet<int> BothHands = new(InBed) { Bush, Kneeling, -1696776928, -1415901196, -1067156948 };
+
+    // Starts a clip at so many seconds into its length. The game only tells the others of changes from its own list, which a
+    // cross-fade never is: a man who lies down would just stand there on their screens.
+    void Play(int clip, float blend, float at = 0, float length = 1)
+    {
+        _an.CrossFadeInFixedTime(clip, blend, 0, at);
+        if (!Net.Online || Net.Client || _told == null || !_rep._useEventBasedSync || !_rep.isActiveAndEnabled || _rep.entity is not { } e || !e || !e.isAttached) return;
+        _rep.StartCoroutine(_rep.SendTransitionEventDelayed(clip, 0, at / length, e, false, _rep._eventDelayFrames));
+    }
+
+    // And it tells them once, as the clip begins. A body that was out of sight then would stand in its bed all night, so
+    // on their machines it catches up with the host's.
+    void Mimic()
+    {
+        if (_told == null || Time.time < _mimicAt) return;
+        _mimicAt = Time.time + 0.3f;
+        var clip = _told.Hash_Recv;
+        if (clip == 0 || _an.GetCurrentAnimatorStateInfo(0).fullPathHash == clip || _an.GetNextAnimatorStateInfo(0).fullPathHash == clip) _strays = 0;
+        else if (++_strays >= 3)
+        {
+            _strays = 0;
+            _told.Hash = clip;
+            _rep.UpdateRemoteTargetAnimatorState(0);
+        }
     }
 
     // Lying down it stays exactly where it was put: its own collisions are off, or the walls of a hut would push it out.
@@ -639,7 +723,7 @@ public partial class Captive
         if (!A || !_an) return;
         if (A._visualRoot) A._visualRoot.localPosition = default;
         if (!Sleeping || Kind.Flat is not (not 0 and var flat)) return;
-        if (_an.GetCurrentAnimatorStateInfo(0).fullPathHash != flat && _an.GetNextAnimatorStateInfo(0).fullPathHash != flat) _an.CrossFadeInFixedTime(flat, 1, 0);
+        if (_an.GetCurrentAnimatorStateInfo(0).fullPathHash != flat && _an.GetNextAnimatorStateInfo(0).fullPathHash != flat) Play(flat, 1);
     }
 
     void GetUp()
@@ -650,10 +734,10 @@ public partial class Captive
         if (A) A.EnableController(true);
     }
 
-    void Settle()
+    void Settle(float secs = 0.3f)
     {
         _posed = false;
-        _an.CrossFadeInFixedTime("idleAggressive", 0.3f, 0);
+        Play(Standing, secs);
     }
 
     // A gesture it finishes before it goes on with anything else (a fight still cuts it short).
@@ -797,6 +881,7 @@ public partial class Captive
         Speak();
         var off2 = sees && A ? (Pos - eye).sqrMagnitude : float.MaxValue;
         var close = off2 < 50 * 50;
+        if (close && _an && !Camp.Host) Mimic();
         if (close && (off2 < 121 || _lookW > 0 || CarryId == Log) && R.Stage != Stage.Escaped && !Leaving && R.Down <= 0 && _head)
         {
             var head = _head.position;
@@ -838,7 +923,7 @@ public partial class Captive
         if (a)
         {
             Halt();
-            Pose(null);
+            Up();
             _an.speed = 1;
             Set("Limping", false);
             Set("Attack", false);

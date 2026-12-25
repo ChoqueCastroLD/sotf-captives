@@ -191,7 +191,6 @@ public partial class Captive
     float _busyAt;
     bool _busy;
 
-    // (Read from the body itself: the other players' machines only have that.)
     bool On(string param) => _params.TryGetValue(param, out var h) && _an.GetBool(h);
 
     public static Vector3 WristAt = new(0, -0.12f, 0.3f);
@@ -203,7 +202,7 @@ public partial class Captive
         if (Time.time > _busyAt)
         {
             _busyAt = Time.time + 0.2f;
-            _busy = On("Sleep") || On("EatFood") || On("InvestigateBush") || On("Dying");
+            _busy = Camp.Host ? On("Sleep") || On("EatFood") || On("InvestigateBush") || On("Dying") : R.Down > 0 || _told != null && BothHands.Contains(_told.Hash_Recv);
         }
         var free = _busy || Brain || !_upR || !_upL || !_handL || !_lowR || !_lowL;
         _tiedW = Mathf.MoveTowards(_tiedW, free ? 0 : 1, Time.deltaTime * 3);

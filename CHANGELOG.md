@@ -1,5 +1,27 @@
 # Changelog
 
+## 2.0.3
+**Founding a colony**
+- **"Found it" couldn't be clicked**, so no colony could be founded with the mouse. The same went for renaming a thrall or a colony and for the box that asks before you tear down an altar. All of them take the mouse now. Thanks to fxs for the report!
+
+**No more standing around**
+- After bending down, kneeling or looking around, your people stood there until the movement had run its full length, up to ten seconds each time. Now they straighten up and go on. A good hand is really faster than a beginner, too: before, everyone took the same time.
+- They bend right down for what they pick up, and with every blow at the workbench, on a building site or at a dig.
+- Sometimes one stopped a few steps short of where it was going and stood there for several seconds. Fixed.
+- Attacked in the middle of a gesture, a thrall defends itself at once.
+- Muddies ran round and round a spot right beside them. Fixed.
+
+**Multiplayer**
+- On the other players' screens, and for everybody on a dedicated server, men stood upright in their beds all night, and hardly anyone bent down for their work. Now everybody sees the same.
+- The other players see when a thrall is asleep, too.
+
+**At the well** (with the Water Wells mod)
+- They kneel down between the logs of a well or lean over its stone wall, one on each side, instead of wading into it.
+- With Water Wells 2.1.5 everyone walks around a well.
+
+**Sound**
+- The whistle of another player was louder than your own. Now it is a bit quieter.
+
 ## 2.0.2: Colonies
 **Captives is called Captives Colonies from now on.** It is the same mod: the new files replace the old ones, and your save goes on where it was.
 

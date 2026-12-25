@@ -109,6 +109,8 @@ public record class Kind(string Name, float Will, float Hit, Dictionary<string, 
     // The state in which a man lies flat. (Left to itself it often picks one where he sits.)
     public int Flat => Ways == Man ? 1753246119 : 0;
 
+    public bool Fours => Ways == Muddy;
+
     // From the middle of its hips to the skin.
     public float Waist => Big ? 0.18f : Ways == Man ? 0.135f : 0.16f;
 

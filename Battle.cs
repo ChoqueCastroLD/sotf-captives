@@ -68,7 +68,7 @@ public partial class Captive
     void Engage(VailActor foe)
     {
         Drop();
-        Pose(null);
+        Up();
         _foe = foe;
         _idleSince = Time.time;
         _brawl = 0;

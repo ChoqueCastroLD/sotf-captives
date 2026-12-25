@@ -217,7 +217,7 @@ public static class Whistle
         try
         {
             _made ??= _waves.Result.Select(Tones.Make).ToArray();
-            Tones.Start(_made[(calls ? Kinds : 0) + Random.Range(0, Kinds)], at, own ? 0 : 140, own ? 0.5f : 0.9f);
+            Tones.Start(_made[(calls ? Kinds : 0) + Random.Range(0, Kinds)], at, own ? 0 : 140, own ? 0.5f : 0.65f);
         }
         catch (Exception e) { Captives.Once(e); }
     }

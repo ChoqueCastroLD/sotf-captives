@@ -59,14 +59,12 @@ public partial class Captive
         // From the well, if there is one.
         if (Wells.Near(Anchor, Around(30)) is { } well)
         {
-            var side = Fx.Flat(Pos - well).normalized;
-            yield return Walk(well + side * 3, Pace.Walk, 0.7f, 60);
+            if (Wells.Side(this, well, out var wall) is not { } side) { yield return Stroll(); yield break; }
+            yield return ToWell(well, side, wall ? 1.35f : 0);
             if (!_there) yield break;
-            // (Up to the logs round it, not over them.)
-            Hops(false);
-            yield return Walk(well + side * 1.9f, Pace.Walk, 0.35f, 5);
-            yield return Hold("DrinkWater", 6, well);
-            yield return Pause(1);
+            // On its knees between the logs (going down takes it the last bit to the water), or bent over the stones.
+            yield return Hold(wall ? "InvestigateBush" : "DrinkWater", 6, well);
+            yield return FromWell(well, side);
             yield break;
         }
         yield return FindShore();
@@ -77,6 +75,30 @@ public partial class Captive
     }
 
     // ---- water ----
+
+    // Up to a well from that side, and not over its logs. `close`: right up to it, and it stays exactly there until it walks on.
+    IEnumerator ToWell(Vector3 well, Vector3 side, float close)
+    {
+        yield return Walk(well + side * 3, Pace.Walk, 0.7f, 60);
+        if (!_there) yield break;
+        Hops(false);
+        yield return Walk(well + side * 1.95f, Pace.Walk, 0.15f, 4);
+        if (close > 0) yield return Station(Fx.Ground(well + side * close, well.y + 1), well);
+        _there = true;
+    }
+
+    // And back the same way. It turns round on the spot first: on its way about it would climb the wall.
+    IEnumerator FromWell(Vector3 well, Vector3 side)
+    {
+        Hops(false);
+        if (Fx.Flat(Pos - well).sqrMagnitude < 2.2f * 2.2f)
+        {
+            Lay(Fx.Ground(well + side * 2, well.y + 1), Quaternion.LookRotation(side), 0.7f);
+            yield return Wait_(0.7f);
+        }
+        yield return Walk(well + side * 3, Pace.Walk, 0.7f, 6);
+        Hops(true);
+    }
 
     // The edge of the nearest water around its spot, and which way the water is. Looked for in growing rings, a few
     // points on each tick, and remembered while its spot stays the same.

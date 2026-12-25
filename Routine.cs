@@ -477,7 +477,7 @@ public partial class Captive
         Carry(0);
         if (!b.Root) yield break;
         Face(b.Pos);
-        Pose("InvestigateBush");
+        Pose("InvestigateBush", food.Count * 0.5f);
         foreach (var f in food)
         {
             if (!b.Root || b.Food.Count >= Buildings.Portions) break;

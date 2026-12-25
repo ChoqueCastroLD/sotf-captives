@@ -4,12 +4,12 @@ using UnityEngine;
 
 namespace Captives;
 
-// The wells of Water Wells, if that mod is there: thralls drink from them.
+// The wells of Water Wells, if that mod is there: thralls drink from them, and farmers fetch their water there.
 static class Wells
 {
     static bool _looked;
     static System.Collections.IList _all;
-    static FieldInfo _pos, _vol;
+    static FieldInfo _pos, _vol, _root, _wall, _roof;
 
     public static Vector3? Near(Vector3 at, float r)
     {
@@ -21,6 +21,9 @@ static class Wells
                 _all = wells.GetField("All")?.GetValue(null) as System.Collections.IList;
                 _pos = well.GetField("Pos");
                 _vol = well.GetField("Vol");
+                _root = well.GetField("Root");
+                _wall = well.GetField("Wall");
+                _roof = well.GetField("Windlass");
             }
         }
         if (_all == null || _pos == null || _vol == null) return null;
@@ -33,6 +36,32 @@ static class Wells
             best = p;
         }
         return best;
+    }
+
+    // The side of it to go to: straight at the middle of one of its logs (at the third lies the earth), or, with a roof over
+    // it, an open side. The near one, if it can be reached and nobody is there yet.
+    public static Vector3? Side(Captive who, Vector3 well, out bool wall)
+    {
+        wall = false;
+        foreach (var w in _all)
+        {
+            if (_pos.GetValue(w) is not Vector3 p || p != well || _root?.GetValue(w) is not Transform root || !root) continue;
+            wall = _wall?.GetValue(w) is Transform stones && stones;
+            var roof = _roof?.GetValue(w) as Transform;
+            var earth = root.TransformDirection(new Vector3(0.853f, 0, 0.523f));
+            Vector3? best = null;
+            var d = float.MaxValue;
+            for (var i = 0; i < 2; i++)
+            {
+                var way = roof ? roof.forward * (i * 2 - 1) : root.TransformDirection(i == 0 ? new Vector3(-0.866f, 0, 0.5f) : Vector3.back);
+                var x = (well + way * 3 - who.Pos).sqrMagnitude;
+                if (x >= d || Vector3.Dot(way, earth) > 0.75f || !who.Reaches(well + way * 3) || Camp.All.Exists(c => c != who && c.A && Fx.Flat(well + way * 1.5f - c.Pos).sqrMagnitude < 0.8f)) continue;
+                d = x;
+                best = way;
+            }
+            return best;
+        }
+        return null;
     }
 }
 

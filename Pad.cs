@@ -1001,6 +1001,7 @@ public static partial class Camp
                 Say(g.BackTextString, "Never mind");
                 if (g.InputField) g.InputField.characterLimit = Names.Max;
             }
+            Clickable(d);
             d.AddOnOption1ClickedCallback((Action)(() =>
             {
                 var s = Names.Clean(d.UserInput);
@@ -1026,11 +1027,20 @@ public static partial class Camp
                 Say(g.Option1TextString, yes);
                 Say(g.BackTextString, no);
             }
+            Clickable(d);
             // (The key that turned the page may still be down: that is no answer yet.)
             var asked = Time.unscaledTime;
             d.AddOnOption1ClickedCallback((Action)(() => { if (Time.unscaledTime - asked > 0.6f) then(); else Ask(title, text, yes, no, then); }));
         }
         catch (Exception e) { Captives.Once(e); }
+    }
+
+    // These boxes count on the menu they belong to for the mouse. Out in the world there is none, and only Esc would work.
+    static void Clickable(DynamicModalDialogController d)
+    {
+        if (UnityEngine.EventSystems.EventSystem.current || !d._gui || d._gui.EventSystem is not { } own || !own) return;
+        own.gameObject.SetActive(true);
+        d.AddOnClosedCallback((Action<DynamicModalDialogController.Options>)(_ => { if (own) own.gameObject.SetActive(false); }));
     }
 
     static void Say(UnityEngine.Localization.Components.LocalizeStringEvent e, string text)

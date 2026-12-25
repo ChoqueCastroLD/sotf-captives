@@ -297,8 +297,9 @@ public partial class Captive
         while (got > 0 && node && !node.IsStructureComplete())
         {
             Face(at);
-            Pose("InvestigateBush");
-            yield return Pause(0.9f * Pace1(Trade.Builder));
+            var secs = 0.9f * Pace1(Trade.Builder);
+            Pose("InvestigateBush", secs);
+            yield return Pause(secs);
             var n = id == Log ? node.TryAddLogs(1) : node.Sons_Ai_Vail_IVailCraftingNode_TryAddItem(id, 1);
             if (!n) break;
             got--;

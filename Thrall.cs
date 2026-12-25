@@ -181,7 +181,7 @@ public partial class Captive
                 Halt();
                 _stuckAt = Time.time + 4;
                 if (Low) return true;
-                if (_pose != null) Pose(null);
+                Up();
                 Face(v.Pos);
                 return true;
             }
@@ -193,7 +193,7 @@ public partial class Captive
         Halt();
         _stuckAt = Time.time + 4;
         if (Low) return true;
-        if (_pose != null) Pose(null);
+        Up();
         Face(t.position);
         return true;
     }
@@ -223,7 +223,7 @@ public partial class Captive
     {
         Halt();
         if (at is { } p) Face(p);
-        Pose(pose);
+        Pose(pose, secs);
         var end = Time.time + secs;
         while (Time.time < end) yield return null;
         yield return Rise();
@@ -254,10 +254,14 @@ public partial class Captive
     IEnumerator Rise()
     {
         if (_pose == null) yield break;
-        var low = Low;
+        var (clip, low, left) = (_an.GetCurrentAnimatorStateInfo(0).fullPathHash, Low, _pose == "Sleep" ? 1.3f : -1);
         Pose(null);
-        var end = Time.time + (low ? 1.3f : 0.4f);
-        while (Time.time < end) yield return null;
+        if (left < 0)
+        {
+            yield return Wait_(0.2f);
+            for (var end = Time.time + 4; (left = Loose(clip, low)) < 0 && Time.time < end;) yield return null;
+        }
+        yield return Wait_(left);
         _posed = false;
     }
 
@@ -507,7 +511,7 @@ public partial class Captive
         {
             Halt();
             Face(c.Pos);
-            Pose("InvestigateBush");
+            Pose("InvestigateBush", 4);
             var end = Time.time + 4;
             while (Time.time < end && c.A && c.R.Down > 0) yield return null;
             if (c.A && c.R.Down > 0) { c.GetUp(0.3f, R.Name); Camp.Closer(this, c, 12); Earn(4); }

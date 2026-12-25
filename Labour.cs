@@ -241,14 +241,20 @@ public partial class Captive
         if (need == Fields.Need.Water)
         {
             var from = Wells.Near(t.Pos, t.Range + 10);
+            var side = from is { } w ? Wells.Side(this, w, out _) : null;
             if (from == null) { yield return FindShore(); if (_shore is { } s && Fx.Flat(s - t.Pos).magnitude < t.Range + 25) from = s; }
             if (from is not { } water) { Fields.Skip(plot, 600); yield break; }
-            Hops(false);
-            yield return Walk(water + Fx.Flat(Pos - water).normalized * 2, Pace.Walk, 0.6f, 80);
+            if (side is { } way) yield return ToWell(water, way, 1.35f);
+            else
+            {
+                Hops(false);
+                yield return Walk(water + Fx.Flat(Pos - water).normalized * 2, Pace.Walk, 0.6f, 80);
+            }
             yield return Hold("InvestigateBush", 2.5f, water);
             Fx.Sound(Fx.Splash, water);
             Hops(true);
             Carry(517);
+            if (side is { } back) yield return FromWell(water, back);
         }
         Claim(plot.Pointer);
         for (var n = 0; n < 3 + Grade(Trade.Farmer) && plot; n++)
@@ -421,8 +427,9 @@ public partial class Captive
         {
             var at = Pos + A.transform.forward * 0.8f;
             Face(at);
-            Pose("InvestigateBush");
-            yield return Pause(2.2f * Pace1(Trade.Digger));
+            var secs = 2.2f * Pace1(Trade.Digger);
+            Pose("InvestigateBush", secs);
+            yield return Pause(secs);
             Fx.Sound(Fx.Chop, at);
             Fx.Chips(Fx.Ground(at) + Vector3.up * 0.1f, Chest);
         }
@@ -485,8 +492,9 @@ public partial class Captive
         for (var i = 0; i < Mathf.Max(2, g.Bench) && shop.Root; i++)
         {
             Face(bench);
-            Pose("InvestigateBush");
-            yield return Pause(1.5f * Pace1(Trade.Crafter));
+            var secs = 1.5f * Pace1(Trade.Crafter);
+            Pose("InvestigateBush", secs);
+            yield return Pause(secs);
             Fx.Sound(g.Item is 403 or 414 or 455 ? Fx.Cloth : Fx.Hammer, bench);
         }
         yield return Rise();
@@ -620,8 +628,9 @@ public partial class Captive
             for (var i = 0; i < 4 && worst.Root; i++)
             {
                 Face(worst.Pos);
-                Pose("InvestigateBush");
-                yield return Pause(1.2f * Pace1(Trade.Tinker));
+                var secs = 1.2f * Pace1(Trade.Tinker);
+                Pose("InvestigateBush", secs);
+                yield return Pause(secs);
                 Fx.Sound(Fx.Hammer, worst.Door + Vector3.up);
                 worst.Repair(0.1f + 0.05f * Grade(Trade.Tinker));
             }

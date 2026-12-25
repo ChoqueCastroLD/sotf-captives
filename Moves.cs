@@ -26,7 +26,8 @@ public partial class Captive
 
     void Speed(float v)
     {
-        if (_speed == v) return;
+        // (When a walk of the game's own ends, it stops the body a moment later: by then it may be on its last steps already.)
+        if (_speed == v && (v < 0.01f || _an.GetFloat(SpeedId) > 0.01f)) return;
         // (The game's own walk sets its pace once, when it sets off: it has to be ended, not slowed down.)
         if (v == 0 && Going) { Halt(); return; }
         _speed = v;
@@ -79,12 +80,16 @@ public partial class Captive
             _leftGoal = default;
             return true;
         }
-        if (_posed) { Pose(null); _poseAt = 0; Settle(); }
+        if (_posed) { Up(); _poseAt = 0; }
         if (Time.time > _stuckAt) Check(goal, far);
-        if (Time.time < _straightUntil || far < 3.5f && (!Going || R.Stage == Stage.Tied)) Straight(d, pace);
+        if (Time.time < _straightUntil || far < 3.5f && (!Going || R.Stage == Stage.Tied || Circles(d, far))) Straight(d, pace);
         else Travel(goal, pace, stop);
         return false;
     }
+
+    // Those on all fours run where others walk, and turn in wide bends: round and round a spot right beside them. (Unless their
+    // way leads around something.)
+    bool Circles(Vector3 d, float far) => Kind.Fours && far < 3 && Vector3.Angle(A.transform.forward, d) > 55 && Remaining() < far + 0.7f;
 
     // Every 3 s of walking: has it come closer (along its path), or at least got somewhere else? If not, it is pushing
     // against something: straight on for a while, or around it.
@@ -299,7 +304,7 @@ public partial class Captive
         var side = new Vector3(f.z, 0, -f.x);
         _aside = Pos + (Vector3.Dot(away, side) >= 0 ? side : -side) * 1.4f + away * 0.4f;
         _asideUntil = Time.time + 1.5f;
-        Pose(null);
+        Up();
         return true;
     }
 
