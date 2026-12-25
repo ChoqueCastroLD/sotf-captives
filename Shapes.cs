@@ -22,11 +22,14 @@ public sealed record Piece(string Mesh, Vector3 At, Vector3 Turn, Bit Bit = Bit.
 static class Shapes
 {
     public static readonly Dictionary<string, (Mesh Mesh, Material[] Mats)> Found = new();
+    // (They go with the world they were found in: the next one that is loaded has its own.)
+    public static bool Has(string mesh, out (Mesh Mesh, Material[] Mats) f) => Found.TryGetValue(mesh, out f) && f.Mesh && (f.Mats.Length == 0 || f.Mats[0] || Camp.Ds);
+    static bool Has(string mesh) => Has(mesh, out _);
 
     // Where the meshes come from: the villages (always in the world, whatever has happened to them).
     public static bool Gather(HashSet<string> names)
     {
-        names = names.Where(n => !Found.TryGetValue(n, out var f) || !f.Mesh).ToHashSet();
+        names = names.Where(n => !Has(n)).ToHashSet();
         if (names.Count == 0) return true;
         void Look(Transform t)
         {
@@ -71,6 +74,10 @@ static class Shapes
         ["CoffinAMesh"] = (Spots, "Coffin (29)", ""),
         ["CoffinBMesh"] = (Spots, "Coffin (29)", "CoffinCap"),
         ["CannibalCampFireCMesh"] = (Spots, "CannibalCampFireCMesh (15)", ""),
+        ["ShortPotMesh"] = (Spots, "CannibalVillage2", "ShortPotGoreBBreakable (18)"),
+        ["bucket_low.002"] = (Spots, "CannibalVillage4", "Bucket (26)"),
+        ["StoolAMesh"] = (Spots, "StoolA (7)", ""),
+        ["StoolBMesh"] = (Spots, "CannibalVillage2", "StoolB (48)"),
     };
 
     const string Spots = "SonsStorySpots";
@@ -81,7 +88,7 @@ static class Shapes
     // All of these at once, with one look through each scene (that one has twelve thousand things lying around).
     public static bool Fetch(IEnumerable<string> meshes)
     {
-        var want = meshes.Where(m => Spare.ContainsKey(m) && !(Found.TryGetValue(m, out var f) && f.Mesh)).ToList();
+        var want = meshes.Where(m => Spare.ContainsKey(m) && !Has(m)).ToList();
         foreach (var g in want.GroupBy(m => Spare[m].Scene).ToList())
         {
             var sc = SceneManager.GetSceneByName(g.Key);
@@ -91,10 +98,10 @@ static class Shapes
             {
                 if (!roots.Contains(root.name)) continue;
                 foreach (var mesh in g)
-                    if (Spare[mesh].Root == root.name && !Found.ContainsKey(mesh) && Pull(root.transform, Spare[mesh].Path, mesh) is { } f) Found[mesh] = f;
+                    if (Spare[mesh].Root == root.name && !Has(mesh) && Pull(root.transform, Spare[mesh].Path, mesh) is { } f) Found[mesh] = f;
             }
         }
-        return want.All(m => Found.TryGetValue(m, out var f) && f.Mesh);
+        return want.All(Has);
     }
 
     static (Mesh, Material[])? Pull(Transform root, string path, string mesh)
@@ -108,14 +115,14 @@ static class Shapes
 
     public static bool Fetch(string mesh, out (Mesh Mesh, Material[] Mats) f)
     {
-        if (Found.TryGetValue(mesh, out f) && f.Mesh) return true;
-        return Spare.ContainsKey(mesh) && Fetch(new[] { mesh }) && Found.TryGetValue(mesh, out f);
+        if (Has(mesh, out f)) return true;
+        return Spare.ContainsKey(mesh) && Fetch(new[] { mesh }) && Has(mesh, out f);
     }
 
     // From one of the game's own blueprints.
     public static bool Borrow(string name, GameObject from)
     {
-        if (Found.TryGetValue(name, out var had) && had.Mesh) return true;
+        if (Has(name)) return true;
         if (!from) return false;
         foreach (var f in from.GetComponentsInChildren<MeshFilter>(true))
             if (f.sharedMesh && f.sharedMesh.name == name && f.GetComponent<MeshRenderer>() is { } r && r)
@@ -145,7 +152,7 @@ static class Shapes
 
     static Raw Read(Piece p, Design d)
     {
-        if (!Found.TryGetValue(p.Mesh, out var src) || !src.Mesh) return null;
+        if (!Has(p.Mesh, out var src)) return null;
         var m = src.Mesh;
         if (m.indexFormat != IndexFormat.UInt16 || m.vertexBufferCount != 1) return null;
         var r = new Raw { Count = m.vertexCount, Bit = p.Bit, Whole = p.Whole, Whole32 = m.GetVertexAttributeFormat(VertexAttribute.Normal) == VertexAttributeFormat.Float32 };

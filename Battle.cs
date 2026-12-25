@@ -9,8 +9,10 @@ namespace Captives;
 // only on your side, and only while there is someone to fight close to where it belongs.
 public partial class Captive
 {
-    // The game's mind is driving the body.
+    // It is in a fight.
     public bool Brain;
+    // The game's mind is driving the body: in a fight, but not while it runs at someone or strikes on our word.
+    public bool Minds => Brain && _hitAt <= 0 && Time.time >= _brawl;
     VailActor _foe;
     float _truce, _senseAt, _statsAt, _idleSince, _hitAt, _nextAttack, _brawl;
     int _seen;
@@ -146,7 +148,8 @@ public partial class Captive
         // Sent after someone it runs there at once. The game's mind, which takes its time, has it when they meet.
         if (After && d > 5)
         {
-            if (A._activeActionInstance) { A.InterruptCurrentAction(InterruptReason.Unknown); A.ClearActiveAction(); }
+            // (Its own running is an action, too: that one goes on.)
+            if (A._activeActionInstance && !Going) { A.InterruptCurrentAction(InterruptReason.Unknown); A.ClearActiveAction(); }
             _brawl = Time.time + 0.4f;
         }
         if (_hitAt > 0 || Time.time < _brawl) { Brawl(d); return; }
@@ -174,7 +177,7 @@ public partial class Captive
                 Fx.Sound(Fx.Hit, e + Vector3.up * 1.2f);
             }
         }
-        if (d > 1.9f && _hitAt == 0) { Move(e, Pace.Run, 1.7f); return; }
+        if (d > 1.9f && _hitAt == 0) { Move(e, After ? Pace.Charge : Pace.Run, 1.7f); return; }
         Halt();
         Face(e);
         if (Time.time <= _nextAttack) return;

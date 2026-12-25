@@ -57,6 +57,7 @@ public static class Native
         new[] { (0f, 0.35f), (2f, 0.55f), (4f, 0.85f) }, // run
         new[] { (0f, 0.35f), (4f, 0.55f), (7.5f, 0.85f), (13f, 1f) }, // follow: walks beside you, runs to catch up
         new[] { (0f, 0.35f), (3f, 0.5f), (5f, 0.85f) }, // leash
+        new[] { (0f, 0.55f), (3f, 0.85f), (6f, 1f) }, // charge
     };
 
     // A copy of WalkTo with this pace and stop distance.
@@ -141,8 +142,18 @@ public static class Native
 
     static StimuliGroupList _ours;
     static bool _hated;
+    // What goes into one of the game's arrays from here goes in behind its memory keeper's back: held on to, it can't be
+    // thrown away while the array still points to it.
+    static readonly List<Il2CppInterop.Runtime.InteropTypes.Il2CppObjectBase> Held = new();
 
-    static StimuliGroupList.StimuliGroup Group(string id, params string[] types) => new() { groupType = id, stimuliTypes = new Il2CppStringArray(types) };
+    static StimuliGroupList.StimuliGroup Hold(StimuliGroupList.StimuliGroup g)
+    {
+        Held.Add(g);
+        Held.Add(g.stimuliTypes);
+        return g;
+    }
+
+    static StimuliGroupList.StimuliGroup Group(string id, params string[] types) => Hold(new() { groupType = id, stimuliTypes = new Il2CppStringArray(types) });
 
     // Who a thrall counts as enemies, friends and prey.
     static StimuliGroupList Ours()
@@ -173,7 +184,7 @@ public static class Native
             var g = a[i];
             if (g.groupType != "Groups/Enemy" || g.stimuliTypes.Contains("Timmy")) continue;
             g.stimuliTypes = new Il2CppStringArray(g.stimuliTypes.Append("Timmy").ToArray());
-            a[i] = g;
+            a[i] = Hold(g);
         }
         l._cacheDirty = true;
         l.CacheTypes();
@@ -315,4 +326,4 @@ public static class Native
     }
 }
 
-public enum Pace { Walk, Trot, Run, Follow, Leash }
+public enum Pace { Walk, Trot, Run, Follow, Leash, Charge }

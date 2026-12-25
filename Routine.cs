@@ -280,8 +280,7 @@ public partial class Captive
 
     IEnumerator Dine(Building b)
     {
-        var place = Camp.Index(this);
-        yield return Walk(Fx.Ground(b.Round(place)), Pace.Walk, 0.5f, 60);
+        yield return At(b, Camp.Index(this));
         if (!b.Root || !_there && Fx.Flat(b.Pos - Pos).magnitude > 3.5f) { yield return Hold("CatchBreath", 5); yield break; }
         Face(b.Pos);
         while (R.Hunger > 20 && b.Root && Buildings.Take(b) is var food and > 0)
@@ -463,7 +462,7 @@ public partial class Captive
     IEnumerator Stew(Building pot, List<int> food)
     {
         Carry(food[0]);
-        yield return Walk(Fx.Ground(pot.Round(Camp.Index(this) % 6)), Pace.Walk, 0.5f, 60);
+        yield return At(pot, Camp.Index(this) % 6);
         Carry(0);
         if (!pot.Root || !_there) yield break;
         Fx.Sound(Fx.Splash, pot.Pos + Vector3.up);
@@ -474,7 +473,7 @@ public partial class Captive
     IEnumerator Serve(Building b, List<int> food)
     {
         Carry(food[0]);
-        yield return Walk(Fx.Ground(b.Round(Camp.Index(this) + 1)), Pace.Walk, 0.6f, 80);
+        yield return At(b, Camp.Index(this) + 1, null, 80);
         Carry(0);
         if (!b.Root) yield break;
         Face(b.Pos);
@@ -497,7 +496,7 @@ public partial class Captive
 
     public IEnumerator Worship(Building b, int place, bool feast)
     {
-        yield return Walk(Fx.Ground(b.Round(place)), feast ? Pace.Trot : Pace.Walk, 0.6f, 60);
+        yield return At(b, place, null, 60, feast ? Pace.Trot : Pace.Walk);
         if (!b.Root) yield break;
         if (Random.value < 0.4f || feast) Voice("idle_praying", 5);
         yield return Hold("Pray", feast ? 7 : Random.Range(9f, 18f), b.Pos);

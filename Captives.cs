@@ -154,7 +154,7 @@ public class Captives : SonsMod, ICustomSaveable<Data>, IOnBeforeLoadSaveReceive
     {
         try
         {
-            if (Camp.Of(a) is not { Holding: true, Brain: false } || a.GetHealth() <= 0) return true;
+            if (Camp.Of(a) is not { Holding: true, Minds: false } || a.GetHealth() <= 0) return true;
             result = false;
             return false;
         }
@@ -182,7 +182,7 @@ public class Captives : SonsMod, ICustomSaveable<Data>, IOnBeforeLoadSaveReceive
     {
         static bool Prefix(VailActor __instance)
         {
-            try { return Camp.Of(__instance) is not { Holding: true, Brain: false } || __instance.GetHealth() <= 0; }
+            try { return Camp.Of(__instance) is not { Holding: true, Minds: false } || __instance.GetHealth() <= 0; }
             catch (Exception e) { Once(e); return true; }
         }
     }

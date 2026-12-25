@@ -104,8 +104,9 @@ public static partial class Camp
         var inv = LocalPlayer.Inventory;
         var rope = inv.IsRightHandHolding(Rope);
         // Nothing to offer without a rope in hand, anyone in the camp or an altar: skip looking around.
-        if (!rope && All.Count == 0 && Buildings.All.Count == 0) return default;
-        var t = Target(rope);
+        var down = !rope && !Full(Net.Me) && Downed();
+        if (!rope && !down && All.Count == 0 && Buildings.All.Count == 0) return default;
+        var t = Target(rope || down);
         var c = Of(t);
         // (Whoever kneels behind the altar isn't in the way of it.)
         if (c != null && Buildings.All.Count > 0 && Facing() is { } site && LocalPlayer.MainCamTr.position is var eye && Fx.Flat(site.Pos - eye).magnitude < Fx.Flat(c.Pos - eye).magnitude - 0.4f) { t = null; c = null; }
@@ -126,10 +127,14 @@ public static partial class Camp
         }
         if (Buildings.All.Count > 0 && Sites(inv, rope) is { Text: not null } s) return s;
         if (c is { Leaving: false } && c.Detained && Time.time > c.Shaken && May(Net.Me, c)) return new Pick { On = c, Text = $"Intimidate {c.R.Name} ({c.R.Will:0}% will)", Act = () => Do(Net.Req.Intimidate, c) };
-        if (!rope || !t || Held(t) || !Capturable(t) || !Subdued(t)) return default;
+        if (!rope && !down || !t || Held(t) || !Capturable(t) || !Subdued(t)) return default;
+        var kin = "\n<size=80%>" + Callings.Kin((int)t.TypeId) + "</size>";
+        // With the rope still in the bag it takes a moment longer: nobody binds one by mistake while picking things up.
+        if (!rope) return inv.AmountOf(Rope, true, false) > 0 ? new Pick { Body = t, Item = Rope, Text = "hold: bind" + kin, Hold = 0.4f, Act = () => { Hold(); BindBy(t); } }
+            : All.Count == 0 && Towns.All.Count == 0 ? new Pick { Body = t, Item = Rope, Text = "With a rope you could take it alive" } : default;
         // As many as you can hold: the rest have to live somewhere.
         if (Full(Net.Me)) return new Pick { Body = t, Item = Rope, Text = Crowded ? "There are too many of them already" : Towns.Limit > 0 ? $"You can't hold more than {Band} by yourself: found a colony" : $"You can't hold more than {Band}" };
-        return new Pick { Body = t, Item = Rope, Text = "Bind\n<size=80%>" + Callings.Kin((int)t.TypeId) + "</size>", Act = () => BindBy(t) };
+        return new Pick { Body = t, Item = Rope, Text = "Bind" + kin, Act = () => BindBy(t) };
     }
 
     // It is here because this player told it to come along.
@@ -145,31 +150,51 @@ public static partial class Camp
         var may = May(Net.Me, c);
         if (may && c.Waiting > 0 && rope) return new Pick { On = c, Item = Rope, Text = "Bind", Act = () => { Hold(); Do(Net.Req.Rebind, c); } };
         if (may && !c.R.Gps && inv.IsRightHandHolding(Locator)) return new Pick { On = c, Item = Locator, Text = "Attach GPS to " + c.R.Name, Act = () => { Lose(Locator, 1); Do(Net.Req.Tag, c, refund: () => GiveBack(Locator)); } };
-        // The give bag only has slots for the crafted axe and club, so any other weapon is handed over from the hand.
-        var item = inv.RightHandItem;
-        var held = item?._itemID ?? 0;
-        if (may && held != 0 && Captive.Weapons.ContainsKey(held) && c.R.Stage == Stage.Thrall && held != c.R.Weapon)
+        var thrall = c.R.Stage == Stage.Thrall;
+        var food = Hungry(c) || Wounded(c) && (!thrall || c.Life < 0.7f) ? FoodHeld(inv) : 0;
+        if (!thrall)
         {
-            var plated = Plated(item);
-            if (c.R.Rank < Ranks.For(held, plated)) return new Pick { On = c, Item = held, Text = $"{c.R.Name} isn't {Ranks.Names[(int)Ranks.For(held, plated)]} yet" };
-            return new Pick { On = c, Item = held, Text = "Arm " + c.R.Name, Act = () =>
-            {
-                Lose(held, 1);
-                Do(Net.Req.Give, c, held, plated ? 1 : 0, refund: () => GiveBack(held, 1, plated));
-                if (Net.Client) c.R.Weapon = held;
-            } };
+            if (food > 0) return new Pick { On = c, Item = food, Text = "Feed " + c.R.Name, Act = () => Give(c) };
+            // Your first one, and nobody has told you what to do with it.
+            return may && c.R.Stage == Stage.Bound && Mine(c) && All.TrueForAll(x => x.R.Stage == Stage.Bound) ? new Pick { On = c, Item = Rope, Text = c.R.Name + " is on your rope\n<size=80%>tie it to a stake, or to a stick you stood upright</size>" } : default;
         }
-        if ((Hungry(c) || Wounded(c)) && FoodHeld(inv) is var food and > 0) return new Pick { On = c, Item = food, Text = "Feed " + c.R.Name, Act = () => Give(c) };
-        if (c.R.Stage != Stage.Thrall) return default;
-        // Somebody else's: you can feed it and help it up, and read about it.
-        if (!may) return new Pick { On = c, Text = $"{c.R.Name}, with {Towns.Of(c)?.Name ?? (c.R.MasterName.Length > 0 ? c.R.MasterName : "someone else")}", Act = () => Orders(c) };
-        // A tap is always a word with it. Held, the key does what is needed most often there.
-        var pile = c.Stash > 0 && Fits(inv, c);
-        return new Pick
+        // A tap is always a word with it (somebody else's you can only read about). Held, the key does what is needed most.
+        var pick = new Pick { On = c, Tap = () => Orders(c), Text = may ? $"{c.R.Name}: {Doing(c)}" : $"{c.R.Name}, with {Towns.Of(c)?.Name ?? (c.R.MasterName.Length > 0 ? c.R.MasterName : "someone else")}" };
+        void Held_(string what, int item, Action act)
         {
-            On = c, Item = !pile ? 0 : c.R.Fish > 0 ? 436 : Captive.Stick, Hold = 0.4f, Tap = () => Orders(c), Act = () => { if (pile) Collect(c); else Beckon(c); },
-            Text = $"{c.R.Name}: {Doing(c)}\n<size=80%>hold: {(pile ? "take the pile" : !Along(c) ? "come along" : Towns.Of(c) != null ? "back to work" : "wait here")}</size>",
-        };
+            pick.Hold = 0.4f;
+            pick.Item = item;
+            pick.Act = act;
+            pick.Text += $"\n<size=80%>hold: {what}</size>";
+        }
+        if (food > 0) Held_("feed it", food, () => Give(c));
+        else if (!may) pick.Act = pick.Tap;
+        else if (c.Stash > 0 && Fits(inv, c)) Held_("take the pile", c.R.Fish > 0 ? 436 : Captive.Stick, () => Collect(c));
+        else if (inv.RightHandItem is { } item && Suits(c, item._itemID, Plated(item)))
+        {
+            var (id, plated) = (item._itemID, Plated(item));
+            Held_("give it the " + Towns.One(id), id, () => Hand(c, id, plated));
+        }
+        else Held_(!Along(c) ? "come along" : Towns.Of(c) != null ? "back to work" : "wait here", 0, () => Beckon(c));
+        return pick;
+    }
+
+    // What you carry around for other reasons isn't offered to everyone you meet.
+    static readonly int[] Odds = { Captive.Stick, 405, 480, 481, 503 };
+
+    // It may have it, and is better off with it than with what it has.
+    static bool Suits(Captive c, int weapon, bool plated)
+    {
+        if (!Captive.Weapons.TryGetValue(weapon, out var w) || Odds.Contains(weapon) || c.R.Rank < Ranks.For(weapon, plated)) return false;
+        return w.hit * (plated ? 1.25f : 1) > (c.R.Weapon > 0 ? c.Hit : 0) || !c.HasAxe && Captive.Axes.Contains(weapon) && c.R.Order == Order.Chop;
+    }
+
+    // From your hand to its own. (The give bag only has slots for the crafted axe and club.)
+    static void Hand(Captive c, int weapon, bool plated)
+    {
+        Lose(weapon, 1);
+        Do(Net.Req.Give, c, weapon, plated ? 1 : 0, refund: () => GiveBack(weapon, 1, plated));
+        if (Net.Client) c.R.Weapon = weapon;
     }
 
     static int FoodHeld(TheForest.Items.Inventory.PlayerInventory inv)
@@ -351,6 +376,14 @@ public static partial class Camp
                 case Net.Req.Feed when (Hungry(c) || Wounded(c)) && Food.Contains(a):
                     Feed(c, a);
                     break;
+                case Net.Req.Disarm when thrall && c.R.Weapon > 0:
+                    Net.GiveTo(player, c.R.Weapon, 1, c.R.WeaponPlated);
+                    c.R.Weapon = 0;
+                    c.R.WeaponPlated = false;
+                    c.Arm();
+                    if (c.A) Fx.Sound(Fx.Drop, c.Chest);
+                    c.Act("CatchBreath", 1.5f);
+                    break;
                 case Net.Req.Give when !Food.Contains(a):
                     if (Wants(c, a, b == 1)) Take(c, a, b == 1);
                     else Undo(req, player, a, b);
@@ -482,7 +515,9 @@ public static partial class Camp
             foreach (var a in VailActorManager.GetActiveActors())
             {
                 if (!a || a.ClassId != VailActorClassId.Cannibal || a.transform.position is var at && (at - eye).sqrMagnitude > 36 || a.IsDead() || Of(a) != null) continue;
-                Try(a, at + Vector3.up * (a.IsDying() ? 0.4f : 1.1f));
+                // (On its feet, or flat on the ground.)
+                Try(a, at + Vector3.up * 0.4f);
+                if (!a.IsDying()) Try(a, at + Vector3.up * 1.1f);
             }
         return best;
     }

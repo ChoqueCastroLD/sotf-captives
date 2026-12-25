@@ -723,6 +723,7 @@ public partial class Captive
         if (follows) R.Area = Camp.AreaOf(LeaderId);
         // Whoever it followed left the game: it waits where it is.
         else if (_led && Follows) Anchor = A ? Pos : ws.Position();
+        else if (R.Area != 0) R.Area = Fx.Area(Anchor, R.Area);
         _led = follows;
         var area = (Sons.Areas.AreaMask)R.Area;
         // The camp finds the ground itself: under an overhang or by a cave mouth the terrain is far above them.

@@ -178,15 +178,15 @@ public partial class Captive
         yield return Walk(to?.Pos ?? Pile, Pace.Walk, to != null ? 2.2f : 1.5f, 90);
         if (CarryId != Log) yield break;
         Carry(0);
-        if (to?.Put(Log) != true) Jobs.Drop(Log, (_there ? Pile : Pos) + Vector3.up * 0.8f, Anchor);
+        if (to?.Put(Log) != true) Jobs.Drop(Log, (_there ? Pile : Pos) + Vector3.up * 0.8f, Home_?.Barn?.Pos ?? Anchor);
         Fx.Sound(Fx.LogDown, Pos);
         R.Logs++;
         Earn(0.8f, Trade.Woodcutter);
         yield return Pause(0.6f);
     }
 
-    // Logs without a holder pile up a few steps from its spot.
-    Vector3 Pile => Fx.Ground(Anchor + Quaternion.Euler(0, R.Id % 360, 0) * Vector3.forward * 4, Anchor.y + 3);
+    // Logs without a holder pile up beside the storehouse, or a few steps from its spot.
+    Vector3 Pile => Home_?.Barn is { } barn ? Fx.Ground(barn.At(new Vector3(3.2f, 0, -0.2f)), barn.Pos.y + 3) : Fx.Ground(Anchor + Quaternion.Euler(0, R.Id % 360, 0) * Vector3.forward * 4, Anchor.y + 3);
 
     // ---- fishing ----
 

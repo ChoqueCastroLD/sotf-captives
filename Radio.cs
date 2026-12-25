@@ -14,7 +14,8 @@ namespace Captives;
 public static class Radio
 {
     public const int Id = 7470;
-    const int Handset = 486, Club = 477, Board = 416, Battery = 527, Cable = 418;
+    public const int Handset = 486;
+    const int Club = 477, Board = 416, Battery = 527, Cable = 418;
     const string Title = "Handheld Radio", Plural = "Handheld Radios", Text = "Give one to a thrall (it is in your notes on it) and keep one for yourself: from then on it hears you wherever it is.";
 
     // Beside the one the game keeps there.

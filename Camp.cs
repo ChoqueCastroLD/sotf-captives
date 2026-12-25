@@ -781,6 +781,7 @@ public static partial class Camp
         var home = Towns.Of(c);
         c.R.Stage = Stage.Thrall;
         c.R.Will = 0;
+        c.Waiting = 0;
         c.R.Order = home != null ? c.R.Job = Order.Free : Order.Stay;
         // Won over more than scared: it starts a step closer to you.
         c.R.Rank = c.R.Cowed ? Rank.Broken : Rank.Servant;

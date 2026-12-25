@@ -220,6 +220,7 @@ public static class Towns
 
     public static string Named(int item, int n) => n + " " + Word(item, n);
     public static string Called(int item) => Word(item, 2);
+    public static string One(int item) => Word(item, 1);
 
     // What of this item the altar still takes.
     public static int Takes(Town t, int item)
@@ -266,7 +267,7 @@ public static class Towns
         if (name.Length == 0 || All.Any(t => t.Name == name)) name = Suggest();
         var me = Folk.Of(player);
         var colour = Enumerable.Range(1, Wardrobe.Bands.Length - 1).FirstOrDefault(c => All.All(t => t.Colour != c));
-        var town = new Town { Id = All.Count == 0 ? 1 : All.Max(t => t.Id) + 1, Name = name, X = altar.Pos.x, Y = altar.Pos.y, Z = altar.Pos.z, Day = Camp.Day, Area = Camp.AreaOf(player), Colour = Mathf.Max(1, colour), Leaders = { me }, Who = { Folk.NameOf(me) } };
+        var town = new Town { Id = All.Count == 0 ? 1 : All.Max(t => t.Id) + 1, Name = name, X = altar.Pos.x, Y = altar.Pos.y, Z = altar.Pos.z, Day = Camp.Day, Area = Fx.Area(altar.Pos, Camp.AreaOf(player)), Colour = Mathf.Max(1, colour), Leaders = { me }, Who = { Folk.NameOf(me) } };
         All.Add(town);
         Relink();
         Dirty(town);
@@ -483,6 +484,7 @@ public static class Towns
             t.Store ??= new();
             t.Keep ??= new();
             while (t.Who.Count < t.Leaders.Count) t.Who.Add("");
+            t.Area = Fx.Area(t.Pos, t.Area);
         }
         Relink();
     }

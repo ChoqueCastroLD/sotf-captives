@@ -34,9 +34,15 @@ public sealed class Building
     public float TellAt, TellAgain;
     // What of it is lying there to be seen, and where in the trough.
     public readonly List<(int Item, int Spot, GameObject Go)> Served = new();
+    // A storehouse: the heaps of what is kept in it, where each of them is and how many pieces it has.
+    public readonly Dictionary<int, (Transform Heap, Vector3 At, int N)> Stock = new();
     // A grave's earth (and whose), a kitchen's fire.
     public GameObject Grave, Fire;
     public int Shown = -2;
+    // What makes it somebody's, and what of that burns: the lamps at night, the skulls of the temple with its faith.
+    public GameObject Decor;
+    public int Decked;
+    public readonly List<GameObject> Lamps = new(), Eyes = new();
 
     public Site Kind => D.Kind;
     public bool Up => Root;
@@ -65,6 +71,10 @@ public static class Buildings
     static StructureRecipe Recipe(Design d) => CustomBlueprintManager.GetProcessedRecipes().FirstOrDefault(r => r._id == d.Recipe);
     static StructureRecipe Vanilla(StructureCraftingSystem sys, int id) => sys._recipeDatabase.TryGetRecipeById(id, out var r) && r && r._builtPrefab ? r : null;
     public static bool Ours(int recipe) => Design.Of(recipe) != null;
+    // One of the game's own, as it stands when it is finished.
+    public static GameObject Vanilla(int id) => StructureCraftingSystem.TryGetInstance(out var sys) ? Vanilla(sys, id)?._builtPrefab : null;
+    // Where this is, no grass is drawn.
+    public static GameObject Grass => _grass;
 
     // ---- registering ----
 
@@ -74,16 +84,17 @@ public static class Buildings
         {
             if (!StructureCraftingSystem.TryGetInstance(out var sys)) return;
             AccessTools.Method(typeof(CustomBlueprintManager), "InitializePrefabs")?.Invoke(null, null);
+            foreach (var n in new[] { "RockVariation0", "RockVariation2", "RockVariation5" }) Shapes.Borrow(n, Vanilla(sys, 21)?._builtPrefab);
+            Shapes.Borrow("BranchABMesh", Vanilla(sys, 40)?._builtPrefab);
+            Shapes.Borrow("DirtPileAMeshLOD2", Vanilla(sys, 40)?._builtPrefab);
+            Shapes.Borrow("LogAMeshLOD0", Vanilla(sys, 47)?._builtPrefab);
+            Shapes.Borrow("BowlMesh", Vanilla(sys, 106)?._builtPrefab);
+            foreach (var n in new[] { "LogHalfAMeshLOD0", "LogPlankHalfAMesh_LOD0" }) Shapes.Borrow(n, Vanilla(sys, 48)?._builtPrefab);
+            Scenery.Borrow(Vanilla(sys, 53)?._builtPrefab);
+            if (!_grass) _grass = Vanilla(sys, 56)?._builtPrefab.transform.Find("GrassRemover")?.gameObject;
             if (_regs == null)
             {
-                foreach (var n in new[] { "RockVariation0", "RockVariation2", "RockVariation5" }) Shapes.Borrow(n, Vanilla(sys, 21)?._builtPrefab);
-                Shapes.Borrow("BranchABMesh", Vanilla(sys, 40)?._builtPrefab);
-                Shapes.Borrow("DirtPileAMeshLOD2", Vanilla(sys, 40)?._builtPrefab);
-                Shapes.Borrow("LogAMeshLOD0", Vanilla(sys, 47)?._builtPrefab);
-                foreach (var n in new[] { "LogHalfAMeshLOD0", "LogPlankHalfAMesh_LOD0" }) Shapes.Borrow(n, Vanilla(sys, 48)?._builtPrefab);
-                Scenery.Borrow(Vanilla(sys, 53)?._builtPrefab);
                 Awning();
-                _grass = Vanilla(sys, 56)?._builtPrefab.transform.Find("GrassRemover")?.gameObject;
                 Trough(sys);
                 Gather();
                 _regs = Design.All.Select(d => new ScrewStructureRegistration(Model(d), d.Recipe, d.Prefab + "Recipe")).ToArray();
@@ -104,7 +115,7 @@ public static class Buildings
 
     static bool Gather() => Shapes.Gather(Design.All.SelectMany(d => d.Pieces.Concat(d.Far).Concat(d.Farther)).Select(p => p.Mesh).Where(m => !Shapes.Elsewhere(m)).ToHashSet());
 
-    static IEnumerable<string> Extras => Design.All.SelectMany(d => d.Pieces).Select(p => p.Mesh).Distinct();
+    static IEnumerable<string> Extras => Design.All.SelectMany(d => d.Pieces).Select(p => p.Mesh).Concat(Scenery.Meshes).Distinct();
 
     // The workshop's cloth: tied to its four posts, a little of it hanging over at the front.
     static void Awning()
@@ -146,9 +157,10 @@ public static class Buildings
         if (_regs == null) return;
         if (!Gather()) RLog.Warning("[Captives] some of the island's huts were not found: a building may look incomplete");
         if (!Camp.Ds) Shapes.Fetch(Extras);
+        Scenery.Prepare();
         foreach (var (mine, mesh, sub) in Later)
-            if (mine && Shapes.Found.TryGetValue(mesh, out var f) && f.Mats.Length > sub && f.Mats[sub]) { mine.shader = f.Mats[sub].shader; mine.CopyPropertiesFromMaterial(f.Mats[sub]); }
-            else if (!Shapes.Found.ContainsKey(mesh)) RLog.Msg($"[Captives] {mesh} isn't loaded: a building will look incomplete");
+            if (mine && Shapes.Has(mesh, out var f) && f.Mats.Length > sub && f.Mats[sub]) { mine.shader = f.Mats[sub].shader; mine.CopyPropertiesFromMaterial(f.Mats[sub]); }
+            else if (!Shapes.Has(mesh, out _)) RLog.Msg($"[Captives] {mesh} isn't loaded: a building will look incomplete");
         Later.Clear();
     }
 
@@ -157,7 +169,7 @@ public static class Buildings
         if (d.Mats.Count > 0) return d.Mats.ToArray();
         foreach (var p in d.Pieces)
         {
-            if (Shapes.Found.TryGetValue(p.Mesh, out var f)) { foreach (var m in f.Mats) if (m && !d.Mats.Contains(m)) d.Mats.Add(m); }
+            if (Shapes.Has(p.Mesh, out var f)) { foreach (var m in f.Mats) if (m && !d.Mats.Contains(m)) d.Mats.Add(m); }
             else if (!Camp.Ds)
             {
                 var m = new Material(Shader.Find("HDRP/Lit")) { name = "Captives" + p.Mesh, hideFlags = HideFlags.HideAndDontSave };
@@ -234,7 +246,13 @@ public static class Buildings
             _holder.SetActive(false);
         }
         foreach (var go in objects)
-            if (go && !go.transform.parent && go.transform.position.sqrMagnitude < 1) go.transform.SetParent(_holder.transform, false);
+        {
+            if (!go) continue;
+            // (A copy inherits the flag that keeps them through a change of scene: what was built from them would outlive its
+            // world and stand in the next one that is loaded, too.)
+            foreach (var t in go.GetComponentsInChildren<Transform>(true)) t.gameObject.hideFlags = HideFlags.None;
+            if (!go.transform.parent && go.transform.position.sqrMagnitude < 1) go.transform.SetParent(_holder.transform, false);
+        }
     }
 
     static void OnNode(StructureCraftingNode node)
@@ -399,7 +417,7 @@ public static class Buildings
         whole.transform.SetParent(b.Root, false);
         Renderer[] Add(Piece[] pieces) => pieces.Select(p =>
         {
-            if (!Shapes.Found.TryGetValue(p.Mesh, out var f)) return null;
+            if (!Shapes.Has(p.Mesh, out var f)) return null;
             var go = new GameObject(p.Mesh) { layer = Prop };
             var t = go.transform;
             t.SetParent(whole.transform, false);
@@ -454,7 +472,8 @@ public static class Buildings
             var way = Quaternion.Euler(0, beds[i].Yaw + (i * 37 % 13 - 6), 0);
             t.localRotation = way;
             t.localScale = new Vector3(Mathf.Min(1.1f, wide / size.x), 0.9f, Mathf.Min(1, 2.05f / size.z));
-            t.localPosition = beds[i].At + Quaternion.Euler(0, beds[i].Yaw, 0) * Vector3.back * 0.88f + Vector3.down * 0.03f;
+            // (On the floor boards, not between them.)
+            t.localPosition = beds[i].At + Quaternion.Euler(0, beds[i].Yaw, 0) * Vector3.back * 0.88f + Vector3.up * (b.Kind == Site.Tent ? 0.03f : 0.06f);
             go.AddComponent<MeshFilter>().sharedMesh = f.Mesh;
             var r = go.AddComponent<MeshRenderer>();
             r.sharedMaterials = f.Mats;
@@ -484,8 +503,11 @@ public static class Buildings
             go.transform.SetParent(b.Root, false);
             go.transform.localPosition = at;
             var cut = go.AddComponent<Pathfinding.NavmeshCut>();
+            // (The game keeps its actors two metres away from everything built. In a village that would close every street;
+            // much closer, and they cut the corners and climb over it.)
+            cut.radiusExpansionMode = Pathfinding.NavmeshCut.RadiusExpansionMode.DontExpand;
             cut.type = Pathfinding.NavmeshCut.MeshType.Rectangle;
-            cut.rectangleSize = new Vector2(x, z);
+            cut.rectangleSize = new Vector2(x + 2.6f, z + 2.6f);
             cut.height = high * 2;
             cut.useRotationAndScale = true;
         }
@@ -501,6 +523,7 @@ public static class Buildings
             {
                 if (!Shapes.Ready || All.Find(x => x.Root == __instance.transform) is not { } b || !b.Whole) return;
                 Object.DestroyImmediate(b.Whole);
+                if (b.Decor) Object.Destroy(b.Decor);
                 foreach (var r in b.Root.GetComponentsInChildren<MeshRenderer>(true)) if (r.name.StartsWith("P")) r.enabled = true;
             }
             catch (Exception e) { Captives.Once(e); }

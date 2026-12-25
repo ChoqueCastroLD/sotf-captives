@@ -13,14 +13,14 @@ static partial class Scenery
 
     sealed class Place
     {
-        public int Border, Altar, Gifts;
-        public Transform Poles, Around, Offered;
+        public int Border, Altar, Gifts, Worn;
+        public Transform Poles, Around, Offered, Ways;
         public Vector3 At;
         public float Range;
         public bool Near;
         public readonly List<(Transform T, Vector3 At, float Turn, float Beat)> Flags = new();
         public readonly List<(Transform T, float Beat)> Hung = new();
-        public readonly List<GameObject> Fires = new();
+        public readonly List<GameObject> Fires = new(), Street = new();
     }
 
     static readonly Dictionary<int, Place> Places = new();
@@ -45,10 +45,11 @@ static partial class Scenery
 
     static void Clear(Place p)
     {
-        foreach (var t in new[] { p.Poles, p.Around, p.Offered }) if (t) Object.Destroy(t.gameObject);
+        foreach (var t in new[] { p.Poles, p.Around, p.Offered, p.Ways }) if (t) Object.Destroy(t.gameObject);
         p.Flags.Clear();
         p.Hung.Clear();
         p.Fires.Clear();
+        p.Street.Clear();
     }
 
     public static void Tick()
@@ -87,7 +88,7 @@ static partial class Scenery
                 Places[t.Id] = p = new Place();
             }
             (p.Near, p.At, p.Range) = (near, t.Pos, t.Range);
-            foreach (var x in new[] { p.Poles, p.Around, p.Offered }) if (x && x.gameObject.activeSelf != near) x.gameObject.SetActive(near);
+            foreach (var x in new[] { p.Poles, p.Around, p.Offered, p.Ways }) if (x && x.gameObject.activeSelf != near) x.gameObject.SetActive(near);
             if (!near) continue;
             var border = Config.Borders ? HashCode.Combine(t.Level, t.Colour, t.Pos) | 1 : 0;
             if (border != p.Border) { p.Border = border; Borders(t, p); }
@@ -96,6 +97,10 @@ static partial class Scenery
             if (stands != p.Altar) { p.Altar = stands; Raise(t, p, altar); }
             var gifts = altar != null ? t.Given.Aggregate(stands, (h, x) => HashCode.Combine(h, x.Key, Heap(x.Key, x.Value))) | 1 : 0;
             if (gifts != p.Gifts) { p.Gifts = gifts; Offer(t, p, altar); }
+            Decorate(t, cam.position);
+            if (!Soil()) continue;
+            var worn = altar != null ? t.Built.Aggregate(HashCode.Combine(t.Level, t.Pos, Snow), (h, b) => b.Root ? HashCode.Combine(h, b.Pos) : h) | 1 : 0;
+            if (worn != p.Worn) { p.Worn = worn; Ways(t, p, altar); }
         }
     }
 
@@ -137,7 +142,7 @@ static partial class Scenery
     // A straight branch standing upright, thicker than it was; from: how deep it sits in the ground.
     static void Pole(Transform parent, float high, float thick, float from = 0.25f)
     {
-        if (!Shapes.Found.TryGetValue("BranchABMesh", out var f) || !f.Mesh) return;
+        if (!Shapes.Has("BranchABMesh", out var f)) return;
         var b = f.Mesh.bounds;
         var k = (high + from) / b.size.z;
         Add(parent, f.Mesh, f.Mats, new Vector3(-b.center.x * thick, -from - b.min.z * k, -b.center.y * thick), Quaternion.Euler(-90, 0, 0), new Vector3(thick, thick, k));
@@ -274,7 +279,7 @@ static partial class Scenery
         {
             Pole(x, 1.75f, 1.1f);
             foreach (var name in Skull)
-                if (Shapes.Found.TryGetValue(name, out var f) && f.Mesh) Add(x, f.Mesh, f.Mats, new Vector3(0, name == Skull[0] ? 1.83f : 1.71f, name == Skull[0] ? 0.02f : 0.08f), Quaternion.identity, Vector3.one);
+                if (Shapes.Has(name, out var f)) Add(x, f.Mesh, f.Mats, new Vector3(0, name == Skull[0] ? 1.83f : 1.71f, name == Skull[0] ? 0.02f : 0.08f), Quaternion.identity, Vector3.one);
         }
 
         void Flag(Transform x)
@@ -290,8 +295,8 @@ static partial class Scenery
 
         foreach (var a in new[] { 157.5f, 202.5f }) At(a, 2.9f, x => Totem(x, 1.25f));
         if (t.Level >= 3) foreach (var a in new[] { 67.5f, 112.5f, 247.5f, 292.5f }) At(a, 3, Spike);
-        if (t.Level >= 3) foreach (var a in new[] { 45f, 315f }) At(a, 3.3f, x => Torch(x, p, true));
-        if (t.Level >= 4) foreach (var a in new[] { 90f, 270f }) At(a, 3.5f, x => Torch(x, p, false));
+        if (t.Level >= 3) foreach (var a in new[] { 45f, 315f }) At(a, 3.3f, x => Torch(x, p.Fires, true));
+        if (t.Level >= 4) foreach (var a in new[] { 90f, 270f }) At(a, 3.5f, x => Torch(x, p.Fires, false));
         if (t.Level >= 4) foreach (var a in new[] { 22.5f, 337.5f }) At(a, 3.2f, x => Totem(x, 1.6f));
         if (t.Level >= 5) foreach (var a in new[] { 135f, 225f }) At(a, 3.9f, Flag);
     }

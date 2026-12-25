@@ -37,7 +37,7 @@ public partial class Captive
         [367] = (Y, -0.1f, 2.0f), // katana
     };
 
-    static readonly int[] Axes = { 356, 379, 431 };
+    public static readonly int[] Axes = { 356, 379, 431 };
     public bool HasAxe => Axes.Contains(R.Weapon);
 
     // The cannibal weapon bone's pose in the left hand (female bodies have no weapon bone).

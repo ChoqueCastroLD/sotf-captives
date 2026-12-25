@@ -1,41 +1,54 @@
-# Captives
+# Captives Colonies
 
-Knock a cannibal down, bind it with rope and drag it home on a leash. Tie it to a stake, keep it fed and wait until its will breaks. A broken captive becomes a **thrall** that follows you, fights at your side and earns your trust one rank at a time. And once you have a few of them, raise an altar and found a **colony**: with tents, a storehouse, a workshop, a temple, fields, graves and people who live there by the hours of the day.
+![A colony below the mountain](screenshots/00-cover.jpg)
 
-![A colony at dusk](screenshots/00-cover.jpg)
+Knock a cannibal down, tie it up and lead it home. Break its will and it is yours: a **thrall** that follows you, fights at your side and earns your trust one rank at a time. Take in a few, raise an altar, and you have a **colony**. It grows from a camp with two tents into a kingdom of twelve, with a storehouse, a workshop, a temple, fields and graves, and with people who get up, pray, work, eat and sleep by the hours of the day, whether you are there or not.
 
-Single player and multiplayer, with everything available to every player. Every player needs the mod. Works on dedicated servers: install it on the server and on every player. Requires [RedLoader](https://github.com/ToniMacaroni/RedLoader) 0.8.6.
+| | |
+|---|---|
+| **4 colonies** on an island, 12 people in each | **12 buildings** in the blueprint book |
+| **14 jobs**, and it matters who you catch | **5 ranks**, from broken to sworn |
+| **12 things to learn** at the altar | **3 kinds of journeys** for those who have mastered their trade |
 
-**Contents:** [Taking a captive](#taking-a-captive) · [Thralls](#thralls-earn-their-place) · [Orders](#orders) · [Founding a colony](#founding-a-colony) · [Jobs](#jobs-and-who-can-do-them) · [Storehouse, workshop and pot](#the-storehouse-the-workshop-and-the-pot) · [Learning](#what-a-colony-learns) · [Journeys](#journeys) · [Graves](#graves) · [Fighting](#fighting) · [Multiplayer](#multiplayer) · [Settings](#settings) · [Other mods](#with-other-mods)
+Single player, multiplayer and dedicated servers, with everything available to every player. Every player needs the mod, and so does the server. Requires [RedLoader](https://github.com/ToniMacaroni/RedLoader) 0.8.6.
+
+**Contents**
+
+- [In five minutes](#in-five-minutes)
+- **Captives and thralls:** [Taking a captive](#taking-a-captive) · [Ranks](#thralls-earn-their-place) · [Orders](#giving-orders) · [Fighting](#fighting)
+- **Colonies:** [Founding one](#founding-a-colony) · [Growing](#it-grows-with-what-you-give-it) · [Buildings](#buildings) · [Their day](#their-day) · [Jobs](#jobs-and-who-can-do-them) · [Storehouse, workshop and pot](#the-storehouse-the-workshop-and-the-pot) · [Learning](#what-a-colony-learns) · [Journeys](#journeys) · [Graves](#graves)
+- **Everything else:** [Multiplayer](#multiplayer) · [Settings](#settings) · [Other mods](#with-other-mods) · [Good to know](#good-to-know) · [Install](#install)
 
 ## In five minutes
 
-1. Beat a cannibal until it collapses. Hold a **rope**, press **E** and lead it home.
-2. Tie it to a **stick** or a **stake** and feed it. After a day or so its will breaks and it is yours.
-3. Look at it and press **E** to give it orders in your notepad. Three thralls are as many as you can hold by yourself.
-4. Want more? Open the blueprint book, build an **altar** and press **E** on it to found a colony. Take your thralls in.
-5. Build a tent and a trough. Your people do the rest by themselves, and the altar tells you what the colony needs next.
+1. Beat a cannibal until it collapses. With a **rope** in your bag look at it and hold **E**. It gets up with its wrists tied and walks behind you.
+2. At home tie it to a **stake**, or to a stick you stood upright in the ground, and feed it. After a day or so its will breaks.
+3. **Hold E** on your thrall to take it along or to send it back to work. **Tap E** for your notepad with all the orders.
+4. By yourself you can hold three. For more, open the blueprint book, build an **altar** and press **E** on it to found a colony.
+5. Build a tent and a feeding trough. From then on your people look after themselves, and the altar tells you what the colony needs next.
+
+![A village by day](screenshots/01-village.jpg)
+
+# Captives and thralls
 
 ## Taking a captive
 
-1. **Subdue.** Beat a cannibal until it collapses, or stun or electrocute it. Men, women, muddies, painted cannibals, gold masks and the giants can all be captured. Mutants can't. Women run from a losing fight instead of collapsing: once one is badly wounded you can bind her. A rope icon floats over a cannibal you can capture, and before you bind it you can read what its kind is good at.
-2. **Bind.** With a rope in your hand look at it and press **E**. (Your own people stop hitting it as soon as you stand there with the rope.) It gets back up after a few seconds, wrists tied together, and follows you on the rope. Keep the rope in your hand: put it away and the captive breaks free. One whose will is under half is too scared to run and waits for 30 seconds.
-3. **Tie up.** With the rope in hand press **E** on a **stake** (in the blueprint book) or on any **stick** standing upright in the ground. You get the rope back when you untie the captive.
-4. **Break its will.** Will wears down with time: fast when it is tied up, slower on the leash, much slower when it is hungry, and faster in a colony that believes in what it does. There are two ways to hurry it, and it remembers which one you used:
+1. **Subdue.** Beat a cannibal until it collapses, or stun or electrocute it. Men, women, muddies, painted cannibals, gold masks and the giants can all be captured, mutants can't. Women run from a losing fight instead of collapsing: once one is badly wounded you can bind her. A rope floats over whoever you can take, and the prompt tells you what its kind is good at.
+2. **Bind.** With the rope in your hand press **E**. With the rope still in your bag hold **E**. Your own people stop hitting it as soon as you stand there with the rope in your hand. It follows you as long as you hold the rope. Put the rope away and the captive breaks free, or, if its will is under half, stays where it is for 30 seconds, too scared to run.
+3. **Tie up.** With the rope in your hand press **E** on a **stake** from the blueprint book, or on any **stick** you stood upright in the ground. You get the rope back when you untie it.
+4. **Break its will.** Will wears down by itself: fast at a stake, slower on the leash, much slower when the captive is hungry, and faster in a colony with faith. There are two ways to hurry it along, and it remembers which one you used:
    - **Care.** Feed it when it is hungry or hurt.
    - **Fear.** Press **E** on a tied captive to threaten it, hit it, or show it a severed head.
 
    A thrall won over with care earns its ranks faster than one broken by fear. The stronger the cannibal, the longer it holds out: a giant takes more than twice as long as a common one.
 
-A starving captive gets stronger again and may **snap the rope and escape**. Press **E** with a GPS locator in your hand to tag it, and you can find it again.
+A starving captive gets its will back and may **snap the rope and escape**. Press **E** on it with a GPS locator in your hand, and you can find it again.
 
-![Leading a captive on a leash](screenshots/01-leash.jpg)
-
-![A captive at the stake](screenshots/02-stake.jpg)
+![Leading a captive home](screenshots/02-leash.jpg)
 
 ## Thralls earn their place
 
-A thrall starts at the bottom. It earns its way up by working, fighting and living with you, and it shows on its body:
+A thrall starts at the bottom. It works its way up by working, fighting and living with you, and it shows on its body:
 
 | Rank | What it wears | What it is trusted with |
 |---|---|---|
@@ -47,23 +60,24 @@ A thrall starts at the bottom. It earns its way up by working, fighting and livi
 
 When a thrall has earned a promotion it comes to you and kneels, and the others cheer. Each rank also makes it hit harder.
 
-Every thrall is born with a nature of its own: strong, swift, tough, always hungry, night owl, keen-eyed, handy, fierce, timid or cheerful. It gets better at whatever it practises: first plain, then good, then master. And it has feelings. Proud after a promotion, grateful when you help it up, lonely on its own, grieving when a friend dies. You can tell by how it stands and sits, or read it in your notebook.
+Every thrall is born with a nature of its own: strong, swift, tough, always hungry, night owl, keen-eyed, handy, fierce, timid or cheerful. It gets better at whatever it practises: first plain, then good, then master. And it has feelings: proud after a promotion, grateful when you help it up, lonely on its own, grieving when a friend dies. You can tell by how it stands and sits, or read it in your notebook.
 
-## Orders
+## Giving orders
 
 Look at a thrall and
 
-- **tap E** to raise your **notepad** and pick an order. It stops what it is doing and faces you while you decide.
-- **hold E** for what you need most often: it comes along, and the next time it goes back to work.
+- **hold E** for what is needed most right now. The words under the key say what that is: feed it, take the pile at its feet, give it the better weapon you have in your hand, take it along, or send it back to work.
+- **tap E** to raise your **notepad**. It stops what it is doing and faces you while you decide.
 
-| On the page | What it does |
+| On the notepad | What it does |
 |---|---|
-| Info | How it feels, its health, what it is doing, how far it is from its next rank, what it was born for, its best friend and what you last wrote down about it |
+| Info | How it feels, its health, what it is doing, how far it is from its next rank, what it was born for, its best friend and what was last written down about it |
 | Follow me | Walks with you and fights with you |
 | Stay | Wait here, stand guard, patrol, or settle in |
 | Work | Every job it can do. The ones it can't are written fainter, with the reason |
 | In a fight | Defend us, strike first, or stay out of it |
-| Take this | Opens the bag to give it food, armour, weapons or a radio |
+| Take this | Gives it the weapon in your hand, or opens the bag to give it food, armour, weapons or a radio |
+| Give me your ... | It hands back the weapon you gave it |
 | Clothes | Clothes, skins, trinkets, body paint and the colour of the armband. You see each one on its body before you choose |
 | Rename, Set free | |
 
@@ -79,19 +93,33 @@ An order can go to that thrall alone or to everyone who hears you.
 
 **Radios.** Craft one from a circuit board, batteries and wire. Carry one yourself, give one to a thrall, and it hears you anywhere on the island. The altar has an order for the whole colony at once.
 
-![The notebook](screenshots/07-notebook.jpg)
+![The notebook](screenshots/03-notebook.jpg)
+
+## Fighting
+
+Thralls fight with the game's own cannibal skills. Give one a weapon and it carries it in its hand and hits much harder with it. 15 weapons work, from weakest to strongest: a stick, a severed arm or leg, a knife, bone, club, torch or golf putter, a shovel, a machete or spear, an axe (modern, tactical or fire axe) and a katana. The old weapon comes back to you.
+
+![Every weapon a thrall can carry](screenshots/04-weapons.jpg)
+
+Any armour you give it (leaf, bone, deer hide, tech, creepy or solafite) becomes two more pieces of armour on its body, up to 10. The armour takes hits for it and breaks piece by piece.
+
+![Armour, from none to full](screenshots/05-armour.jpg)
+
+A thrall that is beaten goes down instead of dying, and enemies leave it there and turn to whoever still stands. **Help it up** by holding **E**, or let another thrall do it. In a colony with an infirmary they carry each other to a bed. Left alone it bleeds out in three minutes (you can turn that off in the settings).
+
+# Colonies
 
 ## Founding a colony
 
 By yourself you can hold **three** captives and thralls. For more, build an **altar** (6 rocks, 8 sticks, 4 bones and a skull, in the blueprint book) and press **E** on it. Give the colony a name and a colour, take your thralls in, and from then on they live there: they never desert and never run away. There can be four colonies on an island.
 
-You can also take in a captive that is still on the rope: it goes to its place by the altar, the village feeds it, and it stays there until it gives in. At a stake that goes faster.
+You can also take in a captive that is still on the rope. It goes to its place by the altar, the village feeds it, and it stays there until it gives in. At a stake that goes faster.
 
-Everything you build inside the borders belongs to the colony by itself, also your own planters, log racks and storages. You never assign a building to anyone.
+Everything you build inside the borders belongs to the colony by itself, also your own planters, log racks and storages. You never assign a building to anyone. Paths get trodden between the buildings, and at night torches light them.
 
-![A village](screenshots/08-village.jpg)
+![The colony at night](screenshots/06-night.jpg)
 
-### It grows with what you give it
+## It grows with what you give it
 
 The altar's page tells you what the next step takes. Bring gifts and sacrifices to it, from your bag or from the storehouse.
 
@@ -105,7 +133,9 @@ The altar's page tells you what the next step takes. Bring gifts and sacrifices 
 
 A severed head counts as two sacrifices, a skull, an arm or a leg as one. A captive on your rope counts as five, if you have the stomach for it.
 
-### Buildings
+![The altar](screenshots/07-altar.jpg)
+
+## Buildings
 
 They are on pages of their own in the blueprint book. Build them yourself or let your builders do it.
 
@@ -123,9 +153,11 @@ They are on pages of their own in the blueprint book. Build them yourself or let
 | **Temple** | They pray there, and it takes one for the highest rank |
 | **Watchtower** | A guard keeps watch from it at night |
 
-![The colony's pages in the blueprint book](screenshots/13-blueprints.jpg)
+Enemies can break any of them except the altar. Somebody who mends things keeps them whole.
 
-### Their day
+![The colony's pages in the blueprint book](screenshots/08-blueprints.jpg)
+
+## Their day
 
 They get up, pray at the altar or in the temple, eat, and work where they are needed. At dusk they sit by the fire, and at night they sleep in their own beds while half of the guards keep watch. A thrall without an order looks for what the colony needs most and does that, so you can leave everything to them, or give everyone a job of their own.
 
@@ -133,9 +165,9 @@ Below 45 % health they go and lie in the infirmary. When the horn sounds everyon
 
 **Faith** goes up with prayers, sacrifices and good news, and down with hunger and death. It wears captives down faster, and some things can't be done without it.
 
-![Evening around the pot](screenshots/12-evening.jpg)
+![Evening around the pot](screenshots/09-evening.jpg)
 
-![Prayer at the temple](screenshots/09-temple.jpg)
+![Prayer at the temple](screenshots/10-temple.jpg)
 
 ## Jobs, and who can do them
 
@@ -158,9 +190,9 @@ Anyone can carry sticks. For the rest it matters **who** you catch:
 | Lead the prayers | settlement | | | ★★ | **★★★** | ★ | | |
 | Mend | village | | | | | **★★★** | | |
 
-★ it manages, ★★ good at it, ★★★ can become a master. **Bold:** born for it, and learns it faster than anyone. (Veterans are Henry, Igor and Elise types with better gear, a brute is one like Frank.) Its nature counts too: a handy one builds and crafts better than its kind, a keen-eyed or a swift one can learn to hunt, a timid one makes a better healer or farmer.
+★ it manages, ★★ good at it, ★★★ can become a master. **Bold:** born for it, and learns it faster than anyone. (Veterans are the Henry, Igor and Elise types with better gear, a brute is one like Frank.) Its nature counts too: a handy one builds and crafts better than its kind, a keen-eyed or a swift one can learn to hunt, a timid one makes a better healer or farmer.
 
-What the newer jobs do:
+What some of the jobs do:
 
 - **Farm:** picks what is ripe in your planters, sows it again, and brings berries, mushrooms and herbs from the woods.
 - **Hunt:** stalks deer, rabbits and other animals around the colony with a spear and brings meat, hides and feathers.
@@ -168,6 +200,8 @@ What the newer jobs do:
 - **Craft:** makes what you ask the workshop for.
 - **Lead the prayers:** raises faith, wears down the captives at the stakes with words, comforts those who grieve and buries the dead.
 - **Mend:** repairs the colony's buildings.
+
+![Work in the fields](screenshots/11-fields.jpg)
 
 ## The storehouse, the workshop and the pot
 
@@ -177,7 +211,9 @@ What the newer jobs do:
 
 **Cooking pot.** Your cook makes two meals out of everything that goes through the pot on its way from the stores to the trough. Press **E** to eat with them: it takes a meal from the troughs, and it makes everyone around happy.
 
-![Inside the storehouse](screenshots/10-storehouse.jpg)
+![The storehouse](screenshots/12-storehouse.jpg)
+
+![At the workbench](screenshots/13-workshop.jpg)
 
 ## What a colony learns
 
@@ -212,30 +248,9 @@ They really walk there and back. You can meet them on the way.
 
 Your dead can be buried, but only on your colony's own ground. Build a grave there and hold **E** to lay one of them to rest, or let a priest do it. The stone tells who it was and what it did, and its friends come to mourn.
 
-![A grave](screenshots/11-grave.jpg)
+![A grave](screenshots/14-grave.jpg)
 
-## Fighting
-
-Hand a thrall a melee weapon and it carries it in its hand and hits much harder with it. 15 weapons work, from weakest to strongest: a stick, a severed arm or leg, a knife, bone, club, torch or golf putter, a shovel, a machete or spear, an axe (modern, tactical or fire axe) and a katana. Hold the weapon, look at the thrall and press **E**. The old weapon comes back to you.
-
-![Every weapon a thrall can carry](screenshots/05-weapons.png)
-
-Any armour you give it (leaf, bone, deer hide, tech, creepy or solafite) becomes two more pieces of armour on its body, up to 10. The armour takes hits for it and breaks piece by piece.
-
-![Armour from 0 to 10 pieces](screenshots/06-armour.png)
-
-A thrall that is beaten goes down instead of dying, and enemies leave it there and turn to whoever still stands. **Help it up** by holding **E**, or let another thrall do it. In a colony with an infirmary they carry each other to a bed. Left alone it bleeds out in three minutes (you can turn that off in the settings).
-
-![Thralls fighting off cannibals](screenshots/04-fight.png)
-
-## Good to know
-
-- Captives and thralls don't stop you from sleeping next to them.
-- Kelvin and Virginia leave your captives and thralls alone, and also a downed cannibal you can capture.
-- Your traps know your people: they walk over them without setting them off.
-- A thrall outside a colony that starves gets its will back. At 50 % it **deserts** and turns wild again. One that lives in a colony stops working when there is nothing to eat, but it stays.
-- A thrall that follows you, and a captive on your leash, go with you into caves and bunkers.
-- Everything is saved with your game. Captives from version 1 come along with their name, weapon and armour. If you hold more than three of them, you keep them all; you just can't bind another one before they live in a colony.
+# Everything else
 
 ## Multiplayer
 
@@ -286,13 +301,22 @@ None of these are needed. If you have them, your people use them:
 - **Modern UI 2.2:** your colony, its borders and its name are on the maps.
 - **Reinforcements:** the soldiers and your thralls don't shoot at each other.
 
-![A colony on Modern UI's map](screenshots/14-map.jpg)
+![A colony on Modern UI's map](screenshots/15-map.jpg)
+
+## Good to know
+
+- Captives and thralls don't stop you from sleeping next to them.
+- Kelvin and Virginia leave your captives and thralls alone, and also a downed cannibal you can capture.
+- Your traps know your people: they walk over them without setting them off.
+- A thrall outside a colony that starves gets its will back. At 50 % it **deserts** and turns wild again. One that lives in a colony stops working when there is nothing to eat, but it stays.
+- A thrall that follows you, and a captive on your leash, go with you into caves and bunkers.
+- Everything is saved with your game. Captives from version 1 come along with their name, weapon and armour. If you hold more than three of them, you keep them all; you just can't bind another one before they live in a colony.
 
 ## Install
 
 1. Install [RedLoader](https://github.com/ToniMacaroni/RedLoader) 0.8.6.
 2. Get the mod from [sotf-mods.com](https://sotf-mods.com/), or build it from this repository.
-3. Put `Captives.dll` and the `Captives` folder (with `manifest.json`) in the game's `Mods` folder.
+3. Put `Captives.dll` and the `Captives` folder (with `manifest.json`) in the game's `Mods` folder. The files keep the short name: they replace an older version, and your save goes on where it was.
 
 ## For other mods
 

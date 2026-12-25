@@ -30,7 +30,7 @@ public static class Config
 
     public static void Init()
     {
-        Category = ConfigSystem.CreateFileCategory("Captives", "Captives", "Captives.cfg");
+        Category = ConfigSystem.CreateFileCategory("Captives", "Captives Colonies", "Captives.cfg");
         BandEntry = Category.CreateEntry("band_size", 3, "Your own band",
             "How many captives and thralls each player can hold by themselves. For more of them, build an altar and found a colony: its people don't count (on a server or as host, the host's setting counts).");
         BandEntry.SetRange(1, 30);

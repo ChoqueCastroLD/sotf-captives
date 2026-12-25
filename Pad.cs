@@ -15,9 +15,9 @@ public static partial class Camp
 {
     // The columns of a thrall's page. The first one picks what, the second narrows it down, the third says who (or, for
     // clothes, which).
-    const int Main = 0, Rest = 1, Work = 2, Fight = 3, Looks = 4, One = 8, Two = 9, Locked = 20, Whom = 36, Pieces = 40;
+    const int Main = 0, Rest = 1, Work = 2, Fight = 3, Looks = 4, One = 8, Two = 9, Handy = 10, Locked = 20, Whom = 36, Pieces = 40;
     // First column.
-    const int MFollow = 0, MRest = 1, MWork = 2, MFight = 3, MGive = 4, MLook = 5, MName = 6, MFree = 7, MInfo = 8, MAll = 9, MFar = 10, MWire = 11, MLeave = 12, MJoin = 13, MHand = 14;
+    const int MFollow = 0, MRest = 1, MWork = 2, MFight = 3, MGive = 4, MLook = 5, MName = 6, MFree = 7, MInfo = 8, MAll = 9, MFar = 10, MWire = 11, MLeave = 12, MJoin = 13, MHand = 14, MBack = 15;
 
     // Orders, Town, Store and Shop are choices, the others are for reading.
     enum Page { Orders, Info, People, Town, State, Store, Stock, Shop }
@@ -34,6 +34,7 @@ public static partial class Camp
     static Town _town;
     static float _padOff, _writeAt;
     static int _held, _row, _rearm;
+    static bool _heldPlated;
     static float _rearmAt;
     static Captive _on;
     static RobbyWorldUi _pad;
@@ -131,6 +132,7 @@ public static partial class Camp
         var pad = LocalPlayer.RobbyInteraction;
         var inv = LocalPlayer.Inventory;
         _held = inv.RightHandItem?._itemID ?? 0;
+        _heldPlated = Plated(inv.RightHandItem);
         inv.StashRightHandItem(false, false, true);
         pad.CreatePadAndPenIfNeeded();
         var ui = _pad = pad._tactiPad;
@@ -466,7 +468,10 @@ public static partial class Camp
         Add(Main, MRest, "Stay", Rest);
         Add(Main, MWork, "Work", Work);
         Add(Main, MFight, "In a fight", Fight);
-        if (near) Add(Main, MGive, "Take this");
+        // What you had in hand when you turned to it, or something out of the bag.
+        var gift = near && _held != c.R.Weapon && Captive.Weapons.ContainsKey(_held);
+        if (near) Add(Main, MGive, "Take this", gift ? Handy : -1);
+        if (near && Captive.Weapons.ContainsKey(c.R.Weapon)) Add(Main, MBack, $"Give me your {Towns.One(c.R.Weapon)}");
         if (near && !c.R.Radio && LocalPlayer.Inventory.AmountOf(Radio.Id, true, false) > 0) Add(Main, MWire, "Take a radio");
         if (t == null && Towns.At(LocalPlayer.Transform.position) is { } here && here.Room && Towns.Leads(Net.Me, here)) Add(Main, MJoin, "Live in " + here.Name);
         if (t != null && !Full(Net.Me)) Add(Main, MLeave, "Leave " + t.Name);
@@ -487,6 +492,13 @@ public static partial class Camp
             var i = why.IndexOf(no);
             if (i < 0) { i = Mathf.Min(why.Count, 9); why.Add(no); }
             Add(page, (int)o, "<alpha=#70>" + text, Locked + i);
+        }
+        if (gift)
+        {
+            var needs = Ranks.For(_held, _heldPlated);
+            if (c.R.Rank >= needs) Add(Handy, 1, Towns.One(_held));
+            Add(Handy, 0, "from my bag");
+            if (c.R.Rank < needs) { Add(Handy, 1, $"<alpha=#70>{Towns.One(_held)}", Locked); why.Add($"once it is {Ranks.Names[(int)needs]}"); }
         }
         for (var i = 0; i < Whoms.Count; i++) Add(Whom, i, Whoms[i].Name);
         foreach (var (o, text) in Rests) if (t == null || o == Order.Stay) Can(Rest, o, text);
@@ -916,7 +928,13 @@ public static partial class Camp
                 if (Everyone(ui, Two)) Do(Net.Req.All, c, s, 1, LocalPlayer.Transform.position, () => { });
                 else Do(Net.Req.Stance, c, s, refund: () => { });
                 break;
+            case MGive when ui._carouselMenus.ContainsKey(Handy) && ui.GetSelection(Handy) == 1:
+                if (c.R.Rank < Ranks.For(_held, _heldPlated)) { c.Shrug(); break; }
+                Hand(c, _held, _heldPlated);
+                _held = 0;
+                break;
             case MGive: _giveTo = c; break;
+            case MBack: Do(Net.Req.Disarm, c, refund: () => { }); break;
             case MLook:
                 var slot = ui.GetSelection(Looks);
                 Do(Net.Req.Look, c, ui.GetSelection(Pieces + slot), slot, refund: () => { });

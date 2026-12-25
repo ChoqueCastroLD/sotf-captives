@@ -13,7 +13,7 @@ namespace Captives;
 public partial class Captive
 {
     static readonly int SpeedId = Animator.StringToHash("Speed");
-    static readonly float[] Straights = { 0.35f, 0.5f, 0.85f, 0.85f, 0.5f };
+    static readonly float[] Straights = { 0.35f, 0.5f, 0.85f, 0.85f, 0.5f, 1 };
 
     GuardPointStimuli _goalS;
     Vector3 _aim;
@@ -51,7 +51,7 @@ public partial class Captive
     void Turning()
     {
         if (_turnUntil <= 0) return;
-        if (Time.time > _turnUntil || Brain || _own != IntPtr.Zero || !A) { _turnUntil = 0; return; }
+        if (Time.time > _turnUntil || Minds || _own != IntPtr.Zero || !A) { _turnUntil = 0; return; }
         A._goalRotation = _turn;
         var body = _move;
         var off = Mathf.DeltaAngle(body.Yaw(), _turnYaw);
@@ -210,7 +210,11 @@ public partial class Captive
     void Face(Vector3 p)
     {
         var d = Fx.Flat(p - Pos);
-        if (d.sqrMagnitude > 0.01f) Turn(d, 2.5f);
+        if (d.sqrMagnitude < 0.01f) return;
+        if (_put is not { } put) { Turn(d, 2.5f); return; }
+        // (Held in its place it turns on the spot; lying down it stays as it is.)
+        var to = Quaternion.LookRotation(d);
+        if (_lying == null && Quaternion.Angle(put.Turn, to) > 4) Lay(put.At, to, 0.35f);
     }
 
     // ---- following ----

@@ -169,7 +169,7 @@ public static class Fx
         if (parent) root.SetParent(parent, false);
         root.localScale = Vector3.one * scale;
         if (Camp.Ds) return root;
-        var pickup = ItemTools.GetPickupPrefab(id)?.GetComponent<PickUp>();
+        var pickup = ItemTools.GetPickupPrefab(id == Radio.Id ? Radio.Handset : id)?.GetComponent<PickUp>();
         if (pickup && pickup._itemRenderable)
         {
             // (Without the glint that says "pick me up". It has to be told before it wakes.)
@@ -326,13 +326,16 @@ public static class Fx
     // ---- places ----
 
     // The ground below a point. from: the height to look down from (default 4 m above p).
+    // (Not anybody standing there: held things, ragdolls, players, creatures and what pushes the bushes aside for them.)
+    const int Bodies = 1 << 15 | 1 << 16 | 1 << 17 | 1 << 18 | 1 << 19 | 1 << 20;
+
     public static Vector3 Ground(Vector3 p, float? from = null)
     {
         var start = from is { } y ? new Vector3(p.x, y, p.z) : p + Vector3.up * 4;
         var me = LocalPlayer.Transform;
         var best = float.MaxValue;
         var at = p;
-        foreach (var h in Physics.RaycastAll(start, Vector3.down, 30, ~0, QueryTriggerInteraction.Ignore))
+        foreach (var h in Physics.RaycastAll(start, Vector3.down, 30, ~Bodies, QueryTriggerInteraction.Ignore))
         {
             if (h.distance >= best) continue;
             var t = h.collider.transform;
@@ -349,6 +352,10 @@ public static class Fx
         if (Terrain.activeTerrain is { } t && t) p.y = t.SampleHeight(p) + t.transform.position.y;
         return p;
     }
+
+    // The game goes by the last cave mouth somebody came through, and a death or a teleport skips those: what stands
+    // on the terrain is outside, whatever it says.
+    public static int Area(Vector3 at, int area) => area != 0 && Terrain.activeTerrain is { } t && t && at.y > Land(at).y - 1.5f ? 0 : area;
 
     public static Vector3 Flat(Vector3 v) => new(v.x, 0, v.z);
 }

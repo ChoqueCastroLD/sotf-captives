@@ -1,5 +1,26 @@
 # Changelog
 
+## 2.0.2: Colonies
+**Captives is called Captives Colonies from now on.** It is the same mod: the new files replace the old ones, and your save goes on where it was.
+
+**A village that looks lived in**
+- Every building is furnished: rugs, stools and bowls in front of the tents and huts, buckets, benches around the pot, tools on the workbench.
+- Paths get trodden between the buildings. From dusk till dawn lamps burn, and from the third level on torches light the ways.
+- The storehouse fills up in front of your eyes: logs under the rack, hides and ropes on it, spears against the wall, fish and meat on the pole, and everything small on a shelf. Logs that don't fit any more are piled up beside it.
+- Everyone stands where their work is: at the bench, at the pot, at the bed of the one they heal.
+
+**Easier to handle**
+- **Hold E** on a thrall for what is needed most right now: feed it, take the pile at its feet, give it the better weapon in your hand, take it along or send it back to work. The words under the key say which. **Tap E** for the notepad, as before.
+- You can bind a cannibal with the rope still in your bag: hold **E**.
+- On the notepad: **Take this** hands over the weapon you hold, **Give me your ...** gets it back.
+- Whistle at an enemy, and your thralls run straight at it.
+
+**Fixed**
+- A captive taken into a colony while it was still on the rope ran away half a minute after its will had broken.
+- After quitting to the title and loading a game again without closing the game, crates, benches, coffins and the pot were missing from the colony's buildings.
+- The colony's buildings stayed standing when you quit to the title and loaded another save, started a new game or joined a server without closing the game. They never got into a save.
+- A colony founded after leaving a cave or a bunker by dying or by a teleport counted as underground, and its people couldn't be seen. This is put right when you load the game.
+
 ## 2.0.1
 - Fixed: the game could freeze while it was starting, or stop with an error box ("Fatal error in GC"). It struck at random. If 2.0.0 did that to you, this was why.
 

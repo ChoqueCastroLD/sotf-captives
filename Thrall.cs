@@ -121,6 +121,7 @@ public partial class Captive
             if (_plan.Step()) return;
             _plan = null;
             _scene = false;
+            GetUp();
         }
         if (_boast) { _boast = false; Do(Boast(), "boast"); return; }
         if (R.Order == Order.Follow && Leader is { } l && l) { if (!Runs(l)) Follow(); return; }
@@ -201,6 +202,7 @@ public partial class Captive
 
     IEnumerator Walk(Vector3 goal, Pace pace, float stop, float secs = 60)
     {
+        GetUp();
         Unstick();
         _there = false;
         _stuck = 0;
@@ -225,6 +227,27 @@ public partial class Captive
         var end = Time.time + secs;
         while (Time.time < end) yield return null;
         yield return Rise();
+    }
+
+    // To its place at a building, turned to what it does there.
+    IEnumerator At(Building b, int place, Vector3? look = null, float secs = 60, Pace pace = Pace.Walk)
+    {
+        var spot = Fx.Ground(b.Round(place));
+        yield return Walk(spot, pace, 0.5f, secs);
+        if (_there && b.Root) yield return Station(spot, look ?? b.Pos);
+    }
+
+    // Works on exactly this spot until it walks on: its gestures would carry it a metre about, and up onto the table.
+    // (Not where somebody else already is: two bodies in one would be worse.)
+    IEnumerator Station(Vector3 spot, Vector3 look)
+    {
+        var way = Fx.Flat(look - spot);
+        if (!A || way.sqrMagnitude < 0.01f || Fx.Flat(spot - Pos).sqrMagnitude > 2.6f || Mathf.Abs(spot.y - Pos.y) > 1) yield break;
+        if (_put is { } p && (p.At - spot).sqrMagnitude < 0.01f) yield break;
+        foreach (var c in Camp.All) if (c != this && c.A && (c._put is { } q ? q.At : c.Pos) is var at && Fx.Flat(at - spot).sqrMagnitude < 0.3f) yield break;
+        Halt();
+        Lay(spot, Quaternion.LookRotation(way), 0.4f);
+        yield return Wait_(0.4f);
     }
 
     // Back on its feet before anything else.

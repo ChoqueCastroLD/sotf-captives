@@ -22,7 +22,7 @@ namespace Captives;
 public class Net : Packets.NetEvent
 {
     // Only add at the end: these go over the wire.
-    public enum Req : byte { Bind, Rebind, Tag, Collect, Order, Lead, Tie, Intimidate, Head, Feed, Give, Help, Stance, Look, Name, All, Whistle, Talk, Found, Settle, Offer, Raise, Chief, Paint, Title, Abandon, Rally, Stock, Wire, Blood, Hand, Learn, Put, Fetch, Keep, Trip, Bury, Dine, Point }
+    public enum Req : byte { Bind, Rebind, Tag, Collect, Order, Lead, Tie, Intimidate, Head, Feed, Give, Help, Stance, Look, Name, All, Whistle, Talk, Found, Settle, Offer, Raise, Chief, Paint, Title, Abandon, Rally, Stock, Wire, Blood, Hand, Learn, Put, Fetch, Keep, Trip, Bury, Dine, Point, Disarm }
 
     // (1, 2 and 6 were used before 2.0.)
     const byte Status = 3, Sound = 4, Voice = 5, Give = 7, Area = 8, GivePlated = 9, Ack = 10, GiveAck = 11, Hello = 12, Roster = 20, State = 21, Request = 22, Whistled = 23,

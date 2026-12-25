@@ -256,7 +256,7 @@ public partial class Captive
             var at = plot.transform.position;
             yield return Walk(at, Pace.Walk, 1.3f, 45);
             if (!_there && Fx.Flat(at - Pos).magnitude > 2.4f) { Fields.Skip(plot, 300); break; }
-            Face(at);
+            yield return Station(Pos, at);
             var full = CarryId;
             yield return Hold("InvestigateBush", (need == Fields.Need.Water ? 1.4f : 2.6f) * Pace1(Trade.Farmer), at);
             if (!plot) break;
@@ -465,7 +465,7 @@ public partial class Captive
             // Everything that was asked for is there: it tidies its bench.
             Idle = shop == null || barn == null || t.Keep.Count == 0 || Goods.Made.Any(x => t.Keep.GetValueOrDefault(x.Item) > Goods.Count(t, x.Item));
             if (shop == null) { yield return Nothing(); yield break; }
-            yield return Walk(Fx.Ground(shop.Round(Seat())), Pace.Walk, 0.4f, 60);
+            yield return At(shop, Seat(), shop.At(Bench[_seat]));
             yield return Hold(Pick("IdleLook", "LookAround", "InvestigateBush", "CatchBreath"), Random.Range(9f, 18f), shop.At(Bench[_seat]));
             yield break;
         }
@@ -478,7 +478,7 @@ public partial class Captive
         // (From here on it is in its hands: if something comes between, what it was making goes back as it was.)
         foreach (var (item, n) in g.From) if (item > 0) _load[item] = n;
         Carry(stuff > 0 ? stuff : 455);
-        yield return Walk(Fx.Ground(shop.Round(Seat())), Pace.Walk, 0.4f, 60);
+        yield return At(shop, Seat(), shop.At(Bench[_seat]));
         if (!shop.Root || !_there && Fx.Flat(shop.Pos - Pos).magnitude > 3) { yield return Bring(t); yield break; }
         Carry(0);
         var bench = shop.At(Bench[_seat]);
@@ -538,7 +538,7 @@ public partial class Captive
             var d = dead[0];
             if (t.Has(d.Pos, 30)) { yield return Walk(Fx.Land(d.Pos), Pace.Walk, 1.6f, 60); yield return Hold("MournBody", 5, d.Pos); }
             Carry(Design.Skull);
-            yield return Walk(Fx.Ground(grave.Round(0)), Pace.Walk, 0.7f, 90);
+            yield return At(grave, 0, null, 90);
             Carry(0);
             if (!grave.Root || !_there) yield break;
             yield return Hold("Pray", 4, grave.Pos);
@@ -576,7 +576,8 @@ public partial class Captive
             yield break;
         }
         if (Shrine(t) is not { } shrine) { yield return Nothing(); yield break; }
-        yield return Walk(Fx.Ground(shrine.Round(3)), Pace.Walk, 0.7f, 60);
+        yield return At(shrine, 3);
+        if (!shrine.Root) yield break;
         if (Random.value < 0.4f) Voice("idle_praying", 5);
         yield return Hold("Pray", Random.Range(12f, 20f), shrine.Pos);
         Towns.Pleased(t, (0.8f + 0.5f * Grade(Trade.Priest)) * (t.Knows(Lore.Sermons) ? 1.5f : 1));
@@ -613,7 +614,9 @@ public partial class Captive
         if (worst != null)
         {
             Idle = false;
-            yield return Walk(Fx.Ground(worst.Door), Pace.Walk, 1.2f, 60);
+            var door = Fx.Ground(worst.Door);
+            yield return Walk(door, Pace.Walk, 0.7f, 60);
+            if (worst.Root) yield return Station(door, worst.Pos);
             for (var i = 0; i < 4 && worst.Root; i++)
             {
                 Face(worst.Pos);

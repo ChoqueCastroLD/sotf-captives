@@ -162,7 +162,7 @@ public partial class Captive
     // At the grave of one of theirs.
     public System.Collections.IEnumerator Farewell(Building b, int place)
     {
-        yield return Walk(Fx.Ground(b.Round(place)), Pace.Walk, 0.6f, 40);
+        yield return At(b, place, null, 40);
         if (!b.Root) yield break;
         if (place < 2) Voice("mourning_dying_friend", 8);
         yield return Hold(place % 3 == 0 ? "MournBody" : "Pray", UnityEngine.Random.Range(9f, 14f), b.Pos);
