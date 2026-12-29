@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.1
+- Fixed: a new world could start with the colony of your old one: its level, everything learnt at the altar and all your thralls with their skills. It happened when you died and picked a new game on the death screen. A new world now starts empty.
+- The same for loading another save from the death screen or the pause menu.
+- Already have a world with a colony from an older one in it? Type `colonies` in the console (F1) to see them, then `removecolony` with its number and `yes`, for example `removecolony 1 yes`.
+
 ## 2.1.0
 **Languages**
 - **The whole mod now speaks Spanish, French, Brazilian Portuguese and Chinese** (Simplified and Traditional) as well as English: the notebook, what you see in front of people and buildings, the blueprint book, the radio, the questions it asks and the settings.

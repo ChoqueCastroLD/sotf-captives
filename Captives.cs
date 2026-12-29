@@ -98,7 +98,8 @@ public class Captives : SonsMod, ICustomSaveable<Data>, IOnBeforeLoadSaveReceive
         SonsSdk.Networking.Packets.Register(Net.Event);
         Safe(Owner.Register);
         Truce.Make();
-        SdkEvents.OnSonsSceneInitialized.Subscribe(s => { if (s == ESonsScene.Title) { _started = false; Camp.Reset(null); } });
+        // (Not only at the title: whoever dies and picks a new game, or a save, on the death screen never comes by it.)
+        SdkEvents.OnSonsSceneInitialized.Subscribe(s => { if (s != ESonsScene.Game) { _started = false; Camp.Reset(null); } });
         // (Not the SDK's in-world update: that one stops while this player looks into the backpack, and never comes on a
         // dedicated server. The camp goes on.)
         GlobalEvents.OnUpdate.Subscribe(() => { if (_started) Safe(Camp.Tick); });
