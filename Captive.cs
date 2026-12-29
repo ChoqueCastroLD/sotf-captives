@@ -145,6 +145,8 @@ public partial class Captive
     // Client: points this copy at the host's actor and shows what it carries.
     public void Mirror(ulong actor, int carry)
     {
+        Short = Math.Max(0, -carry);
+        carry = Math.Max(0, carry);
         if (actor != Actor || !A)
         {
             var a = actor == 0 ? null : Net.Find<VailActor>(actor);

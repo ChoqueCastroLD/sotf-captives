@@ -498,13 +498,14 @@ public static partial class Camp
         {
             if (!LocalPlayer.Transform || !LocalPlayer.Inventory) return;
             _roped = Roped();
+            _carried = _roped || Carried();
         }
         if (!Host)
         {
             Clock();
             Heads();
             Interact();
-            Net.ClientTick(_roped);
+            Net.ClientTick(_roped, _carried);
             Buildings.Tick();
             Scenery.Tick();
             return;
@@ -676,7 +677,7 @@ public static partial class Camp
         return c;
     }
 
-    // A led captive whose leader lets go of the rope for 1 s runs (will >= 50) or waits scared for 30 s. One that a
+    // A led captive whose leader has no rope any more for 1 s runs (will >= 50) or waits scared for 30 s. One that a
     // colony took in has nowhere to run to.
     static void Leash()
     {
@@ -711,9 +712,28 @@ public static partial class Camp
         return right == Backpack || right == 0 && Time.time - _ropedAt < 1.3f;
     }
 
+    // Somebody's captive is on this player's rope, and the rope is still on them: in the hand, in the bag, or they are
+    // looking into it. (Read four times a second, and only while leading.)
+    static bool _carried, _has;
+    static float _hasAt;
+
+    static bool Carried()
+    {
+        var leads = false;
+        foreach (var c in All) if (c.R.Stage == Stage.Bound && Mine(c)) { leads = true; break; }
+        if (!leads) return false;
+        if (!LocalPlayer.IsInWorld) return true;
+        if (Time.time < _hasAt) return _has;
+        _hasAt = Time.time + 0.25f;
+        return _has = LocalPlayer.Inventory.AmountOf(Rope, true, false) > 0;
+    }
+
     static bool HoldsRope(ulong player) => player == 0 || player == Net.Me
-        ? !Ds && _roped
-        : Net.HoldsRope(player);
+        ? !Ds && _carried
+        : Net.CarriesRope(player);
+
+    // Where the other end of the rope is: in their hand, or on their belt.
+    public static bool InHand(ulong player) => player == 0 || player == Net.Me ? !Ds && _roped : Host && Net.HoldsRope(player);
 
     static void Intimidate(Captive c)
     {

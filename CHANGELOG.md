@@ -1,5 +1,22 @@
 # Changelog
 
+## 2.0.5
+**Captives**
+- **A captive stays on the rope when you put the rope in your bag.** Take out your axe, fight or build: it keeps walking behind you as long as you carry a rope. You can tie it up, untie it and bind it again with the rope in the bag, too. To let one go, look at it and hold **E**. Thanks to dhxyaa!
+- A thrall that is down can be helped up wherever you look at it, head and feet too. Before, only its waist counted. Thanks to dhxyaa!
+
+**Buildings**
+- **The watchtower couldn't be moved or taken down.** Look at one of its posts and press **C**, like with any other building. Thanks to dhxyaa and KHERKE!
+- **It has a climbing rope now**, so you can go up and keep watch yourself. Thanks to KHERKE for the idea!
+- Your own weapon takes down any building of the colony in 15 blows. It used to take hundreds. The altar of a colony still can't be broken.
+- The blueprints of the colony could be invisible for the first seconds after you opened the book. Their shapes are ready beforehand now. Thanks to KHERKE!
+- **Builders** no longer get stuck on a blueprint that needs something nobody has: they go on with the next one. When there is nothing they can do, they tell you what is missing ("needs ropes") instead of "no blueprints". Thanks to dhxyaa!
+
+**Radio**
+- The recipe is now a circuit board, a battery, a wire and **3 coins**. Without the coins it got in the way of every other recipe that uses those parts. Thanks to KHERKE!
+
+Everyone on a server, and the server itself, needs this version.
+
 ## 2.0.4
 - Runs only on the official RedLoader. On the Modstoke loader it now stays off and says so in the log: "This mod requires official RedLoader, you can install it using the SOTF Mods Launcher at https://sotf-mods.com/launcher".
 

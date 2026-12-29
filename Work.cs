@@ -245,19 +245,46 @@ public partial class Captive
 
     // ---- building ----
 
-    // Finishes the blueprints you placed around its spot, a few pieces at a time, from your storages or the ground.
+    // What a log is split into, and how many of each it makes.
+    static readonly Dictionary<int, int> Split = new() { [395] = 2, [408] = 2, [406] = 4, [577] = 4, [576] = 8 };
+    // What the blueprint it stands at still needs and nobody can bring.
+    public int Short;
+    float _stuckUntil;
+
+    // Finishes the blueprints you placed around its spot, a few pieces at a time, from your storages or the ground. The
+    // nearest one it can get something for: one that lacks a thing nobody has doesn't keep it from the others.
     IEnumerator Build()
     {
-        var node = Jobs.Site(Anchor, Around(35));
-        if (!node || !node.Sons_Ai_Vail_IVailCraftingNode_GetNextItem(out var id, out var need) || need <= 0) { yield return Nothing(); yield break; }
+        StructureCraftingNode node = null;
+        Camp.Shelf s = null;
+        VailPickup log = null;
+        int id = 0, need = 0, from = 0, lacks = 0;
+        foreach (var n in Jobs.Sites(Anchor, Around(35)))
+        {
+            if (!n.Sons_Ai_Vail_IVailCraftingNode_GetNextItem(out id, out need) || need <= 0) continue;
+            from = id;
+            s = Camp.StorageWith(Anchor, Around(35), new[] { id });
+            // Cut wood it makes itself.
+            if (s == null && Split.ContainsKey(id)) { from = Log; s = Camp.StorageWith(Anchor, Around(35), new[] { Log }); }
+            if (s != null || from is Stick or Rock || from == Log && Jobs.Log(this, Around(60), out log) > 0) { node = n; break; }
+            if (lacks == 0) lacks = id;
+        }
+        if (!node)
+        {
+            Short = lacks;
+            _stuckUntil = Time.time + 45;
+            yield return Nothing();
+            yield break;
+        }
+        Short = 0;
         var got = 0;
-        var most = id == Log ? 1 : 4;
-        if (Camp.StorageWith(Anchor, Around(35), new[] { id }) is { } s)
+        var most = from == Log ? 1 : 4;
+        if (s != null)
         {
             yield return Walk(s.Pos, Pace.Walk, 2f);
-            while (_there && got < Mathf.Min(most, need) && s.Take(id)) got++;
+            while (_there && got < (from == id ? Mathf.Min(most, need) : 1) && s.Take(from)) got++;
         }
-        else if (id == Log && Jobs.Log(this, Around(60), out var log) > 0)
+        else if (from == Log)
         {
             Claim(log.Pointer);
             yield return Walk(log.transform.position, Pace.Walk, 1.4f);
@@ -288,12 +315,24 @@ public partial class Captive
         }
         if (got == 0) { yield return Nothing(); yield break; }
         Idle = false;
-        Carry(id);
+        Carry(from);
         if (id == Stick) _sticks = got;
         else if (id == Rock) _rocks = got;
-        if (!node) { Store(id, got); yield return SetDown(); yield break; }
+        if (!node) { Store(from, got); yield return SetDown(); yield break; }
         var at = node.transform.position;
         yield return Walk(at, Pace.Walk, Jobs.Reach(node), 80);
+        if (from != id)
+        {
+            // Split where it is needed.
+            for (var i = 0; i < 3; i++)
+            {
+                Pose("InvestigateBush", 1.2f * Pace1(Trade.Builder));
+                yield return Pause(1.2f * Pace1(Trade.Builder));
+                Fx.Sound(Fx.Hammer, Pos + Vector3.up * 0.5f);
+            }
+            got = Split[id];
+            Carry(id);
+        }
         while (got > 0 && node && !node.IsStructureComplete())
         {
             Face(at);
@@ -493,19 +532,22 @@ public static class Jobs
         return Mathf.Clamp(r + 0.6f, 1.4f, 9);
     }
 
-    public static StructureCraftingNode Site(Vector3 at, float r)
+    static readonly List<(float, StructureCraftingNode)> Open = new();
+
+    // The blueprints around there that aren't finished, the nearest first.
+    public static List<StructureCraftingNode> Sites(Vector3 at, float r)
     {
-        StructureCraftingNode pick = null;
-        var l = StructureCraftingNode.StructureNodes;
-        if (l == null) return null;
-        foreach (var n in l)
-        {
-            if (!n || n._pendingDestroy || !n.gameObject.activeInHierarchy || n.IsStructureComplete()) continue;
-            var d = Vector3.Distance(n.transform.position, at);
-            if (d >= r) continue;
-            r = d;
-            pick = n;
-        }
-        return pick;
+        Open.Clear();
+        if (StructureCraftingNode.StructureNodes is { } l)
+            foreach (var n in l)
+            {
+                if (!n || n._pendingDestroy || !n.gameObject.activeInHierarchy || n.IsStructureComplete()) continue;
+                var d = Vector3.Distance(n.transform.position, at);
+                if (d < r) Open.Add((d, n));
+            }
+        Open.Sort((a, b) => a.Item1.CompareTo(b.Item1));
+        return Open.ConvertAll(x => x.Item2);
     }
+
+    public static StructureCraftingNode Site(Vector3 at, float r) => Sites(at, r) is { Count: > 0 } l ? l[0] : null;
 }

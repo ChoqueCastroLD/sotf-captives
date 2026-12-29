@@ -15,7 +15,7 @@ public static class Radio
 {
     public const int Id = 7470;
     public const int Handset = 486;
-    const int Club = 477, Board = 416, Battery = 527, Cable = 418;
+    const int Club = 477, Board = 416, Battery = 527, Cable = 418, Coins = 502;
     const string Title = "Handheld Radio", Plural = "Handheld Radios", Text = "Give one to a thrall (it is in your notes on it) and keep one for yourself: from then on it hears you wherever it is.";
 
     // Beside the one the game keeps there.
@@ -64,7 +64,9 @@ public static class Radio
         _at = 0;
         Spot();
         if (!GameState.CraftingSystem._recipeDatabase._recipes.ToArray().Any(r => r._resultingItems.Count > 0 && r._resultingItems[0].Id == Id))
-            new ItemTools.RecipeBuilder().AddIngredient(Board, 1).AddIngredient(Battery, 1).AddIngredient(Cable, 1).AddResult(Id).Animation(ItemTools.CraftAnimations.CraftedClub).BuildAndAdd();
+            // (Board, battery and wire alone are part of ten of the game's own recipes, and the mat then offers the radio
+            // instead of a GPS locator or explosive arrows. Nothing else takes coins together with a battery.)
+            new ItemTools.RecipeBuilder().AddIngredient(Board, 1).AddIngredient(Battery, 1).AddIngredient(Cable, 1).AddIngredient(Coins, 3).AddResult(Id).Animation(ItemTools.CraftAnimations.CraftedClub).BuildAndAdd();
         Result();
     }
 

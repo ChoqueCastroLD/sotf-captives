@@ -155,13 +155,15 @@ public static class Buildings
     {
         if (_regs == null) Register();
         if (_regs == null) return;
-        if (!Gather()) RLog.Warning("[Captives] some of the island's huts were not found: a building may look incomplete");
+        var huts = Gather();
+        if (!huts) RLog.Warning("[Captives] some of the island's huts were not found: a building may look incomplete");
         if (!Camp.Ds) Shapes.Fetch(Extras);
         Scenery.Prepare();
         foreach (var (mine, mesh, sub) in Later)
             if (mine && Shapes.Has(mesh, out var f) && f.Mats.Length > sub && f.Mats[sub]) { mine.shader = f.Mats[sub].shader; mine.CopyPropertiesFromMaterial(f.Mats[sub]); }
             else if (!Shapes.Has(mesh, out _)) RLog.Msg($"[Captives] {mesh} isn't loaded: a building will look incomplete");
         Later.Clear();
+        if (huts) Shapes.Prepare();
     }
 
     static Material[] Materials(Design d)
@@ -388,12 +390,28 @@ public static class Buildings
         {
             if (!Camp.Ds) Dress(x);
             Fence(x);
+            if (d.Kind == Site.Tower && !Camp.Ds) Climb(x);
             Towns.Raised(x);
             if (x.Food.Count > 0) Scenery.Serve(x);
             if (d.Kind == Site.Grave) Scenery.Bury(x);
             if (d.Kind == Site.Storehouse && x.Town is { } t) Scenery.Heaps(t);
         }
         catch (Exception y) { Captives.Once(y); }
+    }
+
+    static GameObject _climb;
+
+    // The game's own climbing rope, over the edge of the watchtower's floor. (It finds the ground by itself.)
+    static void Climb(Building b)
+    {
+        if (!_climb)
+            foreach (var a in Resources.FindObjectsOfTypeAll<activateClimb>())
+                if (a.transform.parent is { } up && up && up.parent && up.parent.name == "ClimbRopeElement") { _climb = up.gameObject; break; }
+        if (!_climb) return;
+        var rope = Object.Instantiate(_climb, b.Root);
+        rope.name = "ClimbRope";
+        rope.transform.localPosition = new Vector3(-0.38f, 4.4f, 0.05f);
+        rope.transform.localRotation = Quaternion.Euler(0, 13.5f, 0);
     }
 
     // What lay in it when the game was saved.
@@ -496,6 +514,16 @@ public static class Buildings
             go.transform.localRotation = Quaternion.Euler(turn);
             go.AddComponent<BoxCollider>().size = size;
         }
+        // Taking it apart (C) and blows only find the building's own box, on the ground between the posts of a watchtower:
+        // out of reach, or under water. Its posts count, too.
+        if (b.Kind == Site.Tower)
+            foreach (var (_, at, _, size) in b.D.Solid)
+            {
+                if (size.y < 4.2f || at.y > 3) continue;
+                var post = b.Root.gameObject.AddComponent<BoxCollider>();
+                post.center = new Vector3(at.x, 1.3f, at.z);
+                post.size = new Vector3(0.36f, 2.7f, 0.36f);
+            }
         if (!Camp.Host) return;
         foreach (var (at, x, z, high) in b.D.Cuts)
         {
@@ -554,6 +582,38 @@ public static class Buildings
     static class OnImpact
     {
         static bool Prefix(ScrewStructureDestruction __instance) => !Spared(__instance);
+    }
+
+    // Any blow takes one off a building, whoever deals it. A player who means to be rid of one of ours gets there in as
+    // many swings as with a few pieces of the game's own furniture.
+    const int Swings = 15;
+
+    static void Heavier(ScrewStructureDestruction d, bool player, out int was)
+    {
+        was = -1;
+        try
+        {
+            if (!player || !d || !d.gameObject.name.StartsWith("CaptivesSite")) return;
+            was = d._basicHitDamage;
+            d._basicHitDamage = Mathf.Max(was, Mathf.CeilToInt(d._structureHp / (float)Swings));
+        }
+        catch (Exception e) { Captives.Once(e); }
+    }
+
+    [HarmonyPatch(typeof(ScrewStructureDestruction), nameof(ScrewStructureDestruction.IImpactReceiver_OnImpact))]
+    static class OnBlow
+    {
+        static void Prefix(ScrewStructureDestruction __instance, IImpactSender sender, out int __state) =>
+            Heavier(__instance, !Camp.Ds && sender?.TryCast<Component>() is { } c && c && TheForest.Utils.LocalPlayer.Transform is { } me && me && c.transform.IsChildOf(me.root), out __state);
+        static void Postfix(ScrewStructureDestruction __instance, int __state) { if (__state >= 0 && __instance) __instance._basicHitDamage = __state; }
+    }
+
+    // (Another player's, as their game tells the host.)
+    [HarmonyPatch(typeof(ScrewStructureDestruction), nameof(ScrewStructureDestruction.ReceivedImpactFromClient))]
+    static class OnTheirBlow
+    {
+        static void Prefix(ScrewStructureDestruction __instance, out int __state) => Heavier(__instance, true, out __state);
+        static void Postfix(ScrewStructureDestruction __instance, int __state) { if (__state >= 0 && __instance) __instance._basicHitDamage = __state; }
     }
 
     // (What it stands on is gone, what it leans on fell: whatever else could bring it down.)

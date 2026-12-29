@@ -65,7 +65,7 @@ public class Net : Packets.NetEvent
     static float _tickAt, _downedAt, _fullAt;
     static int _emptyLeft, _hash;
     static readonly HashSet<ulong> DownedIds = new();
-    static readonly Dictionary<ulong, float> RopeSeen = new();
+    static readonly Dictionary<ulong, float> RopeSeen = new(), RopeCarried = new();
     static readonly List<Captive> Batch = new();
 
     // What a captive is has changed: everyone is told.
@@ -368,8 +368,10 @@ public class Net : Packets.NetEvent
         Event.Send(p);
     }
 
-    // A client holding the rope says so twice a second; silence for 1.5 s counts as letting go.
+    // A client holding the rope, or leading somebody with it in the bag, says so twice a second; silence counts as having
+    // none. (A few packets may get lost, or its game may hang for a moment: who is led waits a little longer.)
     public static bool HoldsRope(ulong player) => RopeSeen.TryGetValue(player, out var t) && Time.time - t < 1.5f;
+    public static bool CarriesRope(ulong player) => RopeCarried.TryGetValue(player, out var t) && Time.time - t < 4;
 
     // Whether one of them stands near this place with the rope in hand, and could still take somebody.
     public static bool RopeNear(Vector3 p, float reach)
@@ -388,6 +390,7 @@ public class Net : Packets.NetEvent
         DownedIds.Clear();
         Downed.Clear();
         RopeSeen.Clear();
+        RopeCarried.Clear();
         Areas.Clear();
         _sentArea = -1;
         _emptyLeft = _hash = 0;
@@ -469,7 +472,7 @@ public class Net : Packets.NetEvent
             for (var i = 0; i < n; i++)
             {
                 var c = Camp.All[i];
-                hash = HashCode.Combine(hash, c.A ? IdOf(c.A) : 0, Flags(c), (int)c.R.Will, (int)c.R.Hunger, c.Stash, HashCode.Combine(c.CarryId, c.Heart, Tenths(c), c.Busy, c.Habit_));
+                hash = HashCode.Combine(hash, c.A ? IdOf(c.A) : 0, Flags(c), (int)c.R.Will, (int)c.R.Hunger, c.Stash, HashCode.Combine(Held(c), c.Heart, Tenths(c), c.Busy, c.Habit_));
             }
             foreach (var id in DownedIds) hash ^= id.GetHashCode();
             if (hash == _hash && Time.time < _fullAt) return;
@@ -512,12 +515,15 @@ public class Net : Packets.NetEvent
             w.WriteByte((byte)Tenths(c));
             w.WriteByte((byte)c.Busy);
             w.WriteByte((byte)c.Habit_);
-            w.WriteInt(c.CarryId);
+            // (Nothing in its hands: what the blueprint it stands at lacks, as a number below zero.)
+            w.WriteInt(Held(c));
         }
         w.WriteByte((byte)d);
         if (d > 0) foreach (var id in DownedIds) w.WriteULong(id);
         Send(p);
     }
+
+    static int Held(Captive c) => c.CarryId == 0 && c.Short > 0 ? -c.Short : c.CarryId;
 
     static int Tenths(Captive c) => Mathf.CeilToInt(c.Life * 10 - 0.01f);
 
@@ -668,14 +674,15 @@ public class Net : Packets.NetEvent
     static readonly HashSet<int> Applied = new();
     static readonly Queue<int> AppliedOrder = new();
 
-    public static void ClientTick(bool rope)
+    public static void ClientTick(bool hand, bool carried)
     {
         ClientArea();
         SayWho();
-        if (!rope || Time.time < _nextStatus) return;
+        if (!hand && !carried || Time.time < _nextStatus) return;
         _nextStatus = Time.time + 0.5f;
         var p = Event.NewPacket(4, GlobalTargets.OnlyServer);
         p.Packet.WriteByte(Status);
+        p.Packet.WriteByte((byte)(hand ? 1 : 0));
         Event.Send(p);
     }
 
@@ -839,7 +846,11 @@ public class Net : Packets.NetEvent
                 break;
             }
             case Status when !Client:
-                if (PlayerOf(from) is var sender and > 0) RopeSeen[sender] = Time.time;
+                if (PlayerOf(from) is var sender and > 0)
+                {
+                    RopeCarried[sender] = Time.time;
+                    if (packet.ReadByte() == 1) RopeSeen[sender] = Time.time;
+                }
                 break;
             case Sound when Client:
                 Fx.PlayLocal(packet.ReadString(), ReadV(packet));

@@ -143,7 +143,7 @@ public partial class Captive
     float _tiedW;
     readonly Il2CppStructArray<Vector3> _coil = new(22);
 
-    // The rope from its wrists to your hand, or to the post.
+    // The rope from its wrists to your hand, to your belt while it is in the bag, or to the post.
     void Ropes(bool close)
     {
         var bound = R.Stage == Stage.Bound;
@@ -157,7 +157,7 @@ public partial class Captive
         }
         var wrists = Wrists();
         _cord ??= new Cord();
-        if (bound) _cord.Step(wrists, Hand(leader), 4.2f, Mathf.Min(Pos.y, leader.position.y) + 0.03f, Pos);
+        if (bound) _cord.Step(wrists, Camp.InHand(Owner) ? Hand(leader) : Belt(leader), 4.2f, Mathf.Min(Pos.y, leader.position.y) + 0.03f, Pos);
         else _cord.Step(wrists, Anchor + Vector3.up * 0.9f, 1.7f, Pos.y + 0.03f, Pos);
     }
 
@@ -183,6 +183,20 @@ public partial class Captive
             if (h) Hands[player.Pointer] = h;
         }
         return h ? h.position : player.position + Vector3.up * 1.05f + player.right * 0.28f + player.forward * 0.25f;
+    }
+
+    static readonly Dictionary<IntPtr, Transform> Hips = new();
+
+    static Vector3 Belt(Transform player)
+    {
+        if (!Hips.TryGetValue(player.Pointer, out var h) || !h)
+        {
+            var an = player == Camp.Self ? LocalPlayer.Animator : player.GetComponentInChildren<Animator>();
+            h = an && an.isHuman ? an.GetBoneTransform(HumanBodyBones.Hips) : null;
+            if (Hips.Count > 32) Hips.Clear();
+            if (h) Hips[player.Pointer] = h;
+        }
+        return (h ? h.position : player.position + Vector3.up * 0.95f) + player.right * 0.17f - player.forward * 0.05f;
     }
 
     // ---- bound wrists ----

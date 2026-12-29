@@ -113,7 +113,8 @@ public static partial class Camp
         if (c != null && c.R.Stage != Stage.Escaped && !c.Leaving && Offer(c, inv, rope) is { Text: not null } p) return p;
         // Posts only matter with a tied captive or a bound one on the rope, so the overlap queries stay off otherwise.
         var any = false;
-        foreach (var x in All) if (x.R.Stage == Stage.Tied || rope && x.R.Stage == Stage.Bound) { any = true; break; }
+        var lead = rope || _carried;
+        foreach (var x in All) if (x.R.Stage == Stage.Tied || lead && x.R.Stage == Stage.Bound && Mine(x)) { any = true; break; }
         if (any && Post(out var top) is { } post && post)
         {
             Captive tied = null, led = null;
@@ -121,11 +122,12 @@ public static partial class Camp
             var spot = new Vector3(top.x, Mathf.Min(top.y + 0.2f, LocalPlayer.MainCamTr.position.y + 0.05f), top.z);
             foreach (var x in All) if (x.R.Stage == Stage.Tied && Fx.Flat(x.Anchor - top).magnitude < 1f) { tied = x; break; }
             if (tied != null && May(Net.Me, tied)) return new Pick { At = spot, Item = Rope, Text = "Untie " + tied.R.Name, Act = () => { inv.AddItem(Rope, 1, true, false, null); Hold(); Do(Net.Req.Lead, tied, refund: () => Lose(Rope, 1)); } };
-            if (rope) foreach (var x in All) if (x.R.Stage == Stage.Bound && x.Waiting <= 0 && x.A && Mine(x) && Vector3.Distance(x.Pos, top) < 10) { led = x; break; }
+            if (lead) foreach (var x in All) if (x.R.Stage == Stage.Bound && x.Waiting <= 0 && x.A && Mine(x) && Vector3.Distance(x.Pos, top) < 10) { led = x; break; }
             var at = post.bounds.center;
             if (led != null) return new Pick { At = spot, Item = Rope, Text = "Tie " + led.R.Name + " here", Act = () => { Lose(Rope, 1); Do(Net.Req.Tie, led, v: at, refund: () => GiveBack(Rope)); } };
         }
         if (Buildings.All.Count > 0 && Sites(inv, rope) is { Text: not null } s) return s;
+        if (c is { Leaving: false, R.Stage: Stage.Bound, Waiting: <= 0 } && Mine(c) && May(Net.Me, c)) return new Pick { On = c, Item = Rope, Text = c.R.Name + " is on your rope\n<size=80%>hold: let it go</size>", Hold = 1, Act = () => LetGo(c) };
         if (c is { Leaving: false } && c.Detained && Time.time > c.Shaken && May(Net.Me, c)) return new Pick { On = c, Text = $"Intimidate {c.R.Name} ({c.R.Will:0}% will)", Act = () => Do(Net.Req.Intimidate, c) };
         if (!rope && !down || !t || Held(t) || !Capturable(t) || !Subdued(t)) return default;
         var kin = "\n<size=80%>" + Callings.Kin((int)t.TypeId) + "</size>";
@@ -136,6 +138,8 @@ public static partial class Camp
         if (Full(Net.Me)) return new Pick { Body = t, Item = Rope, Text = Crowded ? "There are too many of them already" : Towns.Limit > 0 ? $"You can't hold more than {Band} by yourself: found a colony" : $"You can't hold more than {Band}" };
         return new Pick { Body = t, Item = Rope, Text = "Bind" + kin, Act = () => BindBy(t) };
     }
+
+    static void LetGo(Captive c) => Do(Net.Req.Order, c, (int)Order.Release, refund: () => { });
 
     // It is here because this player told it to come along.
     static bool Along(Captive c) => c.R.Order == Order.Follow && c.With(Net.Me);
@@ -148,7 +152,7 @@ public static partial class Camp
     {
         if (c.R.Down > 0 || Net.Client && c.IsDown && c.R.Stage == Stage.Thrall) return new Pick { On = c, Text = "Help " + c.R.Name + " up", Hold = 1.6f, Act = () => Do(Net.Req.Help, c, refund: () => { }) };
         var may = May(Net.Me, c);
-        if (may && c.Waiting > 0 && rope) return new Pick { On = c, Item = Rope, Text = "Bind", Act = () => { Hold(); Do(Net.Req.Rebind, c); } };
+        if (may && c.R.Stage == Stage.Bound && c.Waiting > 0 && (rope || !c.Kept && inv.AmountOf(Rope, true, false) > 0)) return new Pick { On = c, Item = Rope, Text = "Bind", Act = () => { Hold(); Do(Net.Req.Rebind, c); } };
         if (may && !c.R.Gps && inv.IsRightHandHolding(Locator)) return new Pick { On = c, Item = Locator, Text = "Attach GPS to " + c.R.Name, Act = () => { Lose(Locator, 1); Do(Net.Req.Tag, c, refund: () => GiveBack(Locator)); } };
         var thrall = c.R.Stage == Stage.Thrall;
         var food = Hungry(c) || Wounded(c) && (!thrall || c.Life < 0.7f) ? FoodHeld(inv) : 0;
@@ -156,7 +160,7 @@ public static partial class Camp
         {
             if (food > 0) return new Pick { On = c, Item = food, Text = "Feed " + c.R.Name, Act = () => Give(c) };
             // Your first one, and nobody has told you what to do with it.
-            return may && c.R.Stage == Stage.Bound && Mine(c) && All.TrueForAll(x => x.R.Stage == Stage.Bound) ? new Pick { On = c, Item = Rope, Text = c.R.Name + " is on your rope\n<size=80%>tie it to a stake, or to a stick you stood upright</size>" } : default;
+            return may && c.R.Stage == Stage.Bound && Mine(c) && All.TrueForAll(x => x.R.Stage == Stage.Bound) ? new Pick { On = c, Item = Rope, Text = c.R.Name + " is on your rope\n<size=80%>tie it to a stake, or to a stick you stood upright\nhold: let it go</size>", Hold = 1, Act = () => LetGo(c) } : default;
         }
         // A tap is always a word with it (somebody else's you can only read about). Held, the key does what is needed most.
         var pick = new Pick { On = c, Tap = () => Orders(c), Text = may ? $"{c.R.Name}: {Doing(c)}" : $"{c.R.Name}, with {Towns.Of(c)?.Name ?? (c.R.MasterName.Length > 0 ? c.R.MasterName : "someone else")}" };
@@ -234,7 +238,7 @@ public static partial class Camp
             return o switch
             {
                 Order.Gather => c.Stash >= Captive.StashCap ? "pile is full" : "nothing near", Order.Chop => "no trees near", Order.Haul => "no logs near", Order.Fish => c.R.Fish >= 6 ? "pile is full" : "no water near",
-                Order.Build => "no blueprints", Order.Train => "needs a stake", Order.Farm => "no fields here", Order.Craft or Order.Mend => "nothing to make", _ => "waiting",
+                Order.Build => c.Short > 0 ? "needs " + Towns.Called(c.Short).ToLowerInvariant() : "no blueprints near", Order.Train => "needs a stake", Order.Farm => "no fields here", Order.Craft or Order.Mend => "nothing to make", _ => "waiting",
             };
         return o switch
         {
@@ -316,6 +320,10 @@ public static partial class Camp
                     c.R.Fish = Mathf.Max(0, c.R.Fish - b);
                     c.Idle = false;
                     if (c.A) Fx.Sound(Fx.Drop, c.Pos);
+                    break;
+                case Net.Req.Order when c.R.Stage == Stage.Bound && c.Waiting <= 0 && (Order)a == Order.Release:
+                    if (c.A) Fx.Sound(Fx.RopeBind, c.Pos);
+                    Free(c);
                     break;
                 case Net.Req.Order when thrall && (Order)a != Order.Trip && Allowed(c, (Order)a) && (c.R.Rest <= 0 || (Order)a == Order.Release):
                     if (c.R.Town != 0 && (Order)a == Order.Follow) Claim(c, player);
@@ -499,17 +507,22 @@ public static partial class Camp
         Vector3 eye = cam.position, f = cam.forward;
         VailActor best = null;
         var bestAngle = 22f;
-        void Try(VailActor a, Vector3 p)
+        void Try(VailActor a, Vector3 p, float ease = 0)
         {
             var to = p - eye;
             if (to.sqrMagnitude > 4.5f * 4.5f) return;
-            var angle = Vector3.Angle(f, to);
+            var angle = Vector3.Angle(f, to) - ease;
             if (angle < bestAngle) { bestAngle = angle; best = a; }
         }
         foreach (var c in All)
         {
             if (!c.A || c.Pos is var at && (at - eye).sqrMagnitude > 36 || c.A.IsDead()) continue;
-            Try(c.A, c.R.Down > 0 || c.IsDown ? at + Vector3.up * 0.4f : Vector3.Lerp(at, c.Head, 0.65f));
+            if (c.R.Down <= 0 && !c.IsDown) { Try(c.A, Vector3.Lerp(at, c.Head, 0.65f)); continue; }
+            // Lying there: its head, its middle and its feet, and before anyone who stands around it.
+            var head = c.Head;
+            Try(c.A, at + Vector3.up * 0.3f, 12);
+            Try(c.A, head, 12);
+            Try(c.A, new Vector3(2 * at.x - head.x, at.y + 0.1f, 2 * at.z - head.z), 12);
         }
         if (strangers)
             foreach (var a in VailActorManager.GetActiveActors())

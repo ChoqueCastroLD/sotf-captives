@@ -117,7 +117,7 @@ public partial class Captive
                 Order.Dig => others < 1 && Goods.Room(t, Rock) > 5,
                 Order.Tend => (hungry || Prisoner(t) != null) && others < 1 + folk / 6,
                 Order.Fish => hungry && others < 1 + folk / 6 && (Time.time > _dryUntil),
-                Order.Build => others < 2 && Jobs.Site(t.Pos, t.Range + 5),
+                Order.Build => others < 2 && Time.time > _stuckUntil && Jobs.Site(t.Pos, t.Range + 5),
                 Order.Haul => others < 1 && Jobs.Log(this, t.Range + 10, out _) > 0 && Camp.StorageFor(t.Pos, t.Range, Log) != null,
                 Order.Heal => others < 1 && Patient(t) != null,
                 Order.Chop => HasAxe && others < 1 && Camp.StorageFor(t.Pos, t.Range, Log) != null,

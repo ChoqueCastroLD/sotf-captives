@@ -21,7 +21,7 @@ Single player, multiplayer and dedicated servers, with everything available to e
 
 ## In five minutes
 
-1. Beat a cannibal until it collapses. With a **rope** in your bag look at it and hold **E**. It gets up with its wrists tied and walks behind you.
+1. Beat a cannibal until it collapses. With a **rope** in your bag look at it and hold **E**. It gets up with its wrists tied and walks behind you, as long as you carry a rope.
 2. At home tie it to a **stake**, or to a stick you stood upright in the ground, and feed it. After a day or so its will breaks.
 3. **Hold E** on your thrall to take it along or to send it back to work. **Tap E** for your notepad with all the orders.
 4. By yourself you can hold three. For more, open the blueprint book, build an **altar** and press **E** on it to found a colony.
@@ -34,8 +34,8 @@ Single player, multiplayer and dedicated servers, with everything available to e
 ## Taking a captive
 
 1. **Subdue.** Beat a cannibal until it collapses, or stun or electrocute it. Men, women, muddies, painted cannibals, gold masks and the giants can all be captured, mutants can't. Women run from a losing fight instead of collapsing: once one is badly wounded you can bind her. A rope floats over whoever you can take, and the prompt tells you what its kind is good at.
-2. **Bind.** With the rope in your hand press **E**. With the rope still in your bag hold **E**. Your own people stop hitting it as soon as you stand there with the rope in your hand. It follows you as long as you hold the rope. Put the rope away and the captive breaks free, or, if its will is under half, stays where it is for 30 seconds, too scared to run.
-3. **Tie up.** With the rope in your hand press **E** on a **stake** from the blueprint book, or on any **stick** you stood upright in the ground. You get the rope back when you untie it.
+2. **Bind.** With the rope in your hand press **E**. With the rope still in your bag hold **E**. Your own people stop hitting it as soon as you stand there with the rope in your hand. It follows you as long as you carry a rope, in your hand or in your bag. Without one the captive breaks free, or, if its will is under half, stays where it is for 30 seconds, too scared to run. To let one go, look at it and hold **E**.
+3. **Tie up.** With the captive on your rope press **E** on a **stake** from the blueprint book, or on any **stick** you stood upright in the ground. You get the rope back when you untie it.
 4. **Break its will.** Will wears down by itself: fast at a stake, slower on the leash, much slower when the captive is hungry, and faster in a colony with faith. There are two ways to hurry it along, and it remembers which one you used:
    - **Care.** Feed it when it is hungry or hurt.
    - **Fear.** Press **E** on a tied captive to threaten it, hit it, or show it a severed head.
@@ -91,7 +91,7 @@ An order can go to that thrall alone or to everyone who hears you.
 - **Tap** it and the ones that follow you wait where they are, or come along again.
 - **Tap it while you look at something** and they see to that: an enemy, one of your unfinished blueprints, or a tree if you have an axe in your hand.
 
-**Radios.** Craft one from a circuit board, batteries and wire. Carry one yourself, give one to a thrall, and it hears you anywhere on the island. The altar has an order for the whole colony at once.
+**Radios.** Craft one from a circuit board, a battery, a wire and 3 coins. Carry one yourself, give one to a thrall, and it hears you anywhere on the island. The altar has an order for the whole colony at once.
 
 ![The notebook](screenshots/03-notebook.jpg)
 
@@ -151,9 +151,9 @@ They are on pages of their own in the blueprint book. Build them yourself or let
 | **Cooking pot** | They eat around it in the evening. Sit down with them |
 | **Grave** | For those who fall on your ground |
 | **Temple** | They pray there, and it takes one for the highest rank |
-| **Watchtower** | A guard keeps watch from it at night |
+| **Watchtower** | A guard keeps watch from it at night. Climb its rope to do it yourself |
 
-Enemies can break any of them except the altar. Somebody who mends things keeps them whole.
+Press **C** to move one or take it apart, like the game's own furniture; a watchtower by one of its posts. Enemies can break any of them except the altar. Somebody who mends things keeps them whole.
 
 ![The colony's pages in the blueprint book](screenshots/08-blueprints.jpg)
 

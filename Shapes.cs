@@ -333,8 +333,9 @@ static class Shapes
     public static bool Started { get; private set; }
     public static bool Ready { get; private set; }
 
-    // Once a session, when someone opens the blueprint book or a blueprint of ours is in the world: about a second's work,
-    // spread over frames and worker threads.
+    // Once a session, as soon as the world is up (or, if the huts weren't there yet, when someone opens the blueprint book
+    // or a blueprint of ours is in the world), so they are there when the first one is placed. Spread over frames and
+    // worker threads.
     public static void Prepare()
     {
         if (Started || Camp.Ds) return;
@@ -344,7 +345,23 @@ static class Shapes
 
     static IEnumerator Cut()
     {
-        foreach (var d in Design.All)
+        var left = new List<Design>(Design.All);
+        for (var round = 0; left.Count > 0 && round < 40; round++)
+        {
+            // (Something of it wasn't loaded yet: once more later.)
+            if (round > 0) yield return new WaitForSeconds(15);
+            var now = left.Where(d => round == 0 || Complete(d)).ToList();
+            left = left.Where(d => !Complete(d)).ToList();
+            yield return Cut(now);
+            Ready = true;
+        }
+    }
+
+    static bool Complete(Design d) => d.Pieces.All(p => Fetch(p.Mesh, out _));
+
+    static IEnumerator Cut(List<Design> designs)
+    {
+        foreach (var d in designs)
         {
             var raws = new List<Raw>();
             foreach (var p in d.Pieces)
@@ -363,7 +380,6 @@ static class Shapes
                 if (i % 3 == 2) yield return null;
             }
         }
-        Ready = true;
     }
 
     static void Fill(Mesh m, Made x)
