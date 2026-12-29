@@ -49,7 +49,7 @@ public static partial class Camp
 
     static Pick _pick;
     // A hold did its thing: the key has to come up before it counts again.
-    static bool _spent;
+    static bool _spent, _pressed;
 
     static void Interact()
     {
@@ -57,7 +57,8 @@ public static partial class Camp
         // (With the chat, a menu or a name to write open, the game's own keys are off: nothing is offered.)
         var take = InputSystem.InputMapping.@default.Take;
         var here = LocalPlayer.IsInWorld && take.enabled;
-        if (!here) _pick = default;
+        // (A key that is down when a menu closes was meant for the menu.)
+        if (!here) { _pick = default; _spent = true; }
         else if (Time.time >= _chooseAt)
         {
             _chooseAt = Time.time + 0.08f;
@@ -74,18 +75,25 @@ public static partial class Camp
         var d = text == null && here && !Full(Net.Me) ? Downed() ?? Waiting()?.A : null;
         Fx.Prompt(ref _hint, tell != null ? _pick.Where : d ? d.transform.position + Vector3.up * 0.4f : default, tell != null ? _pick.Item : Rope, tell ?? (d ? "Bind" : null), "screen.iconOnly", 10f);
         Fx.Words(key != null ? _ui : _hint, text);
-        if (_spent) { _spent = take.IsPressed(); _holdFrom = 0; return; }
+        // The key itself, not the game's own "take": that one only counts a quick tap, and here a slow one is as good.
+        // (Down and up again within one frame counts, too.)
+        bool down = take.IsPressed(), quick = !down && !_pressed && take.WasPressedThisFrame();
+        // Pressed for something else, the log at the altar's foot: it isn't for us when that is gone and the altar is left.
+        if (down && !_pressed && _pick.Act == null) _spent = true;
+        _pressed = down;
+        if (_spent) { _spent = down; _holdFrom = 0; return; }
         if (_pick.Act == null) { _holdFrom = 0; return; }
-        if (_pick.Hold <= 0) { if (take.WasPerformedThisFrame()) Act(); return; }
-        if (!take.IsPressed())
+        if (!down)
         {
-            var tapped = _holdFrom > 0 && _holdFrom <= Time.time && _pick.Tap != null;
+            var tapped = quick || _holdFrom > 0 && _holdFrom <= Time.time;
             _holdFrom = 0;
-            if (tapped) { _pick.Act = _pick.Tap; Act(); }
+            if (!tapped || _pick.Hold > 0 && _pick.Tap == null) return;
+            if (_pick.Hold > 0) _pick.Act = _pick.Tap;
+            Act();
             return;
         }
         if (_holdFrom <= 0) { _holdFrom = Time.time; if (_pick.Hold > 1) Fx.PlayLocal(Fx.Drop, _pick.Where); }
-        else if (Time.time - _holdFrom > _pick.Hold) { _spent = true; Act(); }
+        else if (_pick.Hold > 0 && Time.time - _holdFrom > _pick.Hold) { _spent = true; Act(); }
     }
 
     static void Act()
@@ -95,6 +103,10 @@ public static partial class Camp
         _chooseAt = Time.time + 0.15f;
         a();
     }
+
+    // The game has something of its own under the key: a log, a stick, whatever lies there to be picked up. (Its focus is
+    // on the ones who live here and on standing posts, too: those are ours.)
+    static bool Busy => Sons.Gameplay.Grabber.Grabber.FocusedItemGO is var go && go && !go.GetComponentInParent<VailActor>() && !go.GetComponentInParent<Construction.StructureElement>();
 
     static bool Giving => _gic && _gic.InteractionInProcess;
 
@@ -110,12 +122,14 @@ public static partial class Camp
         var c = Of(t);
         // (Whoever kneels behind the altar isn't in the way of it.)
         if (c != null && Buildings.All.Count > 0 && Facing() is { } site && LocalPlayer.MainCamTr.position is var eye && Fx.Flat(site.Pos - eye).magnitude < Fx.Flat(c.Pos - eye).magnitude - 0.4f) { t = null; c = null; }
+        // (Nor whoever is on your rope, of the stake you look at.)
+        var lead = rope || _carried;
+        if (lead && c is { R.Stage: Stage.Bound, Waiting: <= 0 } && Mine(c) && !Busy && Post(out var stake) is { } near && near && LocalPlayer.MainCamTr.position is var from && Fx.Flat(stake - from).magnitude < Fx.Flat(c.Pos - from).magnitude + 0.6f) { t = null; c = null; }
         if (c != null && c.R.Stage != Stage.Escaped && !c.Leaving && Offer(c, inv, rope) is { Text: not null } p) return p;
         // Posts only matter with a tied captive or a bound one on the rope, so the overlap queries stay off otherwise.
         var any = false;
-        var lead = rope || _carried;
         foreach (var x in All) if (x.R.Stage == Stage.Tied || lead && x.R.Stage == Stage.Bound && Mine(x)) { any = true; break; }
-        if (any && Post(out var top) is { } post && post)
+        if (any && !Busy && Post(out var top) is { } post && post)
         {
             Captive tied = null, led = null;
             // (Over the top of a stick, at eye level on a tall stake.)
@@ -126,8 +140,10 @@ public static partial class Camp
             var at = post.bounds.center;
             if (led != null) return new Pick { At = spot, Item = Rope, Text = "Tie " + led.R.Name + " here", Act = () => { Lose(Rope, 1); Do(Net.Req.Tie, led, v: at, refund: () => GiveBack(Rope)); } };
         }
-        if (Buildings.All.Count > 0 && Sites(inv, rope) is { Text: not null } s) return s;
-        if (c is { Leaving: false, R.Stage: Stage.Bound, Waiting: <= 0 } && Mine(c) && May(Net.Me, c)) return new Pick { On = c, Item = Rope, Text = c.R.Name + " is on your rope\n<size=80%>hold: let it go</size>", Hold = 1, Act = () => LetGo(c) };
+        if (Buildings.All.Count > 0 && Sites(inv, lead) is { Text: not null } s) return s;
+        if (c is { Leaving: false, R.Stage: Stage.Bound, Waiting: <= 0 } && Mine(c) && May(Net.Me, c)) return new Pick { On = c, Item = Rope, Hold = 1, Act = () => LetGo(c),
+            // (Your first ones, and nobody has told you what to do with them.)
+            Text = All.TrueForAll(x => x.R.Stage == Stage.Bound) ? c.R.Name + " is on your rope\n<size=80%>tie it to a stake, or to a stick you stood upright\nhold: let it go</size>" : c.R.Name + " is on your rope\n<size=80%>hold: let it go</size>" };
         if (c is { Leaving: false } && c.Detained && Time.time > c.Shaken && May(Net.Me, c)) return new Pick { On = c, Text = $"Intimidate {c.R.Name} ({c.R.Will:0}% will)", Act = () => Do(Net.Req.Intimidate, c) };
         if (!rope && !down || !t || Held(t) || !Capturable(t) || !Subdued(t)) return default;
         var kin = "\n<size=80%>" + Callings.Kin((int)t.TypeId) + "</size>";
@@ -158,9 +174,7 @@ public static partial class Camp
         var food = Hungry(c) || Wounded(c) && (!thrall || c.Life < 0.7f) ? FoodHeld(inv) : 0;
         if (!thrall)
         {
-            if (food > 0) return new Pick { On = c, Item = food, Text = "Feed " + c.R.Name, Act = () => Give(c) };
-            // Your first one, and nobody has told you what to do with it.
-            return may && c.R.Stage == Stage.Bound && Mine(c) && All.TrueForAll(x => x.R.Stage == Stage.Bound) ? new Pick { On = c, Item = Rope, Text = c.R.Name + " is on your rope\n<size=80%>tie it to a stake, or to a stick you stood upright\nhold: let it go</size>", Hold = 1, Act = () => LetGo(c) } : default;
+            return food > 0 ? new Pick { On = c, Item = food, Text = "Feed " + c.R.Name, Act = () => Give(c) } : default;
         }
         // A tap is always a word with it (somebody else's you can only read about). Held, the key does what is needed most.
         var pick = new Pick { On = c, Tap = () => Orders(c), Text = may ? $"{c.R.Name}: {Doing(c)}" : $"{c.R.Name}, with {Towns.Of(c)?.Name ?? (c.R.MasterName.Length > 0 ? c.R.MasterName : "someone else")}" };

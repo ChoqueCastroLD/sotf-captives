@@ -257,7 +257,7 @@ public static partial class Camp
 
     static Pick Sites(PlayerInventory inv, bool rope)
     {
-        if (Facing() is not { } b) return default;
+        if (Busy || Facing() is not { } b) return default;
         if (b.Kind is not (Site.Altar or Site.Trough)) return Place_(b, inv);
         var at = b.Pos + Vector3.up * (b.Kind == Site.Altar ? 1.35f : 0.65f);
         if (b.Kind == Site.Trough)
@@ -273,7 +273,7 @@ public static partial class Camp
             };
         if (Towns.Leads(Net.Me, t))
         {
-            // Whoever is on your rope can live here, or die here.
+            // Whoever is on your rope can live here, or die here. (With no place for it, a tap is for the notebook.)
             if (rope)
                 foreach (var c in All)
                     if (c.R.Stage == Stage.Bound && c.Waiting <= 0 && c.A && !c.Leaving && Mine(c) && Time.time > c.Offered && (c.Pos - b.Pos).sqrMagnitude < 12 * 12)
@@ -281,8 +281,8 @@ public static partial class Camp
                         var stays = c.R.Town == 0 && t.Room;
                         return new Pick
                         {
-                            At = at, Item = Rope, Hold = 1.5f, Text = stays ? $"Take {c.R.Name} in, or hold to sacrifice" : $"Hold to sacrifice {c.R.Name}",
-                            Tap = stays ? () => Do(Net.Req.Settle, c, t.Id, refund: () => { }) : null, Act = () => { c.Offered = Time.time + 20; Do(Net.Req.Blood, c, t.Id, refund: () => c.Offered = 0); },
+                            At = at, Item = Rope, Hold = 1.5f, Text = stays ? $"Take {c.R.Name} in, or hold to sacrifice" : c.R.Town == 0 ? $"No room for {c.R.Name}\n<size=80%>hold: sacrifice</size>" : $"Hold to sacrifice {c.R.Name}",
+                            Tap = stays ? () => Do(Net.Req.Settle, c, t.Id, refund: () => { }) : () => { Raise(); Turn(t); }, Act = () => { c.Offered = Time.time + 20; Do(Net.Req.Blood, c, t.Id, refund: () => c.Offered = 0); },
                         };
                     }
             var held = inv.RightHandItem?._itemID ?? 0;

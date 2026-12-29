@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1.2
+- Fixed: tying a captive to a stake, founding a colony and opening the notebook at the altar only reacted to a very quick tap of the key. A slower press works, too, now.
+- Fixed: next to a stake, "is on your rope" could show up instead of "Tie here" while you only had captives and no thralls yet, and the key did nothing.
+- Fixed: the altar only saw the captive on your rope with the rope in your hand. The rope can stay in your bag now, as at the stake.
+- When there is no room for a captive in the colony, the altar says so. Holding the key still sacrifices them.
+- Fixed: picking up a log, or anything else, that lies at the altar or another building also opened the notebook.
+Thanks to KHERKE!
+
 ## 2.1.1
 - Fixed: a new world could start with the colony of your old one: its level, everything learnt at the altar and all your thralls with their skills. It happened when you died and picked a new game on the death screen. A new world now starts empty.
 - The same for loading another save from the death screen or the pause menu.

@@ -473,6 +473,8 @@ An empty grave | Una tumba vacía | Une tombe vide | Uma cova vazia | 空坟墓 
 Hold to lay {1} to rest | Mantén para enterrar a {1} | Maintiens pour enterrer {1} | Segure para sepultar {1} | 按住以安葬{1} | 按住以安葬{1}
 tap: somebody else | pulsa: otra persona | appuie : quelqu'un d'autre | toque: outra pessoa | 点按：换一个人 | 點按：換一個人
 No room for more {?1} | No cabe más: {1} | Plus de place : {1} | Não cabe mais: {1} | 放不下更多{1} | 放不下更多{1}
+No room for {1} | No hay sitio para {1} | Pas de place pour {1} | Não há lugar para {1} | 没有地方容纳{1} | 沒有地方容納{1}
+sacrifice | sacrificar | sacrifier | sacrificar | 献祭 | 獻祭
 Put away {?1} | Guardar {1} | Ranger {1} | Guardar {1} | 存放{1} | 存放{1}
 {~1}: of no use without a colony around it | {1}: no sirve sin una colonia alrededor | {1} : inutile sans colonie autour | {1}: não serve sem uma colônia em volta | {1}：周围没有殖民地就没有用 | {1}：周圍沒有殖民地就沒有用
 {1}: ready to become {~2} | {1}: puede convertirse en {2} | {1} : peut devenir {2} | {1}: pode virar {2} | {1}：可以升级为{2} | {1}：可以升級為{2}
