@@ -290,6 +290,12 @@ In the game's mod settings (or `UserData/Captives.cfg`).
 
 The console command `captives` lists yours.
 
+## Languages
+
+English, Spanish, French, Brazilian Portuguese and Chinese (Simplified and Traditional). The mod follows the language of the game, also when you change it while playing, and on a server everyone reads their own.
+
+Every word is in [Assets/Words.txt](Assets/Words.txt), one line per text and one column per language. Corrections and new languages are welcome: a new one is a new column there and its code in `Lang.cs`.
+
 ## With other mods
 
 None of these are needed. If you have them, your people use them:

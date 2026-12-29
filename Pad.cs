@@ -306,6 +306,7 @@ public static partial class Camp
         c.Texts = c.Rows.GetComponentsInChildren<TMP_Text>(true);
         foreach (var t in c.Texts)
         {
+            Pen(t);
             t.fontStyle |= FontStyles.Bold;
             t.enableWordWrapping = false;
             t.enableAutoSizing = true;
@@ -446,7 +447,7 @@ public static partial class Camp
     {
         ui.ClearMenu();
         // A page has to be linked from the one before it when it is made: that is how it finds its column.
-        void Add(int page, int option, string text, int next = -1) => ui.AddMenuItem(page, option, text, next);
+        void Add(int page, int option, string text, int next = -1) => ui.AddMenuItem(page, option, Lang.Tr(text), next);
         Add(Main, MInfo, "Info");
         if (c.R.Stage != Stage.Thrall)
         {
@@ -554,6 +555,20 @@ public static partial class Camp
     // Where the page is on the notepad's canvas.
     const float Left = -236, Top = 134, Wide = 474;
 
+    // The handwriting of the notepad, or what the player's language is written in.
+    static TMP_FontAsset _font;
+    static Material _ink;
+
+    static void Pen(TMP_Text t)
+    {
+        if (!_font) return;
+        var own = Lang.Font;
+        var f = own ? own : _font;
+        if (t.font == f) return;
+        t.font = f;
+        t.fontSharedMaterial = own ? own.material : _ink;
+    }
+
     static TMP_Text Ink(RobbyWorldUi ui, string name, Vector2 at, Vector2 size)
     {
         var page = ui._canvas.transform;
@@ -566,8 +581,9 @@ public static partial class Camp
         r.sizeDelta = size;
         r.position = page.TransformPoint(at);
         var pen = ui._carouselTemplate1.GetComponentInChildren<TMP_Text>(true);
-        t.font = pen.font;
-        t.fontSharedMaterial = pen.fontSharedMaterial;
+        _font = pen.font;
+        _ink = pen.fontSharedMaterial;
+        Pen(t);
         t.color = new Color(0, 0, 0, 0.9f);
         t.alignment = TextAlignmentOptions.TopLeft;
         t.fontStyle |= FontStyles.Bold;
@@ -595,38 +611,57 @@ public static partial class Camp
             {
                 _head = Ink(ui, "CaptivesHead", new Vector2(Left, Top), new Vector2(Wide, 80));
                 _sheet = Ink(ui, "CaptivesSheet", new Vector2(Left, Top), new Vector2(Wide, 290));
-                _wrote = null;
+                _wrote = _titled = null;
             }
+            Pen(_head);
+            // (Its letters begin lower than the handwriting does.)
+            _head.margin = Lang.Font ? new Vector4(0, -11, 0, 0) : Vector4.zero;
+            Pen(_sheet);
             And(ui, false);
             _head.gameObject.SetActive(Choosing);
             _sheet.gameObject.SetActive(!Choosing);
             switch (_page)
             {
-                case Page.Orders: _head.fontSize = HeadSize; _head.text = $"<line-height={HeadGap}>{Brief(_on)}"; break;
+                case Page.Orders: Title(Brief(_on)); break;
                 case Page.Info: Sheet(Everything(_on)); break;
                 case Page.People: Put(Everyone_(), ListSize, ListGap); break;
-                case Page.Town: _head.fontSize = HeadSize; _head.text = $"<line-height={HeadGap}>{Brief(_town)}"; break;
+                case Page.Town: Title(Brief(_town)); break;
                 case Page.State: Sheet(Everything(_town)); break;
-                case Page.Stock: Sheet(Contents(_town)); break;
-                case Page.Store: _head.fontSize = HeadSize; _head.text = $"<line-height={HeadGap}>{BriefStore(_town)}"; break;
-                case Page.Shop: _head.fontSize = HeadSize; _head.text = $"<line-height={HeadGap}>{BriefShop(_town)}"; break;
+                case Page.Stock: Sheet(Contents(_town), 0.78f); break;
+                case Page.Store: Title(BriefStore(_town)); break;
+                case Page.Shop: Title(BriefShop(_town)); break;
             }
         }
         catch (Exception e) { Captives.Once(e); }
     }
 
+    // The top of a page to choose from. (Its second line gets smaller letters if it is too long for the paper.)
+    static void Title(string text)
+    {
+        const string Small = "<size=66%>";
+        text = Lang.Tr(text);
+        if (_titled == text && _head.text.Length > 0) return;
+        _titled = text;
+        _head.fontSize = HeadSize;
+        if (text.IndexOf(Small, StringComparison.Ordinal) is var i and >= 0 && _head.GetPreferredValues(text[i..]).x is var wide && wide > Wide) text = text.Replace(Small, $"<size={Mathf.FloorToInt(66 * Wide / wide)}%>");
+        _head.text = $"<line-height={HeadGap}>{text}";
+    }
+
+    static string _titled;
+
     // A page to read: a full one is written a little smaller.
-    static void Sheet(string text)
+    static void Sheet(string text, float dense = 1)
     {
         var lines = text.TrimEnd('\n').Count(c => c == '\n') + 1;
         var k = Mathf.Clamp(10f / lines, 0.6f, 1);
-        Put(text, InfoSize * k, InfoGap * k);
+        Put(text, InfoSize * k * (text.Contains("<pos=66%>") ? dense : 1), InfoGap * k);
     }
 
     static string _wrote;
 
     static void Put(string text, float size, float gap)
     {
+        text = Lang.Tr(text);
         if (_wrote == text) return;
         _wrote = text;
         _sheet.fontSize = size;
@@ -642,8 +677,8 @@ public static partial class Camp
         {
             var to = i + 1 < parts.Length ? int.Parse(parts[i + 1].Substring(0, parts[i + 1].IndexOf('%'))) / 100f : 1;
             var tag = i == 0 ? 0 : parts[i].IndexOf('>') + 1;
-            var room = (to - from) * Wide - (to < 1 ? 12 : 0);
-            var wide = parts[i].Length - tag < 8 ? 0 : _sheet.GetPreferredValues(parts[i].Substring(tag)).x;
+            var room = (to - from) * Wide - (to < 1 ? 12 : 18);
+            var wide = parts[i].Length - tag < 4 ? 0 : _sheet.GetPreferredValues(parts[i].Substring(tag)).x;
             if (wide > room) parts[i] = $"{parts[i].Substring(0, tag)}<size={Mathf.FloorToInt(100 * room / wide)}%>{parts[i].Substring(tag)}</size>";
             from = to;
         }
@@ -1046,6 +1081,7 @@ public static partial class Camp
     static void Say(UnityEngine.Localization.Components.LocalizeStringEvent e, string text)
     {
         if (!e) return;
+        text = Lang.Tr(text);
         e.enabled = false;
         foreach (var t in e.GetComponentsInChildren<TMP_Text>(true)) t.text = text;
         if (e.GetComponent<TMP_Text>() is { } own && own) own.text = text;

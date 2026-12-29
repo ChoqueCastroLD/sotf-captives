@@ -1,0 +1,764 @@
+# Every word the mod shows:  English | Español | Français | Português (Brasil) | 简体中文 | 繁體中文
+# A better word for something? Change it here, in its column, and build. \n is a new line.
+# {1} is a name and stays as it is, {#1} a number, {~1} something that is in this list itself, {?1} the same if it can be found.
+# The first line that fits is used. Those with @ in front only once a text can't be taken apart at its commas.
+
+# ---- a thrall's page
+Info | Información | Infos | Informações | 信息 | 信息
+Rename | Cambiar nombre | Renommer | Mudar o nome | 改名 | 改名
+I need a radio, too | Yo también necesito una radio | Il me faut aussi une radio | Eu também preciso de um rádio | 我也需要一台无线电 | 我也需要一臺無線電
+Too far to hear me | Está muy lejos para oírme | Trop loin pour m'entendre | Longe demais para me ouvir | 太远了，听不见我 | 太遠了，聽不見我
+Follow me | Sígueme | Suis-moi | Me siga | 跟我来 | 跟我來
+Stay | Quédate | Reste | Fique | 留下 | 留下
+Work | Trabaja | Travaille | Trabalhe | 干活 | 幹活
+In a fight | En combate | Au combat | Em combate | 战斗时 | 戰鬥時
+Take this | Toma esto | Prends ça | Pegue isto | 拿着这个 | 拿著這個
+Give me your {?1} | Dame tu {1} | Rends-moi : {1} | Me devolva: {1} | 把{1}还给我 | 把{1}還給我
+Take a radio | Toma una radio | Prends une radio | Pegue um rádio | 拿一台无线电 | 拿一臺無線電
+Live in {1} | Vive en {1} | Vis à {1} | More em {1} | 住进{1} | 住進{1}
+Leave {1} | Deja {1} | Quitte {1} | Saia de {1} | 离开{1} | 離開{1}
+Clothes | Ropa | Tenue | Roupas | 衣着 | 衣著
+Obey | Obedece a | Obéis à | Obedeça a | 听命于 | 聽命於
+My people | Mi gente | Mes gens | Minha gente | 我的人 | 我的人
+Set free | Liberar | Libérer | Libertar | 放走 | 放走
+from my bag | de mi mochila | de mon sac | da minha mochila | 从我包里拿 | 從我包裡拿
+everyone | todos | tout le monde | todos | 所有人 | 所有人
+your own | lo suyo | la sienne | a sua própria | 原本的 | 原本的
+here | aquí | ici | aqui | 在这里 | 在這裡
+and stand guard | y monta guardia | et monte la garde | e monte guarda | 并站岗 | 並站崗
+and patrol around | y patrulla la zona | et patrouille autour | e patrulhe por perto | 并在附近巡逻 | 並在附近巡邏
+and settle in | y acampa | et installe-toi | e acampe | 并安顿下来 | 並安頓下來
+gather sticks and stones | junta palos y piedras | bâtons et pierres | gravetos e pedras | 收集木棍和石头 | 收集木棍和石頭
+cut down trees | tala árboles | abats des arbres | derrube árvores | 砍树 | 砍樹
+carry the logs | carga los troncos | porte les rondins | carregue os troncos | 搬运原木 | 搬運原木
+catch fish | pesca | pêche | pesque | 捕鱼 | 捕魚
+build my blueprints | construye mis planos | construis mes plans | construa as plantas | 建造我的蓝图 | 建造我的藍圖
+at whatever is needed | en lo que haga falta | à ce qu'il faut | no que for preciso | 需要什么做什么 | 需要什麼做什麼
+as our cook, feed everyone | cocina para todos | cuisine pour tous | cozinhe para todos | 当厨子，喂饱大家 | 當廚子，喂飽大家
+in the fields | en los cultivos | aux champs | na lavoura | 在田里 | 在田裡
+go hunting | sal a cazar | va chasser | vá caçar | 去打猎 | 去打獵
+dig for stones and bones | cava piedras y huesos | déterre pierres et os | escave pedras e ossos | 挖石头和骨头 | 挖石頭和骨頭
+in the workshop | en el taller | à l'atelier | na oficina | 在工坊 | 在工坊
+keep everything going | mantén todo en marcha | entretiens tout | mantenha tudo em dia | 维护一切 | 維護一切
+tend the wounded | cura a los heridos | soigne les blessés | cuide dos feridos | 照料伤员 | 照料傷員
+lead the prayers | dirige los rezos | mène les prières | conduza as orações | 带领祈祷 | 帶領祈禱
+stand guard | monta guardia | monte la garde | monte guarda | 站岗 | 站崗
+patrol our borders | patrulla las fronteras | garde les frontières | patrulhe as fronteiras | 巡逻边界 | 巡邏邊界
+train at the stake | entrena en la estaca | entraîne-toi au poteau | treine na estaca | 在木桩旁训练 | 在木樁旁訓練
+defend us | defiéndenos | défends-nous | nos defenda | 保护我们 | 保護我們
+strike first | ataca primero | frappe en premier | ataque primeiro | 先发制人 | 先發制人
+stay out of it | no te metas | reste en dehors | fique de fora | 别插手 | 別插手
+top | torso | haut | tronco | 上衣 | 上衣
+trousers | pantalón | pantalon | calças | 裤子 | 褲子
+skins | pieles | peaux | peles | 皮装 | 皮裝
+trinkets | adornos | parures | enfeites | 饰品 | 飾品
+paint | pintura | peinture | pintura | 彩绘 | 彩繪
+armband | brazalete | brassard | braçadeira | 臂带 | 臂帶
+once it is {~1} | cuando sea {1} | une fois {1} | quando for {1} | 达到“{1}”之后 | 達到“{1}”之後
+once {~1} | cuando sea {1} | une fois {1} | quando for {1} | 达到“{1}”之后 | 達到“{1}”之後
+only muddies dig | solo cavan los fangosos | seuls les boueux creusent | só os enlameados cavam | 只有泥人会挖 | 只有泥人會挖
+gold masks can | las máscaras doradas saben | les masques d'or savent | os máscaras douradas sabem | 金面人可以 | 金面人可以
+painted ones can | los pintados saben | les peints savent | os pintados sabem | 彩绘的可以 | 彩繪的可以
+veterans can | los veteranos saben | les vétérans savent | os veteranos sabem | 老手可以 | 老手可以
+not with those hands | no con esas manos | pas avec ces mains | não com essas mãos | 那双手干不了 | 那雙手幹不了
+
+# ---- what it is, and how it is
+struck down! | ¡abatido! | à terre ! | abatido! | 倒下了！ | 倒下了！
+badly hurt | malherido | gravement blessé | muito ferido | 重伤 | 重傷
+well fed | bien alimentado | bien nourri | bem alimentado | 吃得饱 | 吃得飽
+not hungry | sin hambre | pas faim | sem fome | 不饿 | 不餓
+a bit hungry | con algo de hambre | un petit creux | com um pouco de fome | 有点饿 | 有點餓
+hungry | hambriento | affamé | com fome | 饿了 | 餓了
+starving | muerto de hambre | mort de faim | morrendo de fome | 饿坏了 | 餓壞了
+unhurt | ileso | indemne | ileso | 没有受伤 | 沒有受傷
+scratched | con rasguños | égratigné | arranhado | 擦伤 | 擦傷
+hurt | herido | blessé | ferido | 受伤 | 受傷
+captive | cautivo | captif | cativo | 俘虏 | 俘虜
+unbroken | indómito | insoumis | indomado | 尚未屈服 | 尚未屈服
+wavering | vacilante | hésitant | vacilante | 动摇了 | 動搖了
+nearly broken | casi doblegado | presque brisé | quase dobrado | 快要屈服 | 快要屈服
+none yet | ninguno todavía | aucun encore | nenhum ainda | 还没有 | 還沒有
+no trade yet | sin oficio todavía | pas encore de métier | sem ofício ainda | 还没有手艺 | 還沒有手藝
+feels | ánimo | humeur | humor | 心情 | 心情
+body | cuerpo | corps | corpo | 身体 | 身體
+is | es | est | é | 身份 | 身份
+trade | oficio | métier | ofício | 手艺 | 手藝
+now | ahora | activité | agora | 现在 | 現在
+rank | rango | rang | posto | 地位 | 地位
+will | voluntad | volonté | vontade | 意志 | 意志
+home | hogar | foyer | lar | 家 | 家
+obeys | obedece a | obéit à | obedece a | 听命于 | 聽命於
+nature | carácter | nature | natureza | 天性 | 天性
+done | logros | actes | feitos | 事迹 | 事蹟
+day {#1} | día {1} | jour {1} | dia {1} | 第{1}天 | 第{1}天
+{#1}% of the way to {~2} | {1} % para ser {2} | {1} % avant d'être {2} | {1}% para ser {2} | 距“{2}”已完成{1}% | 距“{2}”已完成{1}%
+{~1} to get there | para eso {1} | pour ça, {1} | para isso {1} | 晋升还{1} | 晉升還{1}
+in its own bed | con cama propia | a son propre lit | com cama própria | 有自己的床 | 有自己的床
+no bed yet | aún sin cama | pas encore de lit | ainda sem cama | 还没有床 | 還沒有床
+you | tú | toi | você | 你 | 你
+someone else | otra persona | quelqu'un d'autre | outra pessoa | 别人 | 別人
+someone | alguien | quelqu'un | alguém | 某人 | 某人
+friend of {1} | amistad con {1} | proche de~{1} | amizade com {1} | {1}的朋友 | {1}的朋友
+has a radio | tiene radio | a une radio | tem rádio | 有无线电 | 有無線電
+turns its hand to anything | sirve para todo | touche-à-tout | faz de tudo | 什么都能干 | 什麼都能幹
+a born {~1} | {1} de nacimiento | {1} de naissance | {1} de nascença | 天生的{1} | 天生的{1}
+far away | muy lejos | très loin | muito longe | 很远 | 很遠
+north | norte | nord | norte | 北 | 北
+north-east | noreste | nord-est | nordeste | 东北 | 東北
+east | este | est | leste | 东 | 東
+south-east | sureste | sud-est | sudeste | 东南 | 東南
+south | sur | sud | sul | 南 | 南
+south-west | suroeste | sud-ouest | sudoeste | 西南 | 西南
+west | oeste | ouest | oeste | 西 | 西
+north-west | noroeste | nord-ouest | noroeste | 西北 | 西北
+{#1} m {~2} | {1} m al {2} | {1} m, {2} | {1} m a {2} | {2}面{1}米 | {2}面{1}米
+
+# ---- kinds
+muddy | fangoso | boueux | enlameado | 泥人 | 泥人
+cannibal | caníbal | cannibale | canibal | 食人族 | 食人族
+painted cannibal | caníbal pintado | cannibale peint | canibal pintado | 彩绘食人族 | 彩繪食人族
+gold mask | máscara dorada | masque d'or | máscara dourada | 金面人 | 金面人
+veteran | veterano | vétéran | veterano | 老手 | 老手
+brute | bruto | brute | bruto | 蛮汉 | 蠻漢
+giant | gigante | géant | gigante | 巨人 | 巨人
+faceless giant | gigante sin rostro | géant sans visage | gigante sem rosto | 无面巨人 | 無面巨人
+mutant | mutante | mutant | mutante | 变种人 | 變種人
+a muddy | un fangoso | un boueux | um enlameado | 泥人 | 泥人
+a cannibal | un caníbal | un cannibale | um canibal | 食人族 | 食人族
+a painted cannibal | un caníbal pintado | un cannibale peint | um canibal pintado | 彩绘食人族 | 彩繪食人族
+a gold mask | un máscara dorada | un masque d'or | um máscara dourada | 金面人 | 金面人
+a veteran | un veterano | un vétéran | um veterano | 老手 | 老手
+a brute | un bruto | une brute | um bruto | 蛮汉 | 蠻漢
+a giant | un gigante | un géant | um gigante | 巨人 | 巨人
+a faceless giant | un gigante sin rostro | un géant sans visage | um gigante sem rosto | 无面巨人 | 無面巨人
+a mutant | un mutante | un mutant | um mutante | 变种人 | 變種人
+a painted one | uno pintado | un peint | um pintado | 彩绘食人族 | 彩繪食人族
+a new member | alguien nuevo | un nouveau membre | alguém novo | 新成员 | 新成員
+
+# ---- ranks and natures
+broken | sometido | brisé | submisso | 屈服 | 屈服
+servant | sirviente | serviteur | criado | 仆从 | 僕從
+loyal | leal | loyal | leal | 忠诚 | 忠誠
+trusted | de confianza | de confiance | de confiança | 亲信 | 親信
+sworn | juramentado | juré | juramentado | 誓约 | 誓約
+strong | fuerte | costaud | forte | 强壮 | 強壯
+swift | veloz | rapide | veloz | 敏捷 | 敏捷
+tough | resistente | endurant | resistente | 坚韧 | 堅韌
+always hungry | siempre con hambre | toujours affamé | sempre com fome | 总是饿 | 總是餓
+night owl | noctámbulo | oiseau de nuit | notívago | 夜猫子 | 夜貓子
+handy | mañoso | bricoleur | habilidoso | 手巧 | 手巧
+fierce | fiero | féroce | feroz | 凶猛 | 兇猛
+timid | tímido | timide | tímido | 胆小 | 膽小
+cheerful | alegre | joyeux | alegre | 开朗 | 開朗
+keen-eyed | de vista aguda | à l'œil vif | de olhar aguçado | 眼尖 | 眼尖
+
+# ---- feelings
+content | conforme | satisfait | satisfeito | 满足 | 滿足
+grieving | de luto | en deuil | de luto | 悲痛 | 悲痛
+miserable | desdichado | malheureux | infeliz | 痛苦 | 痛苦
+in pain | dolorido | souffrant | com dor | 疼痛 | 疼痛
+shaken | conmocionado | secoué | abalado | 惊魂未定 | 驚魂未定
+afraid | asustado | effrayé | com medo | 害怕 | 害怕
+sullen | huraño | maussade | emburrado | 闷闷不乐 | 悶悶不樂
+worn out | agotado | épuisé | exausto | 疲惫不堪 | 疲憊不堪
+restless | inquieto | agité | inquieto | 烦躁 | 煩躁
+lonely | solo | seul | solitário | 孤独 | 孤獨
+defiant | desafiante | rebelle | desafiador | 桀骜不驯 | 桀驁不馴
+bitter | resentido | amer | ressentido | 怨恨 | 怨恨
+giving in | cediendo | sur le point de céder | cedendo | 正在屈服 | 正在屈服
+proud | orgulloso | fier | orgulhoso | 自豪 | 自豪
+grateful | agradecido | reconnaissant | grato | 感激 | 感激
+at ease | tranquilo | serein | tranquilo | 安心 | 安心
+happy | feliz | heureux | feliz | 快乐 | 快樂
+devoted | devoto | dévoué | devotado | 忠心耿耿 | 忠心耿耿
+wants a bed | quiere una cama | veut un lit | quer uma cama | 想要一张床 | 想要一張床
+
+# ---- trades
+gatherer | recolector | ramasseur | coletor | 采集者 | 採集者
+woodcutter | leñador | bûcheron | lenhador | 伐木工 | 伐木工
+fisher | pescador | pêcheur | pescador | 渔夫 | 漁夫
+builder | constructor | bâtisseur | construtor | 建筑工 | 建筑工
+guard | guardia | garde | guarda | 守卫 | 守衛
+warrior | guerrero | guerrier | guerreiro | 战士 | 戰士
+healer | curandero | guérisseur | curandeiro | 医者 | 醫者
+cook | cocinero | cuisinier | cozinheiro | 厨子 | 廚子
+farmer | granjero | fermier | agricultor | 农夫 | 農夫
+hunter | cazador | chasseur | caçador | 猎人 | 獵人
+digger | excavador | terrassier | escavador | 挖掘工 | 挖掘工
+crafter | artesano | artisan | artesão | 工匠 | 工匠
+priest | sacerdote | prêtre | sacerdote | 祭司 | 祭司
+tinker | reparador | réparateur | reparador | 修理匠 | 修理匠
+a master priest and a master warrior | un maestro sacerdote y un maestro guerrero | un maître prêtre et un maître guerrier | um mestre sacerdote e um mestre guerreiro | 一名大师级祭司和一名大师级战士 | 一名大師級祭司和一名大師級戰士
+a good gatherer and a good guard | un buen recolector y un buen guardia | un bon ramasseur et un bon garde | um bom coletor e um bom guarda | 一名熟练采集者和一名熟练守卫 | 一名熟練採集者和一名熟練守衛
+a good digger and a good guard | un buen excavador y un buen guardia | un bon terrassier et un bon garde | um bom escavador e um bom guarda | 一名熟练挖掘工和一名熟练守卫 | 一名熟練挖掘工和一名熟練守衛
+good {~1} | buen {1} | bon {1} | bom {1} | 熟练{1} | 熟練{1}
+master {~1} | maestro {1} | maître {1} | mestre {1} | 大师级{1} | 大師級{1}
+
+# ---- what it has done
+1 kill | 1 baja | 1 victime | 1 morte | 1次击杀 | 1次擊殺
+{#1} kills | {1} bajas | {1} victimes | {1} mortes | {1}次击杀 | {1}次擊殺
+1 tree | 1 árbol | 1 arbre | 1 árvore | 1棵树 | 1棵樹
+{#1} trees | {1} árboles | {1} arbres | {1} árvores | {1}棵树 | {1}棵樹
+1 piece built | 1 pieza construida | 1 élément construit | 1 peça construída | 1次建造 | 1次建造
+{#1} pieces built | {1} piezas construidas | {1} éléments construits | {1} peças construídas | {1}次建造 | {1}次建造
+1 load brought | 1 carga traída | 1 charge rapportée | 1 carga trazida | 1次运送 | 1次運送
+{#1} loads brought | {1} cargas traídas | {1} charges rapportées | {1} cargas trazidas | {1}次运送 | {1}次運送
+1 crop | 1 cosecha | 1 récolte | 1 colheita | 1次收获 | 1次收穫
+{#1} crops | {1} cosechas | {1} récoltes | {1} colheitas | {1}次收获 | {1}次收穫
+1 animal hunted | 1 animal cazado | 1 animal chassé | 1 animal caçado | 1只猎物 | 1隻獵物
+{#1} animals hunted | {1} animales cazados | {1} animaux chassés | {1} animais caçados | {1}只猎物 | {1}隻獵物
+1 thing made | 1 objeto fabricado | 1 objet fabriqué | 1 objeto feito | 1件制品 | 1件製品
+{#1} things made | {1} objetos fabricados | {1} objets fabriqués | {1} objetos feitos | {1}件制品 | {1}件製品
+1 journey | 1 viaje | 1 voyage | 1 viagem | 1次远行 | 1次遠行
+{#1} journeys | {1} viajes | {1} voyages | {1} viagens | {1}次远行 | {1}次遠行
+
+# ---- what it is doing
+tied up | atado | attaché | amarrado | 被绑着 | 被綁著
+not broken yet | aún no cede | pas encore soumis | ainda não cedeu | 还没屈服 | 還沒屈服
+on the rope | en la cuerda | au bout de la corde | na corda | 被绳子牵着 | 被繩子牽著
+bleeding | sangrando | en sang | sangrando | 流血中 | 流血中
+fighting | luchando | au combat | lutando | 战斗中 | 戰鬥中
+in the infirmary | en la enfermería | à l'infirmerie | na enfermaria | 在医务所 | 在醫務所
+asleep | durmiendo | endormi | dormindo | 睡着了 | 睡著了
+on a journey | de viaje | en voyage | em viagem | 外出中 | 外出中
+needs an axe | necesita un hacha | a besoin d'une hache | precisa de um machado | 需要斧头 | 需要斧頭
+pile is full | montón lleno | tas plein | pilha cheia | 堆满了 | 堆滿了
+nothing near | nada cerca | rien à proximité | nada por perto | 附近什么都没有 | 附近什麼都沒有
+no trees near | sin árboles cerca | pas d'arbres à proximité | sem árvores por perto | 附近没有树 | 附近沒有樹
+no logs near | sin troncos cerca | pas de rondins à proximité | sem troncos por perto | 附近没有原木 | 附近沒有原木
+no water near | sin agua cerca | pas d'eau à proximité | sem água por perto | 附近没有水 | 附近沒有水
+no blueprints near | sin planos cerca | pas de plans à proximité | sem plantas por perto | 附近没有蓝图 | 附近沒有藍圖
+no fields here | sin cultivos aquí | pas de champs ici | sem lavoura aqui | 这里没有田地 | 這裡沒有田地
+nothing to make | nada que fabricar | rien à fabriquer | nada para fazer | 没有东西可做 | 沒有東西可做
+waiting | esperando | en attente | esperando | 等待中 | 等待中
+following | siguiéndote | te suit | seguindo | 跟随中 | 跟隨中
+gathering | recolectando | ramasse | coletando | 采集中 | 採集中
+guarding | de guardia | monte la garde | de guarda | 站岗中 | 站崗中
+patrolling | patrullando | patrouille | patrulhando | 巡逻中 | 巡邏中
+at home | en casa | chez lui | em casa | 在家 | 在家
+cutting trees | talando | abat des arbres | cortando árvores | 砍树中 | 砍樹中
+carrying logs | cargando troncos | porte des rondins | carregando troncos | 搬原木中 | 搬原木中
+fishing | pescando | pêche | pescando | 捕鱼中 | 捕魚中
+building | construyendo | construit | construindo | 建造中 | 建造中
+healing | curando | soigne | curando | 治疗中 | 治療中
+cooking | cocinando | cuisine | cozinhando | 做饭中 | 做飯中
+training | entrenando | s'entraîne | treinando | 训练中 | 訓練中
+hunting | cazando | chasse | caçando | 打猎中 | 打獵中
+digging | excavando | creuse | escavando | 挖掘中 | 挖掘中
+with the faithful | con los fieles | avec les fidèles | com os fiéis | 与信徒在一起 | 與信徒在一起
+mending things | reparando | répare | consertando | 修理中 | 修理中
+leaving | marchándose | s'en va | indo embora | 正在离开 | 正在離開
+eating | comiendo | mange | comendo | 吃东西中 | 吃東西中
+too hungry to work | con demasiada hambre | trop affamé pour travailler | com fome demais para trabalhar | 饿得干不动活 | 餓得幹不動活
+praying | rezando | prie | rezando | 祈祷中 | 祈禱中
+by the fire | junto al fuego | près du feu | junto ao fogo | 在火堆旁 | 在火堆旁
+sparring | practicando lucha | s'exerce au combat | treinando luta | 切磋中 | 切磋中
+cheering | celebrando | acclame | comemorando | 欢呼中 | 歡呼中
+swearing loyalty | jurando lealtad | jure loyauté | jurando lealdade | 宣誓效忠 | 宣誓效忠
+helping a friend | ayudando a un amigo | aide un ami | ajudando um amigo | 帮助朋友 | 幫助朋友
+arming up | armándose | s'arme | se armando | 武装中 | 武裝中
+on the way home | volviendo a casa | sur le retour | voltando para casa | 回家路上 | 回家路上
+
+# ---- its notes
+nearly died, now in the infirmary | casi muere, ahora en la enfermería | a failli mourir, à l'infirmerie | quase morreu, agora na enfermaria | 险些丧命，正在医务所 | 險些喪命，正在醫務所
+now a {~1} | ya es {1} | désormais {1} | agora é {1} | 成为{1} | 成為{1}
+learnt {~1} | aprendió: {1} | a appris : {1} | aprendeu: {1} | 学会了“{1}” | 學會了“{1}”
+struck down, {1} helped | cayó, y {1} le ayudó | mis à terre, aidé par {1} | caiu, e {1} ajudou | 倒下后被{1}救起 | 倒下後被{1}救起
+struck down | cayó abatido | mis à terre | foi abatido | 被击倒 | 被擊倒
+became {~1} | ahora es {1} | est devenu {1} | tornou-se {1} | 成为“{1}” | 成為“{1}”
+found nobody to bring home | no encontró a nadie | n'a trouvé personne | não encontrou ninguém | 没找到可以带回的人 | 沒找到可以帶回的人
+set out to bring one more home | salió a traer a alguien más | parti chercher un nouveau membre | saiu para trazer mais alguém | 出发去带回新成员 | 出發去帶回新成員
+set out for the caves | salió hacia las cuevas | parti vers les grottes | saiu para as cavernas | 出发前往洞穴 | 出發前往洞穴
+set out for supplies | salió por provisiones | parti chercher des vivres | saiu para buscar suprimentos | 出发寻找物资 | 出發尋找物資
+talked round, on the way to {1} | convencido, camino de {1} | convaincu, en route vers {1} | convencido, a caminho de {1} | 被说服，正前往{1} | 被說服，正前往{1}
+on the way home with {1} | volviendo a casa con {1} | sur le retour avec {1} | voltando para casa com {1} | 正带着{1}回家 | 正帶著{1}回家
+came to live in {1} | vino a vivir a {1} | est venu vivre à {1} | veio morar em {1} | 来到{1}定居 | 來到{1}定居
+made friends with {1} | trabó amistad con {1} | s'est lié à {1} | fez amizade com {1} | 和{1}成了朋友 | 和{1}成了朋友
+brought home {?1} | trajo {1} | a rapporté {1} | trouxe {1} | 带回了{1} | 帶回了{1}
+caught {?1} | pescó {1} | a pêché {1} | pescou {1} | 捕到了{1} | 捕到了{1}
+killed {~1} | mató a {1} | a tué {1} | matou {1} | 杀死了{1} | 殺死了{1}
+joined you | se unió a ti | t'a rejoint | juntou-se a você | 加入了你 | 加入了你
+joined {1} | se unió a {1} | a rejoint {1} | juntou-se a {1} | 加入了{1} | 加入了{1}
+lost {1} | perdió a {1} | a perdu {1} | perdeu {1} | 失去了{1} | 失去了{1}
+{~1} would not listen | {1} no quiso escuchar | {1} n'a rien voulu entendre | {1} não quis ouvir | {1}不听劝说 | {1}不聽勸說
+{1} was given to the altar | {1} fue ofrecido al altar | {1} a été offert à l'autel | {1} foi oferecido ao altar | {1}被献给了祭坛 | {1}被獻給了祭壇
+{1} was laid to rest | {1} descansa en su tumba | {1} repose en paix | {1} foi sepultado | {1}已入土为安 | {1}已入土為安
+{1} became {~2} | {1} ahora es {2} | {1} est devenu {2} | {1} agora é {2} | {1}成为了{2} | {1}成為了{2}
+
+# ---- colonies
+camp | campamento | campement | acampamento | 营地 | 營地
+settlement | asentamiento | hameau | assentamento | 聚落 | 聚落
+village | aldea | village | aldeia | 村庄 | 村莊
+stronghold | fortaleza | forteresse | fortaleza | 要塞 | 要塞
+kingdom | reino | royaume | reino | 王国 | 王國
+a camp | un campamento | un campement | um acampamento | 营地 | 營地
+a settlement | un asentamiento | un hameau | um assentamento | 聚落 | 聚落
+a village | una aldea | un village | uma aldeia | 村庄 | 村莊
+a stronghold | una fortaleza | une forteresse | uma fortaleza | 要塞 | 要塞
+a kingdom | un reino | un royaume | um reino | 王国 | 王國
+Make it {~1} | Convertir en {1} | En faire {1} | Transformar em {1} | 升级为{1} | 升級為{1}
+Its people | Su gente | Ses habitants | Sua gente | 居民 | 居民
+Everyone | Todos | Tout le monde | Todos | 所有人 | 所有人
+Take in | Acoger a | Accueillir | Acolher | 收留 | 收留
+Offer | Ofrecer | Offrir | Oferecer | 献上 | 獻上
+Learn | Aprender | Apprendre | Aprender | 学习 | 學習
+Send two for | Enviar a dos por | En envoyer deux pour | Enviar dois por | 派两人去找 | 派兩人去找
+Leaders | Líderes | Chefs | Líderes | 首领 | 首領
+Our colour | Nuestro color | Notre couleur | Nossa cor | 我们的颜色 | 我們的顏色
+Tear it down | Derribarlo | Le démolir | Derrubar | 拆除 | 拆除
+What we have | Lo que tenemos | Nos réserves | O que temos | 我们的物资 | 我們的物資
+What they have | Lo que tienen | Leurs réserves | O que eles têm | 他们的物资 | 他們的物資
+back to work | a trabajar | au travail | de volta ao trabalho | 回去干活 | 回去幹活
+follow me | síganme | suivez-moi | me sigam | 跟我来 | 跟我來
+to arms! | ¡a las armas! | aux armes ! | às armas! | 拿起武器！ | 拿起武器！
+as many as fit | los que quepan | autant que possible | os que couberem | 能收多少收多少 | 能收多少收多少
+everyone here | todos los presentes | tous ceux ici | todos os presentes | 在场的所有人 | 在場的所有人
+whatever it needs | lo que necesite | tout ce qu'il faut | o que for preciso | 所需的一切 | 所需的一切
+without {1} | sin {1} | sans {1} | sem {1} | 去掉{1} | 去掉{1}
+ready to become {~1} | puede convertirse en {1} | peut devenir {1} | pode virar {1} | 可以升级为{1} | 可以升級為{1}
+no food | sin comida | pas de nourriture | sem comida | 没有食物 | 沒有食物
+1 meal | 1 ración | 1 repas | 1 refeição | 1份饭 | 1份飯
+{#1} meals | {1} raciones | {1} repas | {1} refeições | {1}份饭 | {1}份飯
+1 meal left | Queda 1 ración | Il reste 1 repas | Resta 1 refeição | 还剩1份饭 | 還剩1份飯
+{#1} meals left | Quedan {1} raciones | Il reste {1} repas | Restam {1} refeições | 还剩{1}份饭 | 還剩{1}份飯
+{#1} of {#2} people | {1} de {2} personas | {1} habitants sur {2} | {1} de {2} pessoas | {1}/{2}人 | {1}/{2}人
+{#1} of {#2} | {1} de {2} | {1} sur {2} | {1} de {2} | {1}/{2} | {1}/{2}
+all but gone | casi extinguida | presque éteinte | quase extinta | 几乎消失 | 幾乎消失
+weak | débil | faible | fraca | 微弱 | 微弱
+deep | profunda | profonde | profunda | 深厚 | 深厚
+steady | firme | stable | firme | 稳定 | 穩定
+burning | ardiente | ardente | ardente | 炽热 | 熾熱
+led by | líderes | chefs | líderes | 首领 | 首領
+people | gente | habitants | gente | 人口 | 人口
+food | comida | vivres | comida | 食物 | 食物
+faith | fe | foi | fé | 信仰 | 信仰
+knows | sabe | savoir | sabe | 学识 | 學識
+away | fuera | absents | fora | 外出 | 外出
+{~1} since day {#2} | {1} desde el día {2} | {1} depuis le jour {2} | {1} desde o dia {2} | 自第{2}天起是{1} | 自第{2}天起是{1}
+beds for {#1} ({#2}) | camas para {1} ({2}) | lits pour {1} ({2}) | camas para {1} ({2}) | {1}人的床位（{2}） | {1}人的床位（{2}）
+beds for {#1} | camas para {1} | lits pour {1} | camas para {1} | {1}人的床位 | {1}人的床位
+no trough yet | aún sin comedero | pas encore de mangeoire | ainda sem cocho | 还没有食槽 | 還沒有食槽
+{#1} of our dead has no grave | {1} de nuestros muertos sin tumba | {1} de nos morts sans tombe | {1} dos nossos mortos sem cova | {1}名死者尚未安葬 | {1}名死者尚未安葬
+{#1} of our dead have no grave | {1} de nuestros muertos sin tumba | {1} de nos morts sans tombe | {1} dos nossos mortos sem cova | {1}名死者尚未安葬 | {1}名死者尚未安葬
+all there is to learn | todo lo que hay que saber | tout ce qu'il y a à savoir | tudo o que há para saber | 全部学会了 | 全部學會了
+{#1} more | {1} más | {1} de plus | mais {1} | 另有{1}项 | 另有{1}項
+There is nothing greater. | No hay nada más grande. | Il n'y a rien de plus grand. | Não há nada maior. | 已是最高等级。 | 已是最高等級。
+To become {~1} it needs | Para ser {1} necesita | Pour devenir {1}, il faut | Para virar {1} precisa de | 升级为{1}需要 | 升級為{1}需要
+{#1} things learnt ({#2}) | {1} saberes ({2}) | {1} savoirs ({2}) | {1} saberes ({2}) | 学会{1}项（{2}） | 學會{1}項（{2}）
+{#1} sacrifices ({#2}) | {1} sacrificios ({2}) | {1} sacrifices ({2}) | {1} sacrifícios ({2}) | {1}次献祭（{2}） | {1}次獻祭（{2}）
+two of us | dos de los nuestros | deux des nôtres | dois dos nossos | 我们的两个人 | 我們的兩個人
+for {~1}, back within the hour | en busca de {1}, vuelve en menos de una hora | pour {1}, de retour d'ici une heure | em busca de {1}, volta em menos de uma hora | 去找{1}，一小时内回来 | 去找{1}，一小時內回來
+for {~1}, back in {#2} hours | en busca de {1}, vuelve en {2} horas | pour {1}, de retour dans {2} heures | em busca de {1}, volta em {2} horas | 去找{1}，{2}小时后回来 | 去找{1}，{2}小時後回來
+back within the hour | llega en menos de una hora | arrivée d'ici une heure | chega em menos de uma hora | 一小时内回来 | 一小時內回來
+back in {#1} hours | llega en {1} horas | arrivée dans {1} heures | chega em {1} horas | {1}小时后回来 | {1}小時後回來
+Nobody yet.\n\nThose who follow you can\nbe taken in at the altar. | Nadie todavía.\n\nA quienes te siguen los puedes\nacoger en el altar. | Personne encore.\n\nCeux qui te suivent peuvent\nêtre accueillis à l'autel. | Ninguém ainda.\n\nQuem segue você pode ser\nacolhido no altar. | 还没有人。\n\n跟随你的人\n可以在祭坛处收留。 | 還沒有人。\n\n跟隨你的人\n可以在祭壇處收留。
+Nobody yet.\n\nKnock one down, don't kill it.\nBind it, rope in hand.\nTie it to a standing stick.\nFeed it, or scare it, until it gives in.\nThe ones you feed come to like you. | Nadie todavía.\n\nDerriba a uno sin matarlo.\nÁtalo con una cuerda en la mano.\nAmárralo a un palo clavado.\nAliméntalo o asústalo hasta que ceda.\nQuienes reciben comida te toman cariño. | Personne encore.\n\nAssommes-en un sans le tuer.\nLigote-le, corde en main.\nAttache-le à un bâton planté.\nNourris-le, ou effraie-le, jusqu'à ce qu'il cède.\nCeux que tu nourris finissent par t'aimer. | Ninguém ainda.\n\nDerrube um, sem matar.\nAmarre-o com a corda na mão.\nPrenda-o a um graveto fincado.\nAlimente-o, ou assuste-o, até ceder.\nQuem você alimenta passa a gostar de você. | 还没有人。\n\n打倒一个，但别杀死。\n手持绳子把它绑住。\n拴在立起的木棍上。\n喂它或吓它，直到它屈服。\n被你喂养的会喜欢上你。 | 還沒有人。\n\n打倒一個，但別殺死。\n手持繩子把它綁住。\n拴在立起的木棍上。\n喂它或嚇它，直到它屈服。\n被你喂養的會喜歡上你。
+ready to grow | puede crecer | prêt à grandir | pode crescer | 可以升级 | 可以升級
+No more than that on my own.\nWith an altar we could be a colony. | Yo solo no puedo con más.\nCon un altar podríamos ser una colonia. | Pas plus que ça tout seul.\nAvec un autel, on serait une colonie. | Não consigo mais que isso por conta própria.\nCom um altar poderíamos ser uma colônia. | 我一个人只能带这么多。\n有了祭坛，我们就能建立殖民地。 | 我一個人只能帶這麼多。\n有了祭壇，我們就能建立殖民地。
+
+# ---- what stands in it
+Altar | Altar | Autel | Altar | 祭坛 | 祭壇
+Tent | Tienda | Tente | Tenda | 帐篷 | 帳篷
+Large hut | Choza grande | Grande hutte | Cabana grande | 大棚屋 | 大棚屋
+Feeding trough | Comedero | Mangeoire | Cocho | 食槽 | 食槽
+Infirmary | Enfermería | Infirmerie | Enfermaria | 医务所 | 醫務所
+Stake | Estaca | Poteau | Estaca | 木桩 | 木樁
+Watchtower | Torre de vigilancia | Tour de guet | Torre de vigia | 瞭望塔 | 瞭望塔
+Temple | Templo | Temple | Templo | 神庙 | 神廟
+Storehouse | Almacén | Réserve | Armazém | 仓库 | 倉庫
+Workshop | Taller | Atelier | Oficina | 工坊 | 工坊
+Cooking pot | Olla | Marmite | Caldeirão | 炊锅 | 炊鍋
+Grave | Tumba | Tombe | Cova | 坟墓 | 墳墓
+an altar | un altar | un autel | um altar | 祭坛 | 祭壇
+a altar | un altar | un autel | um altar | 祭坛 | 祭壇
+a tent | una tienda | une tente | uma tenda | 帐篷 | 帳篷
+a large hut | una choza grande | une grande hutte | uma cabana grande | 大棚屋 | 大棚屋
+a feeding trough | un comedero | une mangeoire | um cocho | 食槽 | 食槽
+an infirmary | una enfermería | une infirmerie | uma enfermaria | 医务所 | 醫務所
+a stake | una estaca | un poteau | uma estaca | 木桩 | 木樁
+a watchtower | una torre de vigilancia | une tour de guet | uma torre de vigia | 瞭望塔 | 瞭望塔
+a temple | un templo | un temple | um templo | 神庙 | 神廟
+a storehouse | un almacén | une réserve | um armazém | 仓库 | 倉庫
+a workshop | un taller | un atelier | uma oficina | 工坊 | 工坊
+a cooking pot | una olla | une marmite | um caldeirão | 炊锅 | 炊鍋
+a grave | una tumba | une tombe | uma cova | 坟墓 | 墳墓
+Colony | Colonia | Colonie | Colônia | 殖民地 | 殖民地
+
+# ---- what it can learn, and who goes out
+sharper tools | herramientas afiladas | outils affûtés | ferramentas afiadas | 更锋利的工具 | 更鋒利的工具
+everyone works faster | todos trabajan más rápido | tout le monde travaille plus vite | todos trabalham mais rápido | 所有人干活更快 | 所有人幹活更快
+dried food | comida seca | vivres séchés | comida seca | 干粮 | 乾糧
+a meal lasts longer | cada ración dura más | un repas dure plus longtemps | cada refeição dura mais | 一份饭更顶饿 | 一份飯更頂餓
+deep stores | almacén profundo | grandes réserves | armazém fundo | 深仓 | 深倉
+the storehouse holds twice as much | el almacén guarda el doble | la réserve contient le double | o armazém guarda o dobro | 仓库容量翻倍 | 倉庫容量翻倍
+herb lore | saber de hierbas | savoir des herbes | saber das ervas | 草药知识 | 草藥知識
+wounds heal twice as fast | las heridas sanan el doble de rápido | les blessures guérissent deux fois plus vite | as feridas saram duas vezes mais rápido | 伤口愈合速度翻倍 | 傷口癒合速度翻倍
+hardened hides | pieles curtidas | peaux durcies | couros endurecidos | 硬化兽皮 | 硬化獸皮
+blows do less to everyone | los golpes duelen menos a todos | les coups font moins mal à tous | os golpes machucam menos a todos | 所有人受到的伤害减少 | 所有人受到的傷害減少
+nothing wasted | nada se desperdicia | rien ne se perd | nada se perde | 物尽其用 | 物盡其用
+hunters bring home more | los cazadores traen más | les chasseurs rapportent plus | os caçadores trazem mais | 猎人带回更多 | 獵人帶回更多
+the long watch | la larga guardia | la longue veille | a longa vigília | 长夜守望 | 長夜守望
+enemies are seen from further away | se ve a los enemigos desde más lejos | les ennemis sont vus de plus loin | os inimigos são vistos de mais longe | 从更远处发现敌人 | 從更遠處發現敵人
+sermons | sermones | sermons | sermões | 布道 | 布道
+faith fades half as fast | la fe se apaga la mitad de rápido | la foi décline deux fois moins vite | a fé diminui na metade da velocidade | 信仰衰减减半 | 信仰衰減減半
+war drums | tambores de guerra | tambours de guerre | tambores de guerra | 战鼓 | 戰鼓
+at the horn everyone hits harder | con el cuerno todos pegan más fuerte | au son du cor, tous frappent plus fort | ao som da trompa todos batem mais forte | 号角一响，所有人攻击更强 | 號角一響，所有人攻擊更強
+the elders' words | la palabra de los ancianos | la parole des anciens | a palavra dos anciãos | 长老之言 | 長老之言
+everyone learns faster | todos aprenden más rápido | tout le monde apprend plus vite | todos aprendem mais rápido | 所有人学得更快 | 所有人學得更快
+old paths | viejos senderos | vieux sentiers | velhas trilhas | 古道 | 古道
+journeys are quicker and safer | los viajes son más rápidos y seguros | les voyages sont plus rapides et plus sûrs | as viagens são mais rápidas e seguras | 远行更快更安全 | 遠行更快更安全
+solafite edges | filos de solafita | lames de solafite | lâminas de solafita | 索拉菲特刃 | 索拉菲特刃
+their weapons bite deeper | sus armas cortan más | leurs armes tranchent mieux | suas armas cortam mais fundo | 他们的武器更致命 | 他們的武器更致命
+supplies | provisiones | des vivres | suprimentos | 物资 | 物資
+solafite | solafita | de la solafite | solafita | 索拉菲特 | 索拉菲特
+easy to win over | fácil de convencer | facile à convaincre | fácil de convencer | 容易说服 | 容易說服
+not easy to win over | no es fácil de convencer | pas facile à convaincre | não é fácil de convencer | 不太容易说服 | 不太容易說服
+hard to win over | difícil de convencer | difficile à convaincre | difícil de convencer | 很难说服 | 很難說服
+ready to go | listos para salir | prêts à partir | prontos para partir | 可以出发 | 可以出發
+others are away already | ya hay otros fuera | d'autres sont déjà partis | outros já estão fora | 已有人外出 | 已有人外出
+no room for more | no cabe nadie más | plus de place | não cabe mais ninguém | 住不下更多人了 | 住不下更多人了
+needs a master priest | necesita un maestro sacerdote | il faut un maître prêtre | precisa de um mestre sacerdote | 需要大师级祭司 | 需要大師級祭司
+needs a master warrior | necesita un maestro guerrero | il faut un maître guerrier | precisa de um mestre guerreiro | 需要大师级战士 | 需要大師級戰士
+needs a good gatherer | necesita un buen recolector | il faut un bon ramasseur | precisa de um bom coletor | 需要熟练采集者 | 需要熟練採集者
+needs a good guard | necesita un buen guardia | il faut un bon garde | precisa de um bom guarda | 需要熟练守卫 | 需要熟練守衛
+needs a good digger | necesita un buen excavador | il faut un bon terrassier | precisa de um bom escavador | 需要熟练挖掘工 | 需要熟練挖掘工
+needs more faith | necesita más fe | il faut plus de foi | precisa de mais fé | 需要更多信仰 | 需要更多信仰
+needs a colony | necesita una colonia | il lui faut une colonie | precisa de uma colônia | 需要殖民地 | 需要殖民地
+needs a bigger colony | necesita una colonia mayor | il faut une colonie plus grande | precisa de uma colônia maior | 需要更大的殖民地 | 需要更大的殖民地
+needs a bed of its own | necesita cama propia | il lui faut son propre lit | precisa de cama própria | 需要自己的床 | 需要自己的床
+needs a trough to eat from | necesita un comedero | il lui faut une mangeoire | precisa de um cocho | 需要食槽 | 需要食槽
+{?1} short | faltan {1} | il manque {1} | faltam {1} | 还缺{1} | 還缺{1}
+needs {?1} | necesita {1} | il manque : {1} | precisa de {1} | 需要{1} | 需要{1}
+for {?1} | por {1} | contre {1} | por {1} | 需付出{1} | 需付出{1}
+in {~1} | en {1} | dans {1} | em {1} | 需要{1} | 需要{1}
+
+# ---- storehouse and workshop
+Take | Sacar | Prendre | Pegar | 取出 | 取出
+Put away | Guardar | Ranger | Guardar | 存放 | 存放
+What is here | Lo que hay aquí | Ce qu'il y a ici | O que há aqui | 这里有什么 | 這裡有什麼
+everything but my gear | todo menos mi equipo | tout sauf mon équipement | tudo menos meu equipamento | 除装备外的一切 | 除裝備外的一切
+all of it | todo | tout | tudo | 全部 | 全部
+half of it | la mitad | la moitié | a metade | 一半 | 一半
+just one | solo uno | un seul | só um | 只要一个 | 只要一個
+nothing here yet | aún no hay nada | encore rien ici | nada aqui ainda | 还什么都没有 | 還什麼都沒有
+1 thing | 1 cosa | 1 objet | 1 item | 1件物品 | 1件物品
+{#1} things | {1} cosas | {1} objets | {1} itens | {1}件物品 | {1}件物品
+Nothing yet.\n\nWhat they find and don't need\nthemselves goes in here, and so\ndoes whatever you put away. | Nada todavía.\n\nAquí va lo que encuentran\ny no necesitan, y también\nlo que tú guardes. | Encore rien.\n\nCe qu'ils trouvent sans en\navoir besoin finit ici, comme\ntout ce que tu y ranges. | Nada ainda.\n\nO que eles encontram e não\nprecisam vem para cá, e também\no que você guardar. | 还什么都没有。\n\n他们找到又用不上的东西\n会放在这里，\n你存放的东西也一样。 | 還什麼都沒有。\n\n他們找到又用不上的東西\n會放在這裡，\n你存放的東西也一樣。
+none for now | ninguno por ahora | aucun pour l'instant | nenhum por enquanto | 暂时不做 | 暫時不做
+always have {#1} | tener siempre {1} | toujours en avoir {1} | ter sempre {1} | 始终备有{1}个 | 始終備有{1}個
+it needs a storehouse to work from | necesita un almacén del que surtirse | il lui faut une réserve où puiser | precisa de um armazém para se abastecer | 需要仓库提供材料 | 需要倉庫提供材料
+none here | aquí no hay | aucun ici | nenhum aqui | 这里没有 | 這裡沒有
+{#1} here | hay {1} | {1} ici | há {1} | 现有{1}个 | 現有{1}個
+one from {?1} | uno con {1} | un avec {1} | um com {1} | 每个需{1} | 每個需{1}
+{#1} from {?2} | {1} con {2} | {1} avec {2} | {1} com {2} | 每{1}个需{2} | 每{1}個需{2}
+{?1} ({#2}) | {1} ({2}) | {1} ({2}) | {1} ({2}) | {1}（{2}） | {1}（{2}）
+
+# ---- in front of them
+Fill the trough ({#1} of {#2}) | Llenar el comedero ({1} de {2}) | Remplir la mangeoire ({1} sur {2}) | Encher o cocho ({1} de {2}) | 装填食槽（{1}/{2}） | 裝填食槽（{1}/{2}）
+The trough is empty | El comedero está vacío | La mangeoire est vide | O cocho está vazio | 食槽是空的 | 食槽是空的
+The pot is empty | La olla está vacía | La marmite est vide | O caldeirão está vazio | 锅是空的 | 鍋是空的
+Eat with them | Comer con ellos | Manger avec eux | Comer com eles | 和他们一起吃 | 和他們一起吃
+No colony here: {~1} | Aquí no puede haber colonia: {1} | Pas de colonie ici : {1} | Não pode haver colônia aqui: {1} | 不能在这里建立殖民地：{1} | 不能在這裡建立殖民地：{1}
+no colonies on this island | en esta isla no hay colonias | pas de colonies sur cette île | sem colônias nesta ilha | 这座岛上不允许殖民地 | 這座島上不允許殖民地
+there already is a colony | ya hay una colonia | il y a déjà une colonie | já existe uma colônia | 已经有一个殖民地 | 已經有一個殖民地
+there already are {#1} colonies | ya hay {1} colonias | il y a déjà {1} colonies | já existem {1} colônias | 已经有{1}个殖民地 | 已經有{1}個殖民地
+too close to {1} | demasiado cerca de {1} | trop près de~{1} | perto demais de {1} | 离{1}太近 | 離{1}太近
+Found a colony here | Fundar una colonia aquí | Fonder une colonie ici | Fundar uma colônia aqui | 在此建立殖民地 | 在此建立殖民地
+Take {1} in, or hold to sacrifice | Acoger a {1}, o mantén para sacrificar | Accueillir {1}, ou maintiens pour sacrifier | Acolher {1}, ou segure para sacrificar | 收留{1}，或按住以献祭 | 收留{1}，或按住以獻祭
+Hold to sacrifice {1} | Mantén para sacrificar a {1} | Maintiens pour sacrifier {1} | Segure para sacrificar {1} | 按住以献祭{1} | 按住以獻祭{1}
+Offer {?1} | Ofrecer {1} | Offrir {1} | Oferecer {1} | 献上{1} | 獻上{1}
+Here lies {1}, {?2}. Fell on day {#3} | Aquí yace {1}, {2}. Cayó el día {3} | Ci-gît {1}, {2}. Mort le jour {3} | Aqui jaz {1}, {2}. Caiu no dia {3} | {1}长眠于此，{2}。第{3}天倒下 | {1}長眠於此，{2}。第{3}天倒下
+Only for those who die on a colony's ground | Solo para quienes mueren en tierra de una colonia | Seulement pour ceux qui meurent sur les terres d'une colonie | Só para quem morre nas terras de uma colônia | 只为死在殖民地土地上的人准备 | 只為死在殖民地土地上的人準備
+An empty grave | Una tumba vacía | Une tombe vide | Uma cova vazia | 空坟墓 | 空墳墓
+Hold to lay {1} to rest | Mantén para enterrar a {1} | Maintiens pour enterrer {1} | Segure para sepultar {1} | 按住以安葬{1} | 按住以安葬{1}
+tap: somebody else | pulsa: otra persona | appuie : quelqu'un d'autre | toque: outra pessoa | 点按：换一个人 | 點按：換一個人
+No room for more {?1} | No cabe más: {1} | Plus de place : {1} | Não cabe mais: {1} | 放不下更多{1} | 放不下更多{1}
+Put away {?1} | Guardar {1} | Ranger {1} | Guardar {1} | 存放{1} | 存放{1}
+{~1}: of no use without a colony around it | {1}: no sirve sin una colonia alrededor | {1} : inutile sans colonie autour | {1}: não serve sem uma colônia em volta | {1}：周围没有殖民地就没有用 | {1}：周圍沒有殖民地就沒有用
+{1}: ready to become {~2} | {1}: puede convertirse en {2} | {1} : peut devenir {2} | {1}: pode virar {2} | {1}：可以升级为{2} | {1}：可以升級為{2}
+
+# ---- in front of one of them
+Bind | Atar | Ligoter | Amarrar | 绑住 | 綁住
+Untie {1} | Desatar a {1} | Détacher {1} | Desamarrar {1} | 解开{1} | 解開{1}
+Tie {1} here | Amarrar aquí a {1} | Attacher {1} ici | Prender {1} aqui | 把{1}拴在这里 | 把{1}拴在這裡
+{1} is on your rope | Llevas a {1} con la cuerda | {1} est au bout de ta corde | Você leva {1} na corda | {1}被你的绳子牵着 | {1}被你的繩子牽著
+tie it to a stake, or to a stick you stood upright | amárralo a una estaca o a un palo clavado | attache-le à un poteau, ou à un bâton planté | prenda-o a uma estaca ou a um graveto fincado | 把它拴在木桩或立起的木棍上 | 把它拴在木樁或立起的木棍上
+Intimidate {1} ({#2}% will) | Intimidar a {1} (voluntad: {2} %) | Intimider {1} (volonté : {2} %) | Intimidar {1} (vontade: {2}%) | 恐吓{1}（意志{2}%） | 恐嚇{1}（意志{2}%）
+With a rope you could take it alive | Con una cuerda podrías llevártelo vivo | Avec une corde, tu pourrais le prendre vivant | Com uma corda você poderia levá-lo vivo | 有绳子就能活捉它 | 有繩子就能活捉它
+There are too many of them already | Ya hay demasiados | Il y en a déjà trop | Já há demais deles | 已经太多了 | 已經太多了
+You can't hold more than {#1} by yourself: found a colony | Tú solo no puedes tener más de {1}: funda una colonia | Tu ne peux pas en garder plus de {1} sans aide : fonde une colonie | Por conta própria você não pode ter mais de {1}: funde uma colônia | 你一个人最多只能带{1}个：去建立殖民地吧 | 你一個人最多只能帶{1}個：去建立殖民地吧
+You can't hold more than {#1} | No puedes tener más de {1} | Tu ne peux pas en garder plus de {1} | Você não pode ter mais de {1} | 你最多只能带{1}个 | 你最多只能帶{1}個
+Help {1} up | Levantar a {1} | Relever {1} | Levantar {1} | 扶起{1} | 扶起{1}
+Attach GPS to {1} | Poner GPS a {1} | Mettre un GPS sur {1} | Pôr GPS em {1} | 给{1}装上GPS | 給{1}裝上GPS
+Feed {1} | Dar de comer a {1} | Nourrir {1} | Alimentar {1} | 喂{1} | 喂{1}
+hold: {~1} | mantén: {1} | maintiens : {1} | segure: {1} | 按住：{1} | 按住：{1}
+bind | atar | ligoter | amarrar | 绑住 | 綁住
+let it go | soltar | relâcher | soltar | 放走 | 放走
+look inside | mirar dentro | regarder dedans | olhar dentro | 查看里面 | 查看裡面
+feed it | dar de comer | nourrir | alimentar | 喂它 | 喂它
+take the pile | tomar el montón | prendre le tas | pegar a pilha | 拿走这堆东西 | 拿走這堆東西
+give it the {?1} | darle {1} | donner {1} | dar {1} | 给它{1} | 給它{1}
+come along | que te siga | qu'il te suive | vir junto | 一起走 | 一起走
+wait here | que espere aquí | qu'il attende ici | esperar aqui | 在这里等 | 在這裡等
+{1}, with {~2} | {1}, con {2} | {1}, avec {2} | {1}, com {2} | {1}，跟着{2} | {1}，跟著{2}
+{1}, with {2} | {1}, con {2} | {1}, avec {2} | {1}, com {2} | {1}，跟着{2} | {1}，跟著{2}
+
+# ---- the boxes that ask something
+What do you call this place? | ¿Cómo se llama este lugar? | Comment s'appelle cet endroit ? | Como se chama este lugar? | 这个地方叫什么？ | 這個地方叫什麼？
+Found it | Fundarla | Fonder | Fundar | 建立 | 建立
+Name it | Ponerle nombre | Nommer | Dar nome | 命名 | 命名
+What do you call them? | ¿Cómo se llama? | Quel est son nom ? | Como se chama? | 叫什么名字？ | 叫什麼名字？
+Name them | Ponerle nombre | Nommer | Dar nome | 命名 | 命名
+Name | Nombre | Nom | Nome | 名字 | 名字
+Never mind | Mejor no | Laisser tomber | Deixa para lá | 算了 | 算了
+Tear down the altar of {1}? | ¿Derribar el altar de {1}? | Démolir l'autel de~{1} ? | Derrubar o altar de {1}? | 拆除{1}的祭坛？ | 拆除{1}的祭壇？
+Leave it | Dejarlo | Le laisser | Deixar | 保留 | 保留
+The colony ends with it, for good: what was learnt, what was given and what lies in its storehouse. | La colonia termina con él, para siempre: lo aprendido, lo ofrecido y lo que guarda su almacén. | La colonie disparaît avec lui, pour de bon : ce qui a été appris, ce qui a été offert et ce que contient sa réserve. | A colônia acaba com ele, para sempre: o que foi aprendido, o que foi oferecido e o que há no armazém. | 殖民地将随之永远消失：学到的知识、献上的祭品以及仓库中的一切。 | 殖民地將隨之永遠消失：學到的知識、獻上的祭品以及倉庫中的一切。
+The colony ends with it, for good: what was learnt, what was given and what lies in its storehouse. Whoever lives here stays with you. | La colonia termina con él, para siempre: lo aprendido, lo ofrecido y lo que guarda su almacén. Quien vive aquí se queda contigo. | La colonie disparaît avec lui, pour de bon : ce qui a été appris, ce qui a été offert et ce que contient sa réserve. Celui qui vit ici reste avec toi. | A colônia acaba com ele, para sempre: o que foi aprendido, o que foi oferecido e o que há no armazém. Quem mora aqui fica com você. | 殖民地将随之永远消失：学到的知识、献上的祭品以及仓库中的一切。住在这里的人会留在你身边。 | 殖民地將隨之永遠消失：學到的知識、獻上的祭品以及倉庫中的一切。住在這裡的人會留在你身邊。
+The colony ends with it, for good: what was learnt, what was given and what lies in its storehouse. The {#1} who live here stay with you. | La colonia termina con él, para siempre: lo aprendido, lo ofrecido y lo que guarda su almacén. Los {1} que viven aquí se quedan contigo. | La colonie disparaît avec lui, pour de bon : ce qui a été appris, ce qui a été offert et ce que contient sa réserve. Les {1} qui vivent ici restent avec toi. | A colônia acaba com ele, para sempre: o que foi aprendido, o que foi oferecido e o que há no armazém. Os {1} que moram aqui ficam com você. | 殖民地将随之永远消失：学到的知识、献上的祭品以及仓库中的一切。住在这里的{1}个人会留在你身边。 | 殖民地將隨之永遠消失：學到的知識、獻上的祭品以及倉庫中的一切。住在這裡的{1}個人會留在你身邊。
+
+# ---- for whoever owns the server
+You are a guest here: type /{1} in the chat | Aquí eres un invitado: escribe /{1} en el chat | Tu n'es qu'un invité ici : écris /{1} dans le chat | Você é um convidado aqui: digite /{1} no chat | 你在这里是客人：请在聊天中输入 /{1} | 你在這裡是客人：請在聊天中輸入 /{1}
+There are no colonies | No hay colonias | Il n'y a pas de colonies | Não há colônias | 没有殖民地 | 沒有殖民地
+Which one? /removecolony and its name or number | ¿Cuál? /removecolony y su nombre o número | Laquelle ? /removecolony et son nom ou numéro | Qual? /removecolony e o nome ou número | 哪一个？/removecolony 加上名字或编号 | 哪一個？/removecolony 加上名字或編號
+There is no colony "{1}" | No hay ninguna colonia «{1}» | Il n'y a pas de colonie « {1} » | Não há nenhuma colônia "{1}" | 没有名为“{1}”的殖民地 | 沒有名為“{1}”的殖民地
+It would be gone for good. If that is what you want: /removecolony {#1} yes | Desaparecería para siempre. Si es lo que quieres: /removecolony {1} yes | Elle disparaîtrait pour de bon. Si c'est ce que tu veux : /removecolony {1} yes | Ela sumiria para sempre. Se é isso que você quer: /removecolony {1} yes | 它将永远消失。如果确定，请输入：/removecolony {1} yes | 它將永遠消失。如果確定，請輸入：/removecolony {1} yes
+{#1}: {2}, {~3} of {#4}, founded by {5} | {1}: {2}, {3} de {4}, fundación de {5} | {1} : {2}, {3} de {4}, fondée par {5} | {1}: {2}, {3} de {4}, fundação de {5} | {1}：{2}，{4}人的{3}，由{5}建立 | {1}：{2}，{4}人的{3}，由{5}建立
+{#1}: {2}, {~3} of {#4} | {1}: {2}, {3} de {4} | {1} : {2}, {3} de {4} | {1}: {2}, {3} de {4} | {1}：{2}，{4}人的{3} | {1}：{2}，{4}人的{3}
+{1} is gone | {1} ya no existe | {1} n'existe plus | {1} não existe mais | {1}已经消失 | {1}已經消失
+{1}: {~2} | {1}: {2} | {1} : {2} | {1}: {2} | {1}：{2} | {1}：{2}
+
+# ---- things
+stick | palo | bâton | graveto | 木棍 | 木棍
+sticks | palos | bâtons | gravetos | 木棍 | 木棍
+rock | piedra | pierre | pedra | 岩石 | 岩石
+rocks | piedras | pierres | pedras | 岩石 | 岩石
+cloth | tela | tissu | tecido | 布 | 布
+rope | cuerda | corde | corda | 绳索 | 繩索
+ropes | cuerdas | cordes | cordas | 绳索 | 繩索
+bone | hueso | os | osso | 骨头 | 骨頭
+bones | huesos | os | ossos | 骨头 | 骨頭
+deer hide | piel animal | peau d'animal | pele de animal | 兽皮 | 獸皮
+deer hides | pieles animales | peaux d'animal | peles de animal | 兽皮 | 獸皮
+skull | cráneo | crâne | crânio | 头骨 | 頭骨
+skulls | cráneos | crânes | crânios | 头骨 | 頭骨
+solafite ore | mineral de solafita | minerai de solafite | minério de solafita | 索拉菲特矿石 | 索拉菲特礦石
+feather | pluma | plume | pena | 羽毛 | 羽毛
+feathers | plumas | plumes | penas | 羽毛 | 羽毛
+severed head | cabeza cortada | tête coupée | cabeça decepada | 头颅 | 頭顱
+severed heads | cabezas cortadas | têtes coupées | cabeças decepadas | 头颅 | 頭顱
+severed arm | brazo cortado | bras coupé | braço decepado | 手臂 | 手臂
+severed arms | brazos cortados | bras coupés | braços decepados | 手臂 | 手臂
+severed leg | pierna cortada | jambe coupée | perna decepada | 断腿 | 斷腿
+severed legs | piernas cortadas | jambes coupées | pernas decepadas | 断腿 | 斷腿
+log | tronco | rondin | tora | 原木 | 原木
+logs | troncos | rondins | toras | 原木 | 原木
+stone | bloque de piedra | rocher | pedra grande | 石头 | 石頭
+stones | bloques de piedra | rochers | pedras grandes | 石头 | 石頭
+plank | tablón | planche | tábua | 木板 | 木板
+planks | tablones | planches | tábuas | 木板 | 木板
+leaf | hoja | feuille | folha | 树叶 | 樹葉
+leaves | hojas | feuilles | folhas | 树叶 | 樹葉
+turtle shell | caparazón de tortuga | carapace de tortue | casco de tartaruga | 乌龟壳 | 烏龜殼
+turtle shells | caparazones de tortuga | carapaces de tortue | cascos de tartaruga | 乌龟壳 | 烏龜殼
+small rock | roca pequeña | caillou | pedra pequena | 小石头 | 小石頭
+small rocks | rocas pequeñas | cailloux | pedras pequenas | 小石头 | 小石頭
+vodka | vodka | vodka | vodca | 伏特加 | 伏特加
+duct tape | cinta adhesiva | chatterton | fita vedante | 强力胶带 | 強力膠帶
+wire | cable | fil | fio | 钢线 | 鋼線
+circuit board | placa base | circuit imprimé | placa de circuito | 电路板 | 電路板
+circuit boards | placas base | circuits imprimés | placas de circuito | 电路板 | 電路板
+battery | pila | pile | pilha | 电池 | 電池
+batteries | pilas | piles | pilhas | 电池 | 電池
+meat | carne | viande | carne | 肉 | 肉
+fish | pescado | poisson | peixe | 鱼 | 魚
+turtle egg | huevo de tortuga | œuf de tortue | ovo de tartaruga | 龟蛋 | 龜蛋
+turtle eggs | huevos de tortuga | œufs de tortue | ovos de tartaruga | 龟蛋 | 龜蛋
+berries | bayas | baies | bagas | 浆果 | 漿果
+herbs | hierbas | herbes | ervas | 草药 | 草藥
+blueberry | arándano | myrtille | mirtilo | 蓝莓 | 藍莓
+blueberries | arándanos | myrtilles | mirtilos | 蓝莓 | 藍莓
+twinberry | madreselva | baie de chèvrefeuille | madressilva | 双生莓 | 雙生莓
+twinberries | madreselvas | baies de chèvrefeuille | madressilvas | 双生莓 | 雙生莓
+salmonberry | salmonberry | baie-de-saumon | framboesa-salmão | 鲑莓 | 鮭莓
+salmonberries | salmonberries | baies-de-saumon | framboesas-salmão | 鲑莓 | 鮭莓
+snowberry | baya de nieve | baie de symphorine | sinforina | 雪果 | 雪果
+snowberries | bayas de nieve | baies de symphorine | sinforinas | 雪果 | 雪果
+guarana berry | baya de guaraná | baie de guarana | fruta de guaraná | 巴西香可可 | 巴西香可可
+guarana berries | bayas de guaraná | baies de guarana | frutas de guaraná | 巴西香可可 | 巴西香可可
+blackberry | mora | mûre | amora | 黑莓 | 黑莓
+blackberries | moras | mûres | amoras | 黑莓 | 黑莓
+shiitake | shiitake | shiitake | shiitake | 椎茸 | 椎茸
+shiitakes | shiitakes | shiitakes | shiitakes | 椎茸 | 椎茸
+king oyster | seta de cardo | huître royale | cogumelo-do-cardo | 杏鲍菇 | 杏鮑菇
+king oysters | setas de cardo | huîtres royales | cogumelos-do-cardo | 杏鲍菇 | 杏鮑菇
+hydnum | hydnum | hydnum | hydnum | 缘齿菌 | 緣齒菌
+hydnums | hydnum | hydnum | hydnum | 缘齿菌 | 緣齒菌
+aloe vera | aloe vera | aloe vera | babosa | 芦荟 | 蘆薈
+yarrow | milenrama | achillée | milefólio | 羽衣草 | 羽衣草
+devil's club | mazo del diablo | batte-du-diable | ginseng do Alasca | 刺人蔘 | 刺人蔘
+horsetail | cola de caballo | prêle des champs | cavalinha | 木贼 | 木賊
+fireweed | adelfilla | épilobe | erva de incêndio | 柳兰 | 柳蘭
+arrowleaf | solcito | plantaflèche | taioba | 箭叶芋 | 箭葉芋
+chicory | achicoria | chicorée | chicória | 菊苣 | 菊苣
+medicine | medicinas | médicaments | remédios | 药品 | 藥品
+remedy | mezcla curativa | cocktail de santé | composto de cura | 生命药水 | 生命藥水
+remedies | mezclas curativas | cocktails de santé | compostos de cura | 生命药水 | 生命藥水
+arrow | flecha | flèche | flecha | 石箭 | 石箭
+arrows | flechas | flèches | flechas | 石箭 | 石箭
+spear | lanza | lance | lança | 长矛 | 長矛
+spears | lanzas | lances | lanças | 长矛 | 長矛
+club | garrote | massue | porrete | 棍棒 | 棍棒
+clubs | garrotes | massues | porretes | 棍棒 | 棍棒
+torch | antorcha | flambeau | tocha | 火把 | 火把
+torches | antorchas | flambeaux | tochas | 火把 | 火把
+fire bomb | molotov | molotov | molotov | 燃烧瓶 | 燃燒瓶
+fire bombs | molotovs | molotovs | molotovs | 燃烧瓶 | 燃燒瓶
+leaf armour | armadura de hojas | armure de feuilles | armadura de folha | 叶子甲 | 葉子甲
+bone armour | armadura de hueso | armure d'os | armadura de ossos | 骨制护甲 | 骨製護甲
+hide armour | armadura de cuero | armure de cuir | armadura de pele | 兽皮甲 | 獸皮甲
+radio | radio | radio | rádio | 无线电 | 無線電
+radios | radios | radios | rádios | 无线电 | 無線電
+aloe seed | semilla de aloe | graine d'aloe | semente de babosa | 芦荟种子 | 蘆薈種子
+aloe seeds | semillas de aloe | graines d'aloe | sementes de babosa | 芦荟种子 | 蘆薈種子
+arrowleaf seed | semilla de solcitos | graine de plantaflèche | semente de taioba | 箭叶芋种子 | 箭葉芋種子
+arrowleaf seeds | semillas de solcitos | graines de plantaflèche | sementes de taioba | 箭叶芋种子 | 箭葉芋種子
+blackberry seed | semilla de mora | graine de mûre | semente de amora | 黑莓种子 | 黑莓種子
+blackberry seeds | semillas de mora | graines de mûre | sementes de amora | 黑莓种子 | 黑莓種子
+blueberry seed | semilla de arándano | graine de myrtille | semente de mirtilo | 蓝莓灌木种子 | 藍莓灌木種子
+blueberry seeds | semillas de arándano | graines de myrtille | sementes de mirtilo | 蓝莓灌木种子 | 藍莓灌木種子
+devil's club seed | semilla de mazo del diablo | graine de batte-du-diable | semente de ginseng do Alasca | 刺人蔘种子 | 刺人蔘種子
+devil's club seeds | semillas de mazo del diablo | graines de batte-du-diable | sementes de ginseng do Alasca | 刺人蔘种子 | 刺人蔘種子
+fireweed seed | semilla de adelfilla | graine d'épilobe | semente de erva de incêndio | 柳兰种子 | 柳蘭種子
+fireweed seeds | semillas de adelfilla | graines d'épilobe | sementes de erva de incêndio | 柳兰种子 | 柳蘭種子
+guarana seed | semilla de guaraná | graine de guarana | semente de guaraná | 巴西香可可种子 | 巴西香可可種子
+guarana seeds | semillas de guaraná | graines de guarana | sementes de guaraná | 巴西香可可种子 | 巴西香可可種子
+horsetail seed | semilla de cola de caballo | graine de prêle des champs | semente de cavalinha | 木贼种子 | 木賊種子
+horsetail seeds | semillas de cola de caballo | graines de prêle des champs | sementes de cavalinha | 木贼种子 | 木賊種子
+salmonberry seed | semilla de salmonberry | graine de baies-de-saumon | semente de framboesa-salmão | 鲑莓种子 | 鮭莓種子
+salmonberry seeds | semillas de salmonberry | graines de baies-de-saumon | sementes de framboesa-salmão | 鲑莓种子 | 鮭莓種子
+chicory seed | semilla de achicoria | graine de chicorée | semente de chicória | 菊苣种子 | 菊苣種子
+chicory seeds | semillas de achicoria | graines de chicorée | sementes de chicória | 菊苣种子 | 菊苣種子
+yarrow seed | semilla de milenrama | graine d'achillée | semente de milefólio | 羽衣草种子 | 羽衣草種子
+yarrow seeds | semillas de milenrama | graines d'achillée | sementes de milefólio | 羽衣草种子 | 羽衣草種子
+twinberry seed | semilla de madreselva | graine de chèvrefeuille | semente de madressilva | 忍冬种子 | 忍冬種子
+twinberry seeds | semillas de madreselva | graines de chèvrefeuille | sementes de madressilva | 忍冬种子 | 忍冬種子
+snowberry seed | semilla de baya de nieve | graine de symphorine | semente de sinforina | 雪果种子 | 雪果種子
+snowberry seeds | semillas de baya de nieve | graines de symphorine | sementes de sinforina | 雪果种子 | 雪果種子
+things | cosas | objets | itens | 物品 | 物品
+
+# ---- clothes
+nothing | nada | rien | nada | 无 | 無
+none | ninguno | aucun | nenhum | 无 | 無
+as it came | como llegó | comme à son arrivée | como veio | 原样 | 原樣
+hide straps | correas de piel | lanières de peau | tiras de couro | 皮带 | 皮帶
+hide vest | chaleco de piel | gilet de peau | colete de couro | 皮背心 | 皮背心
+bone vest | chaleco de huesos | gilet d'os | colete de ossos | 骨背心 | 骨背心
+hide wraps | vendas de piel | bandes de peau | faixas de couro | 皮裹布 | 皮裹布
+tribal hides | pieles tribales | peaux tribales | peles tribais | 部落兽皮 | 部落獸皮
+leather jacket | chaqueta de cuero | veste en cuir | jaqueta de couro | 皮夹克 | 皮夾克
+polo, navy | polo azul marino | polo bleu marine | polo azul-marinho | 藏青色马球衫 | 藏青色馬球衫
+polo, striped | polo a rayas | polo rayé | polo listrada | 条纹马球衫 | 條紋馬球衫
+polo, checked | polo a cuadros | polo à carreaux | polo xadrez | 格子马球衫 | 格子馬球衫
+polo, mustard | polo mostaza | polo moutarde | polo mostarda | 芥末黄马球衫 | 芥末黃馬球衫
+polo, green and white | polo verde y blanco | polo vert et blanc | polo verde e branca | 绿白马球衫 | 綠白馬球衫
+polo, pink | polo rosa | polo rose | polo rosa | 粉色马球衫 | 粉色馬球衫
+polo, green | polo verde | polo vert | polo verde | 绿色马球衫 | 綠色馬球衫
+jumper, navy | suéter azul marino | pull bleu marine | suéter azul-marinho | 藏青色毛衣 | 藏青色毛衣
+jumper, brown | suéter marrón | pull marron | suéter marrom | 棕色毛衣 | 棕色毛衣
+jumper, black | suéter negro | pull noir | suéter preto | 黑色毛衣 | 黑色毛衣
+jumper, wool | suéter de lana | pull en laine | suéter de lã | 羊毛衫 | 羊毛衫
+ragged shirt, blue | camisa raída azul | chemise déchirée bleue | camisa rasgada azul | 蓝色破衬衫 | 藍色破襯衫
+ragged shirt, purple | camisa raída morada | chemise déchirée violette | camisa rasgada roxa | 紫色破衬衫 | 紫色破襯衫
+ragged shirt, green | camisa raída verde | chemise déchirée verte | camisa rasgada verde | 绿色破衬衫 | 綠色破襯衫
+loincloth | taparrabos | pagne | tanga | 缠腰布 | 纏腰布
+trousers, black | pantalón negro | pantalon noir | calças pretas | 黑色裤子 | 黑色褲子
+trousers, green | pantalón verde | pantalon vert | calças verdes | 绿色裤子 | 綠色褲子
+trousers, olive | pantalón oliva | pantalon olive | calças oliva | 橄榄色裤子 | 橄欖色褲子
+trousers, maroon | pantalón granate | pantalon bordeaux | calças bordô | 栗色裤子 | 栗色褲子
+jeans | vaqueros | jean | jeans | 牛仔裤 | 牛仔褲
+hide dress | vestido de piel | robe de peau | vestido de couro | 皮裙 | 皮裙
+short dress, blue | vestido corto azul | robe courte bleue | vestido curto azul | 蓝色短裙 | 藍色短裙
+short dress, red | vestido corto rojo | robe courte rouge | vestido curto vermelho | 红色短裙 | 紅色短裙
+short dress, green | vestido corto verde | robe courte verte | vestido curto verde | 绿色短裙 | 綠色短裙
+short dress, dark | vestido corto oscuro | robe courte sombre | vestido curto escuro | 深色短裙 | 深色短裙
+white dress | vestido blanco | robe blanche | vestido branco | 白色连衣裙 | 白色連衣裙
+sequin dress, green | vestido de lentejuelas verde | robe à sequins verte | vestido de lantejoulas verde | 绿色亮片裙 | 綠色亮片裙
+sequin dress, red | vestido de lentejuelas rojo | robe à sequins rouge | vestido de lantejoulas vermelho | 红色亮片裙 | 紅色亮片裙
+sequin dress, blue | vestido de lentejuelas azul | robe à sequins bleue | vestido de lantejoulas azul | 蓝色亮片裙 | 藍色亮片裙
+sequin dress, gold | vestido de lentejuelas dorado | robe à sequins dorée | vestido de lantejoulas dourado | 金色亮片裙 | 金色亮片裙
+sequin dress, silver | vestido de lentejuelas plateado | robe à sequins argentée | vestido de lantejoulas prateado | 银色亮片裙 | 銀色亮片裙
+sequin dress, black | vestido de lentejuelas negro | robe à sequins noire | vestido de lantejoulas preto | 黑色亮片裙 | 黑色亮片裙
+skin collar | cuello de piel humana | col de peau humaine | gola de pele humana | 人皮领 | 人皮領
+skin vest | chaleco de piel humana | gilet de peau humaine | colete de pele humana | 人皮背心 | 人皮背心
+skin coat | abrigo de piel humana | manteau de peau humaine | casaco de pele humana | 人皮大衣 | 人皮大衣
+skin vest and hood | chaleco y capucha de piel humana | gilet et capuche de peau humaine | colete e capuz de pele humana | 人皮背心和兜帽 | 人皮背心和兜帽
+skin leggings | perneras de piel humana | jambières de peau humaine | perneiras de pele humana | 人皮护腿 | 人皮護腿
+full skin suit | traje completo de piel humana | tenue complète de peau humaine | traje completo de pele humana | 全套人皮装 | 全套人皮裝
+mask | máscara | masque | máscara | 面具 | 面具
+tooth necklace | collar de dientes | collier de dents | colar de dentes | 牙齿项链 | 牙齒項鍊
+jaw necklace | collar de mandíbulas | collier de mâchoires | colar de mandíbulas | 颌骨项链 | 頜骨項鍊
+bracelet and anklet | pulsera y tobillera | bracelet et chevillère | pulseira e tornozeleira | 手镯和脚链 | 手鐲和腳鍊
+hides | pieles | peaux | peles | 兽皮 | 獸皮
+white ash | ceniza blanca | cendre blanche | cinza branca | 白灰 | 白灰
+charcoal | carbón | charbon | carvão | 炭黑 | 炭黑
+war red | rojo guerra | rouge guerre | vermelho-guerra | 战红 | 戰紅
+river blue | azul río | bleu rivière | azul-rio | 河蓝 | 河藍
+moss green | verde musgo | vert mousse | verde-musgo | 苔绿 | 苔綠
+ochre | ocre | ocre | ocre | 赭石 | 赭石
+violet | violeta | violet | violeta | 紫罗兰 | 紫羅蘭
+red | rojo | rouge | vermelho | 红色 | 紅色
+blue | azul | bleu | azul | 蓝色 | 藍色
+green | verde | vert | verde | 绿色 | 綠色
+yellow | amarillo | jaune | amarelo | 黄色 | 黃色
+white | blanco | blanc | branco | 白色 | 白色
+black | negro | noir | preto | 黑色 | 黑色
+orange | naranja | orange | laranja | 橙色 | 橙色
+purple | morado | violet | roxo | 紫色 | 紫色
+
+# ---- the radio you can make
+Handheld Radio | Radio portátil | Radio portative | Rádio portátil | 手持无线电 | 手持無線電
+Handheld Radios | Radios portátiles | Radios portatives | Rádios portáteis | 手持无线电 | 手持無線電
+Give one to a thrall (it is in your notes on it) and keep one for yourself: from then on it hears you wherever it is. | Dale una a un siervo (está en tus notas sobre él) y quédate otra: desde entonces te oirá esté donde esté. | Donnes-en une à un serf (c'est dans tes notes à son sujet) et garde-en une : dès lors, il t'entend où qu'il soit. | Dê um a um servo (está nas suas notas sobre ele) e fique com outro: a partir daí ele ouve você onde quer que esteja. | 给奴仆一台（在关于它的笔记里），自己留一台：从此无论它在哪里都能听到你。 | 給奴僕一臺（在關於它的筆記裡），自己留一臺：從此無論它在哪裡都能聽到你。
+
+# ---- the settings
+Your own band | Tu propio grupo | Ta propre bande | Seu próprio bando | 你自己的队伍 | 你自己的隊伍
+How many captives and thralls each player can hold by themselves. For more of them, build an altar and found a colony: its people don't count (on a server or as host, the host's setting counts). | Cuántos cautivos y siervos puede tener cada jugador por su cuenta. Para tener más, construye un altar y funda una colonia: su gente no cuenta (en un servidor o como anfitrión, vale el ajuste del anfitrión). | Combien de captifs et de serfs chaque joueur peut garder à lui seul. Pour en avoir plus, construis un autel et fonde une colonie : ses habitants ne comptent pas (sur un serveur ou comme hôte, c'est le réglage de l'hôte qui compte). | Quantos cativos e servos cada jogador pode ter por conta própria. Para ter mais, construa um altar e funde uma colônia: a gente dela não conta (em um servidor ou como anfitrião, vale a opção do anfitrião). | 每名玩家自己最多能拥有多少俘虏和奴仆。想要更多，请建造祭坛并建立殖民地：那里的居民不计入（在服务器上或作为房主时，以房主的设置为准）。 | 每名玩家自己最多能擁有多少俘虜和奴僕。想要更多，請建造祭壇並建立殖民地：那裡的居民不計入（在伺服器上或作為房主時，以房主的設置為準）。
+Colonies | Colonias | Colonies | Colônias | 殖民地 | 殖民地
+How many colonies there can be on the island, everyone's together (the host's setting counts). 0: none. | Cuántas colonias puede haber en la isla, sumando las de todos (vale el ajuste del anfitrión). 0: ninguna. | Combien de colonies l'île peut compter, tous joueurs confondus (le réglage de l'hôte compte). 0 : aucune. | Quantas colônias pode haver na ilha, somando as de todos (vale a opção do anfitrião). 0: nenhuma. | 岛上所有玩家合计最多可有多少殖民地（以房主的设置为准）。0：不允许。 | 島上所有玩家合計最多可有多少殖民地（以房主的設置為準）。0：不允許。
+Colony size | Tamaño de las colonias | Taille des colonies | Tamanho das colônias | 殖民地规模 | 殖民地規模
+How many people live in a colony, from 4 in a camp to 12 in a kingdom (the host's setting counts). 1: normal. 2: twice as many. | Cuánta gente vive en una colonia, de 4 en un campamento a 12 en un reino (vale el ajuste del anfitrión). 1: normal. 2: el doble. | Combien d'habitants vivent dans une colonie, de 4 dans un campement à 12 dans un royaume (le réglage de l'hôte compte). 1 : normal. 2 : le double. | Quantas pessoas vivem em uma colônia, de 4 em um acampamento a 12 em um reino (vale a opção do anfitrião). 1: normal. 2: o dobro. | 殖民地可以住多少人，从营地的4人到王国的12人（以房主的设置为准）。1：正常。2：两倍。 | 殖民地可以住多少人，從營地的4人到王國的12人（以房主的設置為準）。1：正常。2：兩倍。
+Everyone together | Todos en total | Tous ensemble | Todos juntos | 总人数 | 總人數
+How many captives and thralls there can be on the whole island (the host's setting counts). Many of them close together cost performance. | Cuántos cautivos y siervos puede haber en toda la isla (vale el ajuste del anfitrión). Muchos juntos reducen el rendimiento. | Combien de captifs et de serfs il peut y avoir sur toute l'île (le réglage de l'hôte compte). En grand nombre au même endroit, ils réduisent les performances. | Quantos cativos e servos pode haver em toda a ilha (vale a opção do anfitrião). Muitos juntos reduzem o desempenho. | 整座岛上最多可有多少俘虏和奴仆（以房主的设置为准）。许多聚在一起会影响性能。 | 整座島上最多可有多少俘虜和奴僕（以房主的設置為準）。許多聚在一起會影響性能。
+Friends may command | Los amigos pueden mandar | Les amis peuvent commander | Amigos podem comandar | 朋友可以指挥 | 朋友可以指揮
+Off: a thrall obeys the player who bound it, and a colony its leaders. On: everyone in the game can give orders to all of them (the host's setting counts). | No: un siervo obedece a quien lo ató, y una colonia a sus líderes. Sí: cualquiera en la partida puede dar órdenes a todos (vale el ajuste del anfitrión). | Non : un serf obéit au joueur qui l'a ligoté, et une colonie à ses chefs. Oui : tout le monde dans la partie peut leur donner des ordres (le réglage de l'hôte compte). | Desligado: um servo obedece a quem o amarrou, e uma colônia aos seus líderes. Ligado: qualquer um na partida pode dar ordens a todos (vale a opção do anfitrião). | 关：奴仆听命于绑住它的玩家，殖民地听命于其首领。开：游戏中的所有人都可以指挥它们（以房主的设置为准）。 | 關：奴僕聽命於綁住它的玩家，殖民地聽命於其首領。開：遊戲中的所有人都可以指揮它們（以房主的設置為準）。
+Breaking speed | Velocidad de sometimiento | Vitesse de soumission | Velocidade de submissão | 屈服速度 | 屈服速度
+How fast a captive's will wears down (the host's setting counts). 1: normal. 0.5: takes twice as long. | Con qué rapidez se desgasta la voluntad de un cautivo (vale el ajuste del anfitrión). 1: normal. 0.5: tarda el doble. | À quelle vitesse la volonté d'un captif s'use (le réglage de l'hôte compte). 1 : normal. 0.5 : deux fois plus long. | Com que rapidez a vontade de um cativo se desgasta (vale a opção do anfitrião). 1: normal. 0.5: demora o dobro. | 俘虏意志消磨的速度（以房主的设置为准）。1：正常。0.5：需要两倍时间。 | 俘虜意志消磨的速度（以房主的設置為準）。1：正常。0.5：需要兩倍時間。
+Rank speed | Velocidad de ascenso | Vitesse de progression | Velocidade de promoção | 晋升速度 | 晉升速度
+How fast thralls earn their ranks by working, fighting and living with you (the host's setting counts). 1: normal. 2: twice as fast. | Con qué rapidez suben de rango los siervos al trabajar, luchar y vivir contigo (vale el ajuste del anfitrión). 1: normal. 2: el doble de rápido. | À quelle vitesse les serfs montent en rang en travaillant, combattant et vivant avec toi (le réglage de l'hôte compte). 1 : normal. 2 : deux fois plus vite. | Com que rapidez os servos sobem de posto trabalhando, lutando e vivendo com você (vale a opção do anfitrião). 1: normal. 2: duas vezes mais rápido. | 奴仆通过干活、战斗和与你共同生活提升地位的速度（以房主的设置为准）。1：正常。2：两倍速度。 | 奴僕通過幹活、戰鬥和與你共同生活提升地位的速度（以房主的設置為準）。1：正常。2：兩倍速度。
+Thrall damage | Daño de los siervos | Dégâts des serfs | Dano dos servos | 奴仆伤害 | 奴僕傷害
+How hard thralls hit (the host's setting counts). 1: normal. | Con qué fuerza golpean los siervos (vale el ajuste del anfitrión). 1: normal. | Avec quelle force les serfs frappent (le réglage de l'hôte compte). 1 : normal. | Com que força os servos batem (vale a opção do anfitrião). 1: normal. | 奴仆的攻击力（以房主的设置为准）。1：正常。 | 奴僕的攻擊力（以房主的設置為準）。1：正常。
+Thralls can die | Los siervos pueden morir | Les serfs peuvent mourir | Servos podem morrer | 奴仆会死亡 | 奴僕會死亡
+A thrall beaten in a fight goes down and bleeds out in three minutes, unless someone helps it up or its colony has an infirmary to carry it to. Off: it gets up by itself instead (the host's setting counts). | Un siervo derrotado cae y se desangra en tres minutos, salvo que alguien lo levante o su colonia tenga una enfermería a la que llevarlo. No: se levanta solo (vale el ajuste del anfitrión). | Un serf vaincu tombe et se vide de son sang en trois minutes, à moins que quelqu'un le relève ou que sa colonie ait une infirmerie où le porter. Non : il se relève tout seul (le réglage de l'hôte compte). | Um servo derrotado cai e sangra até morrer em três minutos, a menos que alguém o levante ou que sua colônia tenha uma enfermaria para onde levá-lo. Desligado: ele se levanta por conta própria (vale a opção do anfitrião). | 奴仆战败后会倒下，三分钟后失血而死，除非有人扶起它，或它的殖民地有医务所可以收治。关：它会自己站起来（以房主的设置为准）。 | 奴僕戰敗後會倒下，三分鐘後失血而死，除非有人扶起它，或它的殖民地有醫務所可以收治。關：它會自己站起來（以房主的設置為準）。
+Hunger | Hambre | Faim | Fome | 饥饿 | 飢餓
+Captives and thralls get hungry and need feeding. Off: they never get hungry, so hunger never makes a captive escape or a thrall desert. | Los cautivos y siervos pasan hambre y hay que alimentarlos. No: nunca tienen hambre, así que ningún cautivo escapa ni ningún siervo deserta por ella. | Les captifs et les serfs ont faim et doivent être nourris. Non : ils n'ont jamais faim, donc la faim ne pousse aucun captif à s'enfuir ni aucun serf à déserter. | Cativos e servos sentem fome e precisam ser alimentados. Desligado: nunca sentem fome, então nenhum cativo foge e nenhum servo deserta por causa dela. | 俘虏和奴仆会饥饿，需要喂食。关：它们永远不会饿，因此不会因饥饿而逃跑或离开。 | 俘虜和奴僕會飢餓，需要喂食。關：它們永遠不會餓，因此不會因飢餓而逃跑或離開。
+Thrall aggro range | Alcance de ataque de los siervos | Portée d'agression des serfs | Alcance de ataque dos servos | 奴仆索敌范围 | 奴僕索敵範圍
+How far thralls go after enemies (on a server or as host, the host's setting counts). 0: they never start a fight. 1: normal. 2: twice as far. | Hasta qué distancia persiguen los siervos a los enemigos (en un servidor o como anfitrión, vale el ajuste del anfitrión). 0: nunca inician una pelea. 1: normal. 2: el doble de lejos. | Jusqu'où les serfs poursuivent les ennemis (sur un serveur ou comme hôte, c'est le réglage de l'hôte qui compte). 0 : ils n'engagent jamais le combat. 1 : normal. 2 : deux fois plus loin. | Até que distância os servos vão atrás dos inimigos (em um servidor ou como anfitrião, vale a opção do anfitrião). 0: nunca começam uma luta. 1: normal. 2: o dobro da distância. | 奴仆追击敌人的距离（在服务器上或作为房主时，以房主的设置为准）。0：从不主动开战。1：正常。2：两倍距离。 | 奴僕追擊敵人的距離（在伺服器上或作為房主時，以房主的設置為準）。0：從不主動開戰。1：正常。2：兩倍距離。
+Notebook | Libreta | Carnet | Caderno | 笔记本 | 筆記本
+Opens your notes on everyone you hold: what each one is doing and how it feels. Pick one to read more about it or to give it orders, if it can hear you. | Abre tus notas sobre toda tu gente: qué hace cada uno y cómo se siente. Elige a uno para leer más o darle órdenes, si puede oírte. | Ouvre tes notes sur tous ceux que tu détiens : ce que chacun fait et comment il se sent. Choisis-en un pour en lire plus ou lui donner des ordres, s'il peut t'entendre. | Abre suas notas sobre toda a sua gente: o que cada um está fazendo e como se sente. Escolha um para ler mais ou dar ordens, se ele puder ouvir você. | 打开你对所有手下的笔记：每个人在做什么、心情如何。选择一个可以查看更多，或在它能听见你时下达命令。 | 打開你對所有手下的筆記：每個人在做什麼、心情如何。選擇一個可以查看更多，或在它能聽見你時下達命令。
+Whistle | Silbido | Sifflet | Assobio | 口哨 | 口哨
+Tap: your followers wait where they are, or come along again; while you look at an enemy, a blueprint or (axe in hand) a tree, they go for that instead. Hold: every thrall of yours in earshot drops its work and comes to you, and so do those with a radio if you carry one. | Pulsar: tus seguidores esperan donde están o vuelven a seguirte; si miras a un enemigo, un plano o (hacha en mano) un árbol, van hacia él. Mantener: todos tus siervos que te oigan dejan su trabajo y acuden, y también los que tienen radio si tú llevas una. | Appuyer : ceux qui te suivent attendent sur place, ou te suivent de nouveau ; si tu regardes un ennemi, un plan ou (hache en main) un arbre, ils s'en occupent. Maintenir : tous tes serfs à portée de voix lâchent leur travail et viennent à toi, ainsi que ceux qui ont une radio si tu en portes une. | Tocar: seus seguidores esperam onde estão ou voltam a seguir você; se você olhar para um inimigo, uma planta ou (com o machado na mão) uma árvore, eles vão nisso. Segurar: todos os seus servos que ouvirem largam o trabalho e vêm até você, e também os que têm rádio se você levar um. | 点按：跟随者原地等待，或重新跟上；当你看着敌人、蓝图或（手持斧头时）树木时，他们会去处理它。按住：听得见的所有奴仆会放下工作来到你身边；如果你带着无线电，有无线电的也会来。 | 點按：跟隨者原地等待，或重新跟上；當你看著敵人、藍圖或（手持斧頭時）樹木時，他們會去處理它。按住：聽得見的所有奴僕會放下工作來到你身邊；如果你帶著無線電，有無線電的也會來。
+Colony borders | Fronteras de la colonia | Frontières des colonies | Fronteiras da colônia | 殖民地边界 | 殖民地邊界
+Poles with pennants in the colony's colour show how far it reaches. Off: you don't see them. | Postes con banderines del color de la colonia muestran hasta dónde llega. No: no los ves. | Des poteaux aux fanions de la couleur de la colonie montrent jusqu'où elle s'étend. Non : tu ne les vois pas. | Postes com bandeirinhas da cor da colônia mostram até onde ela vai. Desligado: você não os vê. | 挂着殖民地颜色小旗的杆子标示其范围。关：不显示。 | 掛著殖民地顏色小旗的桿子標示其範圍。關：不顯示。
+Words under prompts | Texto bajo los iconos | Texte sous les touches | Texto sob os ícones | 按键提示文字 | 按鍵提示文字
+A few words under the key say who somebody is and what they are doing, or what the key does. Off: only the pictures. | Unas palabras bajo la tecla dicen quién es alguien y qué hace, o para qué sirve la tecla. No: solo los dibujos. | Quelques mots sous la touche disent qui est quelqu'un et ce qu'il fait, ou à quoi sert la touche. Non : seulement les images. | Algumas palavras sob a tecla dizem quem é alguém e o que faz, ou para que serve a tecla. Desligado: só as imagens. | 按键下方的几个字说明对方是谁、在做什么，或按键的作用。关：只显示图标。 | 按鍵下方的幾個字說明對方是誰、在做什麼，或按鍵的作用。關：只顯示圖標。
+Voices | Voces | Voix | Vozes | 声音 | 聲音
+Captives and thralls grunt, growl and whimper. Off: they stay silent (ropes, eating and fights still sound). | Los cautivos y siervos gruñen, rugen y gimen. No: guardan silencio (las cuerdas, la comida y las peleas siguen sonando). | Les captifs et les serfs grognent, grondent et gémissent. Non : ils se taisent (les cordes, les repas et les combats s'entendent toujours). | Cativos e servos grunhem, rosnam e choramingam. Desligado: ficam em silêncio (cordas, comida e lutas continuam com som). | 俘虏和奴仆会咕哝、咆哮和呜咽。关：保持安静（绳子、进食和战斗仍有声音）。 | 俘虜和奴僕會咕噥、咆哮和嗚咽。關：保持安靜（繩子、進食和戰鬥仍有聲音）。
+Voice volume | Volumen de las voces | Volume des voix | Volume das vozes | 声音音量 | 聲音音量
+How loud their voices are. | El volumen de sus voces. | Le volume de leurs voix. | O volume das vozes deles. | 它们声音的大小。 | 它們聲音的大小。
+Idle sounds | Sonidos en reposo | Sons au repos | Sons em repouso | 闲时声音 | 閒時聲音
+How often they make sounds when nothing is happening. 0: only when something happens (fear, a fight, being bound). 1: about once every minute or two. 2: twice as often. | Cada cuánto hacen ruidos cuando no pasa nada. 0: solo cuando pasa algo (miedo, una pelea, ser atados). 1: más o menos cada uno o dos minutos. 2: el doble. | À quelle fréquence ils font du bruit quand il ne se passe rien. 0 : seulement quand il se passe quelque chose (peur, combat, ligotage). 1 : environ toutes les une ou deux minutes. 2 : deux fois plus souvent. | Com que frequência fazem sons quando nada acontece. 0: só quando algo acontece (medo, uma luta, ser amarrado). 1: mais ou menos a cada um ou dois minutos. 2: o dobro. | 平静时它们多久发出一次声音。0：只在有事发生时（恐惧、战斗、被绑）。1：大约每一两分钟一次。2：两倍频率。 | 平靜時它們多久發出一次聲音。0：只在有事發生時（恐懼、戰鬥、被綁）。1：大約每一兩分鐘一次。2：兩倍頻率。
+
+# ---- what is left over
+@{~1} of {2} | {1} de {2} | {1} de~{2} | {1} de {2} | {2}的{1} | {2}的{1}
+@{#1} {?2} | {1} {2} | {1} {2} | {1} {2} | {2}×{1} | {2}×{1}

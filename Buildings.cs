@@ -217,6 +217,7 @@ public static class Buildings
     {
         r._alignToSurface = d.Leans;
         r._maxDistanceMultiplier = d.Reach;
+        // (In English: the SDK makes the key for its translations out of it. Label puts the player's word there.)
         r._displayName = d.Title;
         var built = r._builtPrefab;
         Pin(built);
@@ -321,7 +322,6 @@ public static class Buildings
 
     static void Book()
     {
-        LocalizationTools.ItemsTable.AddEntry(PageTitle, "Colony");
         var pages = ItemTools.GetHeldPrefab(ItemTools.Identifiers.BlueprintBook).GetComponent<BlueprintBookController>()._pages._pages;
         for (var k = 0; k < Spread.Length; k++)
         {
@@ -339,8 +339,20 @@ public static class Buildings
                 CustomBlueprintManager.CreateBookPage(a, b, Pages[k]);
                 pages[pages.Count - 1]._pageTitleLocalizationId = PageTitle;
             }
-            foreach (var r in new[] { a, b })
-                if (!string.IsNullOrEmpty(r._localizationId)) LocalizationTools.ItemsTable.AddEntry(r._localizationId, Design.Of(r._id).Title);
+        }
+        Label();
+    }
+
+    // What the book calls them, in the language of the game.
+    public static void Label()
+    {
+        if (Camp.Ds) return;
+        LocalizationTools.ItemsTable.AddEntry(PageTitle, Lang.Tr("Colony"));
+        foreach (var d in Design.All)
+        {
+            if (Recipe(d) is not { } r || !r) continue;
+            r._displayName = Lang.Tr(d.Title);
+            if (!string.IsNullOrEmpty(r._localizationId)) LocalizationTools.ItemsTable.AddEntry(r._localizationId, r._displayName);
         }
     }
 

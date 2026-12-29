@@ -84,6 +84,7 @@ public static class Fx
 
     public static void Prompt(ref Transform ui, Vector3 at, int item, string text, string id = "screen.interact", float dist = 4.5f)
     {
+        text = Lang.Tr(text);
         var show = text != null;
         if (!ui)
         {
@@ -113,6 +114,7 @@ public static class Fx
 
     public static void Words(Transform ui, string text)
     {
+        text = Lang.Tr(text);
         var go = text != null && Config.Words && ui && ui.gameObject.activeSelf && ui.GetComponent<LinkUiElement>() is { } l && l ? l.GetUiGameObject() : null;
         if (!go || !go.activeInHierarchy)
         {

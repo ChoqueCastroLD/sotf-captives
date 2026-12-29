@@ -297,7 +297,7 @@ public static class Trips
     public static string Who(Town t)
     {
         if (t.Trip is not { } x) return null;
-        var who = string.Join(" and ", x.Who.Take(2).Select(id => Camp.ByRec(id)?.R.Name).Where(n => n != null));
+        var who = string.Join(" & ", x.Who.Take(2).Select(id => Camp.ByRec(id)?.R.Name).Where(n => n != null));
         return who.Length > 0 ? who : "two of us";
     }
 

@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.1.0
+**Languages**
+- **The whole mod now speaks Spanish, French, Brazilian Portuguese and Chinese** (Simplified and Traditional) as well as English: the notebook, what you see in front of people and buildings, the blueprint book, the radio, the questions it asks and the settings.
+- It follows the language of your game, also when you change it while playing. There is nothing to set up. On a server everyone reads their own language, and old notes about your thralls are translated, too.
+- Things are called what the game itself calls them in your language.
+- Something reads oddly? Leave a comment, or correct it yourself: every word is in one file, `Assets/Words.txt`, on GitHub.
+
+**Notebook**
+- The list of what the storehouse holds is written in one size, and long names are no longer cut off.
+- Long lines stay clear of the rings of the notebook.
+
+Update everyone on a server, and the server itself, to this version.
+
 ## 2.0.5
 **Captives**
 - **A captive stays on the rope when you put the rope in your bag.** Take out your axe, fight or build: it keeps walking behind you as long as you carry a rope. You can tie it up, untie it and bind it again with the rope in the bag, too. To let one go, look at it and hold **E**. Thanks to dhxyaa!

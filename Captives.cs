@@ -52,6 +52,8 @@ public class Captives : SonsMod, ICustomSaveable<Data>, IOnBeforeLoadSaveReceive
     {
         if (OfficialLoader.Missing) return;
         SettingsRegistry.CreateSettings(this, null, typeof(Config));
+        Config.Of = this;
+        Safe(Lang.Init);
         Whistle.Prepare();
         Tones.Prepare();
         Config.NotesEntry?.Notify(() => Safe(Camp.Notes), null);
@@ -147,7 +149,7 @@ public class Captives : SonsMod, ICustomSaveable<Data>, IOnBeforeLoadSaveReceive
 
     static readonly HashSet<string> Seen = new();
 
-    static void Safe(Action a)
+    internal static void Safe(Action a)
     {
         try { a(); }
         catch (Exception e) { Once(e); }

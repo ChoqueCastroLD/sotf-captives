@@ -143,6 +143,7 @@
 
     <ItemGroup>
       <EmbeddedResource Include="Assets\*.png" />
+      <EmbeddedResource Include="Assets\*.txt" LogicalName="Captives.%(Filename)%(Extension)" />
       <EmbeddedResource Include="Assets\*.bin" LogicalName="Captives.%(Filename)%(Extension)" />
       <None Update="manifest.json">
         <CopyToOutputDirectory>Always</CopyToOutputDirectory>

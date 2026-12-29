@@ -1,5 +1,6 @@
 using RedLoader;
 using RedLoader.Preferences;
+using SUI;
 
 namespace Captives;
 
@@ -80,5 +81,28 @@ public static class Config
         ChatterEntry = Category.CreateEntry("chatter", 1f, "Idle sounds",
             "How often they make sounds when nothing is happening. 0: only when something happens (fear, a fight, being bound). 1: about once every minute or two. 2: twice as often.");
         ChatterEntry.SetRange(0, 2);
+        foreach (var e in new ConfigEntry[] { BandEntry, ColoniesEntry, ColonySizeEntry, EveryoneEntry, OpenEntry, TamingEntry, ProgressEntry, DamageEntry, MortalEntry, HungerEntry, AggroEntry, NotesEntry, WhistleEntry, BordersEntry, WordsEntry, VoicesEntry, VolumeEntry, ChatterEntry })
+            if (e != null) English.Add((e, e.DisplayName, e.Description));
+    }
+
+    // ---- in the language of the game ----
+
+    public static Captives Of;
+    static readonly List<(ConfigEntry Entry, string Name, string Text)> English = new();
+
+    // (The page of settings is made once, so it is made again when its words have changed.)
+    public static void Label()
+    {
+        var changed = false;
+        foreach (var (e, name, text) in English)
+        {
+            var now = Lang.Tr(name);
+            changed |= now != e.DisplayName;
+            (e.DisplayName, e.Description) = (now, Lang.Tr(text));
+        }
+        if (!changed || Of == null) return;
+        var old = SettingsRegistry.GetEntry(Of.ID)?.Container?.Root;
+        SettingsRegistry.CreateSettings(Of, null, typeof(Config));
+        if (old) UnityEngine.Object.Destroy(old);
     }
 }

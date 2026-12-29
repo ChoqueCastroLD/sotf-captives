@@ -215,7 +215,9 @@ public static class Towns
         try { s = Sons.Items.Core.ItemDatabaseManager.ItemById(item) is { } d ? (d._uiData?._title is { Length: > 0 } title ? title : d._name) : null; }
         catch (Exception e) { Captives.Once(e); }
         // (Some titles are missing and only the inner name is there: "SnowberrySeed".)
-        return Titles[item] = s is { Length: > 0 } ? System.Text.RegularExpressions.Regex.Replace(s, "(?<=[a-z])(?=[A-Z])", " ").ToLowerInvariant() : "things";
+        Titles[item] = s is { Length: > 0 } ? System.Text.RegularExpressions.Regex.Replace(s, "(?<=[a-z])(?=[A-Z])", " ").ToLowerInvariant() : "things";
+        if (s is { Length: > 0 }) Lang.Thing(Titles[item], item);
+        return Titles[item];
     }
 
     public static string Named(int item, int n) => n + " " + Word(item, n);

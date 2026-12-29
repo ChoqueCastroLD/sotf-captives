@@ -146,7 +146,7 @@ public static partial class Camp
     static void WriteStore(RobbyWorldUi ui, Town t)
     {
         ui.ClearMenu();
-        void Add(int page, int option, string text, int next = -1) => ui.AddMenuItem(page, option, text, next);
+        void Add(int page, int option, string text, int next = -1) => ui.AddMenuItem(page, option, Lang.Tr(text), next);
         var by = Towns.Leads(Net.Me, t) && ByStore(t);
         if (by && Here_.Count > 0) Add(Main, STake, "Take", Grab);
         if (Mine_.Count > 0) Add(Main, SPut, "Put away", Stow);
@@ -238,14 +238,14 @@ public static partial class Camp
     static string Contents(Town t)
     {
         var sb = new System.Text.StringBuilder();
-        sb.Append("<size=125%>What we have</size>\n");
         var l = new List<string>();
-        foreach (var (_, items) in Goods.Kinds) foreach (var i in items) if (Goods.Count(t, i) is var n and > 0) l.Add(Towns.Named(i, n));
+        foreach (var (_, items) in Goods.Kinds) foreach (var i in items) if (Goods.Count(t, i) is var n and > 0) l.Add(Lang.Tr(Towns.Named(i, n)));
+        // (Three columns are written smaller, all but the title.)
+        sb.Append($"<size={(l.Count > 20 ? 160 : 125)}%>What we have</size>\n");
         if (l.Count == 0) return sb.Append("Nothing yet.\n\nWhat they find and don't need\nthemselves goes in here, and so\ndoes whatever you put away.").ToString();
         var wide = l.Count > 20 ? 3 : 2;
-        if (wide == 3) sb.Append("<size=78%>");
-        for (var i = 0; i < l.Count; i++) sb.Append(i % wide == 0 ? "" : $"<pos={i % wide * 100 / wide}%>").Append(Short(l[i], wide == 3 ? 17 : 20)).Append(i % wide == wide - 1 || i == l.Count - 1 ? "\n" : "");
-        return wide == 3 ? sb.Append("</size>").ToString() : sb.ToString();
+        for (var i = 0; i < l.Count; i++) sb.Append(i % wide == 0 ? "" : $"<pos={i % wide * 100 / wide}%>").Append(Short(l[i], wide == 3 ? 22 : 26)).Append(i % wide == wide - 1 || i == l.Count - 1 ? "\n" : "");
+        return sb.ToString();
     }
 
     // ---- the workshop ----
@@ -275,7 +275,7 @@ public static partial class Camp
     static void WriteShop(RobbyWorldUi ui, Town t)
     {
         ui.ClearMenu();
-        void Add(int page, int option, string text, int next = -1) => ui.AddMenuItem(page, option, text, next);
+        void Add(int page, int option, string text, int next = -1) => ui.AddMenuItem(page, option, Lang.Tr(text), next);
         for (var i = 0; i < Goods.Made.Length; i++)
         {
             var g = Goods.Made[i];

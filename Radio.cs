@@ -46,14 +46,17 @@ public static class Radio
         if (!Camp.Ds) Name();
     }
 
+    // Its name, in the language of the game.
+    public static void Label() { if (!Camp.Ds) Name(); }
+
     static void Name()
     {
         if (ItemDatabaseManager.ItemById(Id)?._uiData is not { } ui) return;
         if (ItemDatabaseManager.ItemById(Handset)?._uiData is { } its) { ui._icon = its._icon; ui._outlineIcon = its._outlineIcon ? its._outlineIcon : its._icon; }
-        ui._title = Title;
-        ui._titlePlural = Plural;
-        ui._description = Text;
-        foreach (var (key, value) in new[] { ("", Title), ("_PLURAL", Plural), ("_DESC", Text) }) LocalizationTools.ItemsTable.AddEntry($"I_{Id}{key}", value);
+        ui._title = Lang.Tr(Title);
+        ui._titlePlural = Lang.Tr(Plural);
+        ui._description = Lang.Tr(Text);
+        foreach (var (key, value) in new[] { ("", Title), ("_PLURAL", Plural), ("_DESC", Text) }) LocalizationTools.ItemsTable.AddEntry($"I_{Id}{key}", Lang.Tr(value));
     }
 
     // The world is up: its place on the backpack mat and how it is made.

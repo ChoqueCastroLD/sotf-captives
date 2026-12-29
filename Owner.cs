@@ -36,7 +36,7 @@ static class Owner
     {
         var lines = Net.Client ? new List<string> { $"You are a guest here: type /{(remove ? "removecolony" : "colonies")} in the chat" } : remove ? Remove(what) : List();
         foreach (var s in lines) RLog.Msg("[Captives] " + s);
-        SonsTools.ShowMessage(string.Join("\n", lines), 3 + 2 * lines.Count);
+        SonsTools.ShowMessage(string.Join("\n", lines.Select(Lang.Tr)), 3 + 2 * lines.Count);
     }
 
     // (In a game that a player hosts, the chat doesn't know the host: they are nobody to it, and nobody may do this.)

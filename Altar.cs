@@ -93,7 +93,7 @@ public static partial class Camp
     static void Write(RobbyWorldUi ui, Town t)
     {
         ui.ClearMenu();
-        void Add(int page, int option, string text, int next = -1) => ui.AddMenuItem(page, option, text, next);
+        void Add(int page, int option, string text, int next = -1) => ui.AddMenuItem(page, option, Lang.Tr(text), next);
         var lead = Towns.Leads(Net.Me, t);
         if (lead && ByAltar(t) && Towns.Ready(t)) Add(Main, TGrow, "Make it a " + Towns.Kinds[t.Level + 1]);
         Add(Main, TInfo, "Info");
@@ -150,7 +150,7 @@ public static partial class Camp
         Talk(null);
     }
 
-    static string Faithful(float f) => f switch { < 15 => "all but gone", < 35 => "weak", < 60 => "steady", < 85 => "strong", _ => "burning" };
+    static string Faithful(float f) => f switch { < 15 => "all but gone", < 35 => "weak", < 60 => "steady", < 85 => "deep", _ => "burning" };
 
     static string Everything(Town t)
     {
