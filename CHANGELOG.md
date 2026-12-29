@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1.3
+- Fixed: thralls walked off cliffs. Sent to something they had no way to, a blueprint over the water for example, they went there in a straight line. They now stop at an edge and look for a way around.
+- Builders work on a blueprint over water or past an edge from the nearest spot they can stand on. One they can't get near is skipped, and their page says "can't get to the blueprint". They also stop going after logs at the foot of a cliff.
+- Fixed: left (A) often put the notepad away instead of turning back. It turns back one page per press now, however long you hold it, and only puts the notepad away when there is nothing left to turn back to.
+- Notepad: you stand still while it is open.
+- Hunters and fishers hang meat and fish on your drying racks first, as long as there is a free hook. After that it goes to the storehouse.
+Thanks to dhxyaa!
+
 ## 2.1.2
 - Fixed: tying a captive to a stake, founding a colony and opening the notebook at the altar only reacted to a very quick tap of the key. A slower press works, too, now.
 - Fixed: next to a stake, "is on your rope" could show up instead of "Tie here" while you only had captives and no thralls yet, and the key did nothing.

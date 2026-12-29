@@ -76,11 +76,12 @@ public partial class Captive
         {
             Halt();
             Set("Limping", R.Stage <= Stage.Tied);
-            _stuck = _fails = 0;
+            _stuck = _fails = _edges = 0;
             _leftGoal = default;
             return true;
         }
         if (_posed) { Up(); _poseAt = 0; }
+        if (Swerves()) return false;
         if (Time.time > _stuckAt) Check(goal, far);
         if (Time.time < _straightUntil || far < 3.5f && (!Going || R.Stage == Stage.Tied || Circles(d, far))) Straight(d, pace);
         else Travel(goal, pace, stop);
@@ -106,7 +107,7 @@ public partial class Captive
         _left = left;
         _last = Pos;
         _stuckAt = Time.time + 3;
-        if (ok) { _stuck = 0; return; }
+        if (ok) { _stuck = _edges = 0; return; }
         _stuck++;
         if (!Going) return;
         Halt();
@@ -171,7 +172,8 @@ public partial class Captive
         if (!going || (goal - _aim).sqrMagnitude > 0.36f)
         {
             _aim = goal;
-            _goalS.transform.position = Native.Near(A, goal);
+            // (Towards what it can't get to, a building over the water say, it goes as near as its own ground takes it.)
+            _goalS.transform.position = Native.On(A, Native.Part(A, Pos), goal, out var near) ? near : Native.Near(A, goal);
         }
         var seq = Native.Go(A, pace, Mathf.Max(0.5f, stop - 0.25f));
         if (!seq) { Straight(Fx.Flat(goal - Pos), pace); return; }
@@ -197,6 +199,38 @@ public partial class Captive
     Pace _pace;
     float _stopAt;
 
+    // Nothing to stand on a step ahead, or a slope it would slide down: walking straight on knows no map, and would take it off a cliff. (Down a ledge its
+    // leader went down it follows.)
+    static int _floor;
+    int _edges;
+    float _edgeAt;
+
+    bool Edge(Vector3 way)
+    {
+        if (_floor == 0 && (_floor = ProjectSettings.StandableLayerMask()) == 0) _floor = -1;
+        // (From well above its feet: the ground a step up a steep slope is up there.)
+        var over = Pos + Fx.Flat(way).normalized * 1.1f + Vector3.up * 1.8f;
+        return !Physics.Raycast(over, Vector3.down, 1.8f + (Follows ? 5 : 1.7f), _floor, QueryTriggerInteraction.Ignore);
+    }
+
+    // The game's own walk turns in wide bends, and swings out over an edge its way only runs along: there it stops, turns
+    // on the spot to where its way goes on, and sets off again.
+    float _pivotUntil, _lookAt;
+
+    bool Swerves()
+    {
+        if (Time.time < _pivotUntil && (Time.time < _pivotUntil - 1.1f || Mathf.Abs(Mathf.DeltaAngle(_move.Yaw(), _turnYaw)) > 25)) return true;
+        if (!Going || Time.time < _lookAt) return false;
+        _lookAt = Time.time + 0.08f;
+        if (!_move._onGround || !Edge(A.transform.forward)) return false;
+        var to = A._hasPath && A._pathNodes is { } l && A._pathIndex < l.Count ? l[Mathf.Max(0, A._pathIndex)] : _aim;
+        Halt();
+        if (Fx.Flat(to - Pos) is var d && d.sqrMagnitude > 0.01f) Turn(d, 1.4f);
+        _pivotUntil = Time.time + 1.4f;
+        if (++_edges >= 5) _stuck = Mathf.Max(_stuck, 3);
+        return true;
+    }
+
     void Straight(Vector3 d, Pace pace)
     {
         if (Going) Halt();
@@ -205,6 +239,14 @@ public partial class Captive
         if (_stuck > 0 && Time.time > _detour && d.sqrMagnitude > 2.5f) { _detour = Time.time + 2f; _side = -_side; }
         var v = Straights[(int)pace];
         var way = Time.time < _detour ? Quaternion.Euler(0, 75 * _side, 0) * d : d;
+        if (d.sqrMagnitude > 0.04f && _move._onGround && Edge(way))
+        {
+            // It stops there and looks for a way around. If that ends at an edge, too, there is none.
+            Speed(0);
+            _straightUntil = _detour = 0;
+            if (Time.time > _edgeAt) { _edgeAt = Time.time + 1; if (++_edges >= 2) _stuck = Mathf.Max(_stuck, 3); }
+            return;
+        }
         if (d.sqrMagnitude > 0.001f) Turn(way, 0.2f);
         Set("Limping", R.Stage <= Stage.Tied && v < 0.6f);
         // A step or two away it turns first and then goes, instead of walking in a circle around the spot.
@@ -364,8 +406,8 @@ public partial class Captive
         A.SetPositionAndRotation(p, Quaternion.LookRotation(Fx.Flat((Leader ? Leader.position : Anchor) - p) + Vector3.forward * 0.001f), true);
         _trail.Clear();
         _last = p;
-        _stuck = _fails = 0;
-        _straightUntil = 0;
+        _stuck = _fails = _edges = 0;
+        _straightUntil = _pivotUntil = 0;
         _stuckAt = Time.time + 3;
     }
 }

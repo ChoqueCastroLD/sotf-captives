@@ -205,7 +205,7 @@ public partial class Captive
         GetUp();
         Unstick();
         _there = false;
-        _stuck = 0;
+        _stuck = _edges = 0;
         _leftGoal = default;
         _stuckAt = Time.time + 4;
         _last = Pos;

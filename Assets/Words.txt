@@ -227,6 +227,7 @@ nothing near | nada cerca | rien à proximité | nada por perto | 附近什么�
 no trees near | sin árboles cerca | pas d'arbres à proximité | sem árvores por perto | 附近没有树 | 附近沒有樹
 no logs near | sin troncos cerca | pas de rondins à proximité | sem troncos por perto | 附近没有原木 | 附近沒有原木
 no water near | sin agua cerca | pas d'eau à proximité | sem água por perto | 附近没有水 | 附近沒有水
+can't get to the blueprint | no llega al plano | n'arrive pas jusqu'au plan | não consegue chegar à planta | 到不了蓝图那里 | 到不了藍圖那裡
 no blueprints near | sin planos cerca | pas de plans à proximité | sem plantas por perto | 附近没有蓝图 | 附近沒有藍圖
 no fields here | sin cultivos aquí | pas de champs ici | sem lavoura aqui | 这里没有田地 | 這裡沒有田地
 nothing to make | nada que fabricar | rien à fabriquer | nada para fazer | 没有东西可做 | 沒有東西可做

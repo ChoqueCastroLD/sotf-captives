@@ -16,6 +16,8 @@ public static partial class Camp
         public DryingRackScrewStructure Rack;
         // A colony's storehouse: it holds a bit of everything.
         public Building Barn;
+        // Nobody gets to it: until when it is left alone.
+        public float Off;
         public bool Gone => Barn != null ? !Barn.Root : !Box;
         // (Looked up now and then: they stay where they are, and there can be hundreds.)
         Vector3 _at;
@@ -80,7 +82,7 @@ public static partial class Camp
             var s = Shelves[i];
             if (s.Stale && s.Gone) { Shelves.RemoveAt(i); continue; }
             var x = (s.Pos - at).sqrMagnitude;
-            if (x >= d || !s.Up || !fits(s)) continue;
+            if (x >= d || Time.time < s.Off || !s.Up || !fits(s)) continue;
             d = x;
             best = s;
         }
@@ -89,8 +91,8 @@ public static partial class Camp
 
     public static Shelf StorageWith(Vector3 at, float r, int[] items) => Nearest(at, r, s => { foreach (var id in items) if (s.Count(id) > 0) return true; return false; });
 
-    // With room for one more of an item.
-    public static Shelf StorageFor(Vector3 at, float r, int id) => Nearest(at, r, s => s.Room(id));
+    // With room for one more of an item. Meat and fish hang on a drying rack, as long as there is a free hook.
+    public static Shelf StorageFor(Vector3 at, float r, int id) => (id is 433 or 436 ? Nearest(at, r, s => s.Rack && s.Room(id)) : null) ?? Nearest(at, r, s => s.Room(id));
 
     public static bool TakeFrom(Shelf s, int[] items, out int item)
     {

@@ -249,6 +249,8 @@ public partial class Captive
     static readonly Dictionary<int, int> Split = new() { [395] = 2, [408] = 2, [406] = 4, [577] = 4, [576] = 8 };
     // What the blueprint it stands at still needs and nobody can bring.
     public int Short;
+    // (Instead of an item: it can't get to the blueprint.)
+    public const int Away = 1;
     float _stuckUntil;
 
     // Finishes the blueprints you placed around its spot, a few pieces at a time, from your storages or the ground. The
@@ -262,12 +264,13 @@ public partial class Captive
         foreach (var n in Jobs.Sites(Anchor, Around(35)))
         {
             if (!n.Sons_Ai_Vail_IVailCraftingNode_GetNextItem(out id, out need) || need <= 0) continue;
+            if (!Jobs.Ok(n.Pointer) || BuildFrom(n) == null) { if (lacks == 0) lacks = Away; continue; }
             from = id;
             s = Camp.StorageWith(Anchor, Around(35), new[] { id });
             // Cut wood it makes itself.
             if (s == null && Split.ContainsKey(id)) { from = Log; s = Camp.StorageWith(Anchor, Around(35), new[] { Log }); }
             if (s != null || from is Stick or Rock || from == Log && Jobs.Log(this, Around(60), out log) > 0) { node = n; break; }
-            if (lacks == 0) lacks = id;
+            if (lacks is 0 or Away) lacks = id;
         }
         if (!node)
         {
@@ -282,7 +285,9 @@ public partial class Captive
         if (s != null)
         {
             yield return Walk(s.Pos, Pace.Walk, 2f);
-            while (_there && got < (from == id ? Mathf.Min(most, need) : 1) && s.Take(from)) got++;
+            // (A storage it can't get to is left alone for a while.)
+            if (!Close(s.Pos, 3.5f)) s.Off = Time.time + 60;
+            while (Close(s.Pos, 3.5f) && got < (from == id ? Mathf.Min(most, need) : 1) && s.Take(from)) got++;
         }
         else if (from == Log)
         {
@@ -320,7 +325,12 @@ public partial class Captive
         else if (id == Rock) _rocks = got;
         if (!node) { Store(from, got); yield return SetDown(); yield break; }
         var at = node.transform.position;
-        yield return Walk(at, Pace.Walk, Jobs.Reach(node), 80);
+        if (BuildFrom(node) is { } bench)
+        {
+            var direct = bench == at;
+            yield return Walk(bench, Pace.Walk, direct ? Jobs.Reach(node) : 1.2f, 80);
+            if (node && !Close(bench, direct ? Jobs.Reach(node) + 3 : 4)) { Jobs.Skip(node.Pointer, 120); Store(from, got); yield return SetDown(); yield break; }
+        }
         if (from != id)
         {
             // Split where it is needed.
@@ -353,6 +363,19 @@ public partial class Captive
         yield return Rise();
     }
 
+    bool Close(Vector3 p, float r) => _there || Fx.Flat(p - Pos).magnitude < r && Mathf.Abs(p.y - Pos.y) < 4;
+
+    // Where it works on a blueprint from: right at it, or from the nearest place it can walk to if it stands over water or
+    // an edge. Nowhere if that is too far off.
+    Vector3? BuildFrom(Sons.Crafting.Structures.StructureCraftingNode n)
+    {
+        var at = n.transform.position;
+        var r = Jobs.Reach(n);
+        if (Reaches(at, r)) return at;
+        if (OnMap(at) is not { } p) return AstarPath.active ? null : at;
+        return Fx.Flat(p - at).magnitude < r + 7 && Mathf.Abs(p.y - at.y) < 8 ? p : null;
+    }
+
     // What is left in its hands goes back to a storage, or onto its own pile.
     void Store(int id, int n)
     {
@@ -372,7 +395,7 @@ public static class Jobs
     static readonly Dictionary<IntPtr, float> Skipped = new();
 
     public static void Skip(IntPtr p, float secs) => Skipped[p] = Time.time + secs;
-    static bool Ok(IntPtr p) => !Taken.Contains(p) && (!Skipped.TryGetValue(p, out var t) || Time.time > t);
+    public static bool Ok(IntPtr p) => !Taken.Contains(p) && (!Skipped.TryGetValue(p, out var t) || Time.time > t);
 
     public static void Clear()
     {
@@ -410,7 +433,9 @@ public static class Jobs
         for (var i = 0; i < Around.Count && i < 8; i++)
         {
             var (d, p) = Around[i];
-            if (!c.Reaches(p.transform.position)) { Skip(p.Pointer, 600); count--; continue; }
+            // (Nor what lies at the foot of a cliff: that is a walk of its own.)
+            var off = p.transform.position - c.Anchor;
+            if (Mathf.Abs(off.y) > Mathf.Max(10, Fx.Flat(off).magnitude * 0.7f) || !c.Reaches(p.transform.position)) { Skip(p.Pointer, 600); count--; continue; }
             best = d;
             return p;
         }

@@ -145,6 +145,7 @@ public static partial class Camp
         LocalPlayer.Animator.Play(PadRaise, -1, 0);
         ui._animator.Play(PadRaise, -1, 0);
         Ordering = true;
+        Root(true);
         Trail.Clear();
         _padOff = 0;
         LetGo();
@@ -826,8 +827,7 @@ public static partial class Camp
         {
             var go = _go;
             _go = 0;
-            if (go > 0 && Lines.Count > 0) Pointed();
-            else if (go < 0) Behind();
+            if (go < 0) Behind();
             return;
         }
         // A piece of clothing is tried on as you point at it.
@@ -880,27 +880,47 @@ public static partial class Camp
 
     const string PageTurn = "notebook/notebook_pageturn", Pencil = "pencil_tick";
 
-    // Right on a name in the list turns to its page, and left on the first column turns back.
-    [HarmonyLib.HarmonyPatch(typeof(RobbyWorldUi), nameof(RobbyWorldUi.SelectNextCarousel))]
-    static class Forth
+    // Its keys. The game puts the notepad away on left in the first column, and turns page after page while the key is
+    // held. Here left turns back a page first, and every page takes a press of its own. Only where there is nothing to turn
+    // back to does it put the notepad away, and not when you were still turning back a moment ago.
+    // (SelectNextCarousel and SelectPreviousCarousel are built into this one: hooks on those never run.)
+    [HarmonyLib.HarmonyPatch(typeof(RobbyWorldUi), nameof(RobbyWorldUi.HandlePlayerInput))]
+    static class Keys
     {
-        static bool Prefix(ref bool __result)
+        const float Never = 1e9f;
+        static bool _side;
+        static float _leftAt;
+
+        static void Prefix(RobbyWorldUi __instance)
         {
-            if (!Ordering || Choosing) return true;
-            if (_page == Page.People && Lines.Count > 0) _go = 1;
-            return __result = false;
+            if (!Ordering) { _side = true; return; }
+            var x = InputSystem.GetAxis(InputSystem.Actions.Horizontal);
+            var was = _side;
+            _side = Mathf.Abs(x) > 0.1f;
+            if (!_side)
+            {
+                if (__instance._lastNextPressTime >= Never) __instance._lastNextPressTime = -1;
+                return;
+            }
+            var back = x < 0 && (__instance._previousMenus?.Count ?? 0) <= 1;
+            var idle = x > 0 && (_page is Page.Info or Page.State or Page.Stock || _page == Page.People && Lines.Count == 0);
+            if (!was && back && Trail.Count > 0) _go = -1;
+            var away = back && !was && Trail.Count == 0 && Time.time - _leftAt > 0.5f;
+            if (x < 0) _leftAt = Time.time;
+            if (was || back && !away || idle) __instance._lastNextPressTime = Never;
         }
     }
 
-    [HarmonyLib.HarmonyPatch(typeof(RobbyWorldUi), nameof(RobbyWorldUi.SelectPreviousCarousel))]
-    static class Back
+    // The keys that turn the pages would walk you about as well.
+    static bool _rooted;
+
+    static void Root(bool on)
     {
-        static bool Prefix(RobbyWorldUi __instance)
-        {
-            if (!Ordering || Choosing && (__instance._previousMenus?.Count ?? 0) > 1) return true;
-            if (Trail.Count > 0) _go = -1;
-            return false;
-        }
+        if (on == _rooted) return;
+        var fp = LocalPlayer.FpCharacter;
+        if (on && (!fp || fp.MovementLocked)) return;
+        _rooted = on;
+        if (fp) fp.MovementLocked = on;
     }
 
     static Captive _rename;
@@ -940,6 +960,7 @@ public static partial class Camp
         ui._animator.Play(PadLower, -1, 0);
         InputSystem.SetState(InputState.Menu, false);
         Ordering = false;
+        Root(false);
         _on = null;
         _town = null;
         Trail.Clear();
@@ -1002,6 +1023,7 @@ public static partial class Camp
     {
         if (Ordering) InputSystem.SetState(InputState.Menu, false);
         Ordering = false;
+        Root(false);
         _padOff = _dipAt = _view = 0;
         _held = _go = _rearm = 0;
         _on = _rename = _listener = null;

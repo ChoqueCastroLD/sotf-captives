@@ -252,7 +252,7 @@ public static partial class Camp
             return o switch
             {
                 Order.Gather => c.Stash >= Captive.StashCap ? "pile is full" : "nothing near", Order.Chop => "no trees near", Order.Haul => "no logs near", Order.Fish => c.R.Fish >= 6 ? "pile is full" : "no water near",
-                Order.Build => c.Short > 0 ? "needs " + Towns.Called(c.Short).ToLowerInvariant() : "no blueprints near", Order.Train => "needs a stake", Order.Farm => "no fields here", Order.Craft or Order.Mend => "nothing to make", _ => "waiting",
+                Order.Build => c.Short == Captive.Away ? "can't get to the blueprint" : c.Short > 0 ? "needs " + Towns.Called(c.Short).ToLowerInvariant() : "no blueprints near", Order.Train => "needs a stake", Order.Farm => "no fields here", Order.Craft or Order.Mend => "nothing to make", _ => "waiting",
             };
         return o switch
         {
