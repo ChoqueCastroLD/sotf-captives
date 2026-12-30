@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.5
+- Fixed: with Garden Beds, an error came up ("Object reference not set to an instance of an object") the first time a farmer looked at a garden bed. It did no harm.
+- Fixed: a hauler or woodcutter could stop with an error when none of the nearest logs could be reached.
+- Fixed: an error when a building was torn down while a thrall was on its way to it.
+
 ## 2.1.4
 - New tab in the blueprint book: the red one with the skull, at the top left. It opens the colony's six pages, starting with the altar and the tent.
 - The page headers have the colour of the tab.

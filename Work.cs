@@ -439,6 +439,8 @@ public static class Jobs
             best = d;
             return p;
         }
+        // (More of them farther off, but none it could get to so far: none, for now.)
+        count = 0;
         return null;
     }
 

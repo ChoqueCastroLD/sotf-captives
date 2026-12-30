@@ -51,7 +51,14 @@ public sealed class Building
     ScrewStructureDestruction Walls => _walls ? _walls : Root ? _walls = Root.GetComponent<ScrewStructureDestruction>() : null;
     public bool Hurt => Walls is { } w && w && w._currentHp < w._structureHp - 1;
     public void Repair(float part) { if (Walls is { } w && w) w._currentHp = Mathf.Min(w._structureHp, w._currentHp + (int)(w._structureHp * part)); }
-    public Vector3 At(Vector3 p) => Root.TransformPoint(p);
+    // (Somebody may still be on the way to it when it is torn down.)
+    Quaternion _turn = Quaternion.identity;
+    public Vector3 At(Vector3 p)
+    {
+        if (!Root) return Pos + _turn * p;
+        _turn = Root.rotation;
+        return Root.TransformPoint(p);
+    }
     public Vector3 Top => Pos + Vector3.up * (D.Mid.y + D.Size.y / 2);
     // A place at it for the n-th one to stand.
     public Vector3 Round(int n) => D.Round.Length == 0 ? At(new Vector3(0, 0, D.Mid.z + D.Size.z / 2 + 0.6f)) : At(D.Round[((n % D.Round.Length) + D.Round.Length) % D.Round.Length]);

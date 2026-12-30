@@ -118,23 +118,24 @@ static class Earth
         }
     }
 
-    static bool Past(Vector3 at, FieldInfo until)
+    static bool Past(Vector3 at, bool wet)
     {
-        try { return Here && _near.Invoke(null, new object[] { at, 0.6f }) is { } p && (float)until.GetValue(p) < (float)_now.Invoke(null, null); }
+        // (The fields are known only once Here has looked: never hand them in from outside.)
+        try { return Here && _near.Invoke(null, new object[] { at, 0.6f }) is { } p && (float)(wet ? _wet : _rich).GetValue(p) < (float)_now.Invoke(null, null); }
         catch (Exception e) { Captives.Once(e); return false; }
     }
 
-    public static bool Dry(Vector3 at) => Past(at, _wet);
-    public static bool Poor(Vector3 at) => Past(at, _rich);
+    public static bool Dry(Vector3 at) => Past(at, true);
+    public static bool Poor(Vector3 at) => Past(at, false);
 
-    static void Do(object kind, Vector3 at, int n)
+    static void Do(bool water, Vector3 at, int n)
     {
-        try { if (Here) _handle.Invoke(null, new[] { kind, at, n }); }
+        try { if (Here) _handle.Invoke(null, new[] { water ? _water : _feed, at, n }); }
         catch (Exception e) { Captives.Once(e); }
     }
 
-    public static void Water(Vector3 at) => Do(_water, at, 4);
-    public static void Feed(Vector3 at) => Do(_feed, at, 2);
+    public static void Water(Vector3 at) => Do(true, at, 4);
+    public static void Feed(Vector3 at) => Do(false, at, 2);
 }
 
 // The vehicles of Joyride, if that mod is there: a tinker keeps their tanks full.
