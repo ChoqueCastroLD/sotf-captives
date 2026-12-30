@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.4
+- New tab in the blueprint book: the red one with the skull, at the top left. It opens the colony's six pages, starting with the altar and the tent.
+- The page headers have the colour of the tab.
+- Fixed: with low texture quality the colony's pages were too blurry to read.
+- Fixed: once the book had been on a page added by a mod, the tabs no longer showed which page was open, and the keys for "Switch Mode" and "Close" were missing.
+
 ## 2.1.3
 - Fixed: thralls walked off cliffs. Sent to something they had no way to, a blueprint over the water for example, they went there in a straight line. They now stop at an edge and look for a way around.
 - Builders work on a blueprint over water or past an edge from the nearest spot they can stand on. One they can't get near is skipped, and their page says "can't get to the blueprint". They also stop going after logs at the foot of a cliff.

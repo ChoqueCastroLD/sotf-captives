@@ -24,7 +24,7 @@ Single player, multiplayer and dedicated servers, with everything available to e
 1. Beat a cannibal until it collapses. With a **rope** in your bag look at it and hold **E**. It gets up with its wrists tied and walks behind you, as long as you carry a rope.
 2. At home tie it to a **stake**, or to a stick you stood upright in the ground, and feed it. After a day or so its will breaks.
 3. **Hold E** on your thrall to take it along or to send it back to work. **Tap E** for your notepad with all the orders.
-4. By yourself you can hold three. For more, open the blueprint book, build an **altar** and press **E** on it to found a colony.
+4. By yourself you can hold three. For more, open the blueprint book (the red tab at the top left), build an **altar** and press **E** on it to found a colony.
 5. Build a tent and a feeding trough. From then on your people look after themselves, and the altar tells you what the colony needs next.
 
 ![A village by day](screenshots/01-village.jpg)
@@ -137,7 +137,7 @@ A severed head counts as two sacrifices, a skull, an arm or a leg as one. A capt
 
 ## Buildings
 
-They are on pages of their own in the blueprint book. Build them yourself or let your builders do it.
+They are on pages of their own in the blueprint book: the red tab with the skull, at the top left. Build them yourself or let your builders do it.
 
 | Building | What it is for |
 |---|---|

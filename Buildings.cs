@@ -335,6 +335,8 @@ public static class Buildings
                 {
                     Pages[k] = AssetLoaders.LoadTextureFromAssembly(typeof(Buildings).Assembly, $"Assets.{Spread[k].Item1}.png");
                     Pages[k].hideFlags = HideFlags.HideAndDontSave;
+                    // (Readable with low texture quality, too.)
+                    Pages[k].ignoreMipmapLimit = true;
                 }
                 CustomBlueprintManager.CreateBookPage(a, b, Pages[k]);
                 pages[pages.Count - 1]._pageTitleLocalizationId = PageTitle;
@@ -342,6 +344,8 @@ public static class Buildings
         }
         Label();
     }
+
+    public static bool Page(Sons.Crafting.BlueprintBookPageData p) => p != null && p._topRecipe && Ours(p._topRecipe._id);
 
     // What the book calls them, in the language of the game.
     public static void Label()
