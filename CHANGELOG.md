@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.6
+- Your captives and thralls no longer keep you from sleeping when they are close to you, and they no longer raise the chance of a visit in the night. Wild cannibals still do both.
+- Your captives and thralls are no longer hurt by fences wired with electricity, nor by spiked walls.
+
 ## 2.1.5
 - Fixed: with Garden Beds, an error came up ("Object reference not set to an instance of an object") the first time a farmer looked at a garden bed. It did no harm.
 - Fixed: a hauler or woodcutter could stop with an error when none of the nearest logs could be reached.

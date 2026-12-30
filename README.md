@@ -311,7 +311,7 @@ None of these are needed. If you have them, your people use them:
 
 ## Good to know
 
-- Captives and thralls don't stop you from sleeping next to them.
+- Captives and thralls don't stop you from sleeping next to them, and wired fences and spiked walls leave them alone.
 - Kelvin and Virginia leave your captives and thralls alone, and also a downed cannibal you can capture.
 - Your traps know your people: they walk over them without setting them off.
 - A thrall outside a colony that starves gets its will back. At 50 % it **deserts** and turns wild again. One that lives in a colony stops working when there is nothing to eat, but it stays.

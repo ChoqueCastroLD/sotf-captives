@@ -833,21 +833,53 @@ public static partial class Camp
         }
     }
 
-    // Captives don't keep the player awake: the sleep check runs with their actors switched off for that moment,
-    // and the "enemy nearby" pass on sleeping neither counts nor moves them.
-    [HarmonyLib.HarmonyPatch(typeof(SleepingManager), nameof(SleepingManager.InCombat))]
+    // Nor do wired fences shock them, nor spiked walls cut them.
+    [HarmonyLib.HarmonyPatch(typeof(Construction.ElectricShockWeapon), nameof(Construction.ElectricShockWeapon.OnTriggerEnter))]
+    static class FenceTouched { static bool Prefix(Collider other) => !OurBody(other); }
+
+    [HarmonyLib.HarmonyPatch(typeof(Construction.DefenseWeapon), nameof(Construction.DefenseWeapon.OnTriggerEnter))]
+    static class SpikesTouched { static bool Prefix(Collider other) => !OurBody(other); }
+
+    static bool OurBody(Collider c)
+    {
+        if (All.Count == 0 || !c) return false;
+        var a = c.GetComponentInParent<VailActor>();
+        return a && Held(a);
+    }
+
+    // Captives don't keep the player awake: while the game looks for enemies around the bed, ours pass for Kelvin.
+    // (SleepingManager.InCombat is no use for this: nothing in the game calls it.)
+    [HarmonyLib.HarmonyPatch(typeof(VailActorManager), nameof(VailActorManager.IsPlayerInCombatInternal))]
     static class SleepNear
     {
-        static readonly List<VailActor> Off = new();
+        static readonly List<(VailActor A, VailActorTypeId Was)> Off = new();
 
         static void Prefix()
         {
-            foreach (var c in All) if (c.Holding && c.A.enabled) { c.A.enabled = false; Off.Add(c.A); }
+            foreach (var c in All) if (c.Holding && c.A._id != VailActorTypeId.Robby) { Off.Add((c.A, c.A._id)); c.A._id = VailActorTypeId.Robby; }
         }
 
-        static void Postfix()
+        static void Finalizer()
         {
-            foreach (var a in Off) if (a) a.enabled = true;
+            foreach (var (a, was) in Off) if (a) a._id = was;
+            Off.Clear();
+        }
+    }
+
+    // The chance of a visit in the night grows with the enemies around: ours don't count there either.
+    [HarmonyLib.HarmonyPatch(typeof(SleepingManager.NearEnemyCheck), nameof(SleepingManager.NearEnemyCheck.StartInterruptCheck))]
+    static class SleepCount
+    {
+        static readonly List<(WorldSimActor W, VailActorTypeId Was)> Off = new();
+
+        static void Prefix()
+        {
+            foreach (var c in All) if (c.R.Stage != Stage.Escaped && c.World is { } w && w._typeId != VailActorTypeId.Robby) { Off.Add((w, w._typeId)); w._typeId = VailActorTypeId.Robby; }
+        }
+
+        static void Finalizer()
+        {
+            foreach (var (w, was) in Off) w._typeId = was;
             Off.Clear();
         }
     }
