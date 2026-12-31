@@ -93,7 +93,7 @@ public partial class Captive
         _acquireAt = Time.time + 1;
         var ws = World;
         if (ws == null) return false;
-        if (R.Stage != Stage.Escaped) ws._alwaysRelevant = true;
+        if (R.Stage != Stage.Escaped) { ws._alwaysRelevant = true; ws._lifetimeEndHours = 0; }
         if (_gps != R.Gps) Gps(R.Gps);
         var a = Camp.ById(R.Id);
         if (!a || !a.GetAnimator()) return false;
@@ -919,7 +919,12 @@ public partial class Captive
     public void Release(bool keepGps)
     {
         var ws = World;
-        if (ws != null) ws._alwaysRelevant = false;
+        if (ws != null)
+        {
+            ws._alwaysRelevant = false;
+            // A raider goes the way raiders go: it is off the island again some time later.
+            if (ws._spawnedBy == null) ws._lifetimeEndHours = VailWorldSimulation.Instance().TimeInHours + 48;
+        }
         if (!keepGps) Gps(false);
         var a = A;
         if (a)

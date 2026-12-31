@@ -884,6 +884,18 @@ public static partial class Camp
         }
     }
 
+    // Raiders and search parties live for a few hours only. The game deletes them when that time is up, but not while they
+    // are loaded: a raider bound at home was gone the moment every player went into a cave or a bunker. Whoever is bound
+    // stays (Captive.Acquire); here for those in a save, before the island's first tick deletes them.
+    static void Remain()
+    {
+        var sim = VailWorldSimulation.Instance();
+        if (sim) foreach (var r in Saved.List) if (r.Stage != Stage.Escaped && sim.FindWorldActor(r.Id) is { } w) w._lifetimeEndHours = 0;
+    }
+
+    [HarmonyLib.HarmonyPatch(typeof(VailWorldSimulation), nameof(VailWorldSimulation.OnAfterLoad))]
+    static class Loaded { static void Postfix() => Captives.Safe(Remain); }
+
     static bool Ours(WorldSimActor w) => w != null && ByRec(w.UniqueId) is { R.Stage: not Stage.Escaped };
 
     [HarmonyLib.HarmonyPatch(typeof(SleepingManager.NearEnemyCheck), nameof(SleepingManager.NearEnemyCheck.ChooseClosestActor))]

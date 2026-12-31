@@ -455,6 +455,7 @@ public static partial class Camp
         Graves.Reset();
         Buildings.Reset(Saved);
         Scenery.Reset();
+        if (data != null) Captives.Safe(Remain);
     }
 
     // A record from before 2.0: what it already had it keeps.

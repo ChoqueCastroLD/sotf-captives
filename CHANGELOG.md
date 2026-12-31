@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.7
+- Fixed: captives and thralls could vanish for good while you were in a cave or a bunker. It happened to those taken from raids and search parties: the game only gives them a few hours to live, and deleted them when that time was up and every player was underground. Now they stay.
+- Saves from before this version are covered too, for everyone who is still with you. Those already gone can't be brought back.
+
 ## 2.1.6
 - Your captives and thralls no longer keep you from sleeping when they are close to you, and they no longer raise the chance of a visit in the night. Wild cannibals still do both.
 - Your captives and thralls are no longer hurt by fences wired with electricity, nor by spiked walls.
