@@ -515,7 +515,7 @@ public partial class Captive
     {
         if (R.Stage != Stage.Thrall || !Soldier || t.Barn == null) return 0;
         if (R.Weapon == 0) foreach (var w in Blades) if (Weapons.ContainsKey(w) && Goods.Count(t, w) > 0 && R.Rank >= Ranks.For(w, false)) return w;
-        if (CanArmor && R.Armor < Ranks.Armor(R.Rank)) foreach (var a in Camp.Armours) if (Goods.Count(t, a) > 0) return a;
+        if (CanArmor) for (var i = Camp.Armours.Length - 1; i >= 0; i--) if (Goods.Count(t, Camp.Armours[i]) > 0 && Improves(Camp.Armours[i])) return Camp.Armours[i];
         return 0;
     }
 
@@ -529,7 +529,7 @@ public partial class Captive
         yield return Hold("InvestigateBush", 1.6f, barn.Pos);
         if (Better(t) != item || !Goods.Take(t, item)) yield break;
         if (Weapons.ContainsKey(item)) { R.Weapon = item; R.WeaponPlated = false; Arm(); }
-        else AddArmor();
+        else AddArmor(item);
         Fx.Sound(Fx.RopeBind, Chest);
         Net.Dirty(this);
         yield return Hold("IdleFidget", 2);

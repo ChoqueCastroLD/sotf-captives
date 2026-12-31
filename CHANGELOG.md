@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.8
+- Fixed: whatever armour you gave a thrall, it got the simplest kind its body has: leaf on most men, which breaks at the first hit. Now leaf, bone, creepy and solafite armour look like what they are and are as strong as they should be. (Cannibals have no hide or tech armour of their own: hide becomes bone, tech becomes creepy.)
+- New: better armour takes the place of the poorest pieces, so you can improve a thrall that is already fully dressed. Each armour changes two pieces.
+- Armour you gave before this version becomes bone armour. Some cannibals lack a kind: women have no leaf, and muddies only wear creepy.
+- Fighters in a colony take the best armour from the storehouse first.
+
 ## 2.1.7
 - Fixed: captives and thralls could vanish for good while you were in a cave or a bunker. It happened to those taken from raids and search parties: the game only gives them a few hours to live, and deleted them when that time was up and every player was underground. Now they stay.
 - Saves from before this version are covered too, for everyone who is still with you. Those already gone can't be brought back.

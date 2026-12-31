@@ -281,7 +281,7 @@ public partial class Captive
         Cleanse();
         if (A.GetHealth() <= 0) { if (R.Stage == Stage.Thrall) Camp.Grieve(this); A.ForceDeath(); return; }
         if (_carryOff > 0 && Time.time > _carryOff) { _carryOff = 0; Carry(0); }
-        if (_recount > 0 && Time.time > _recount) { _recount = 0; if (R.Armor >= 0) _shownArmor = R.Armor = Mathf.Min(R.Armor, Pieces()); }
+        if (_recount > 0 && Time.time > _recount) { _recount = 0; if (R.Armor >= 0) Recount(); }
         if (R.Down > 0) { Fallen(); return; }
         if (_unnoticed) Noticed(true);
         if (_falls && R.Stage == Stage.Thrall) { Fall(); return; }

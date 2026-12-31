@@ -187,13 +187,6 @@ public partial class Captive
 
     static bool On(NpcArmourSystem.ArmourSlotInfo i) => i != null && i._piece && i._slot && i._slot.activeInHierarchy;
 
-    public int Pieces()
-    {
-        var n = 0;
-        if (Suit is { } s && s._armourSlots != null) foreach (var i in s._armourSlots) if (On(i)) n++;
-        return n;
-    }
-
     // A piece that soaks a whole hit breaks with no health lost, so Hurt() never sees it: recount after any break.
     [HarmonyLib.HarmonyPatch(typeof(NpcArmourSystem), nameof(NpcArmourSystem.Sons_Ai_Vail_IArmorSystem_BreakArmorSlot))]
     static class PieceBroke
@@ -204,52 +197,136 @@ public partial class Captive
         }
     }
 
-    public void AddArmor()
+    // How good a piece is: 1 leaf, 2 bone, 3 creepy, 4 solafite. These are the ones the cannibals have models for: hide
+    // passes for bone, and tech for creepy. Every body has its own choice (a muddy only wears creepy), and a piece it has
+    // no model for becomes the next one down, or else its simplest.
+    static int Grade(int item) => item switch { 473 => 1, 494 or 519 => 2, 554 or 593 => 3, 727 => 4, _ => 0 };
+    static int Grade(string model) => model.Contains("Leaf") ? 1 : model.Contains("Creepy") ? 3 : model.Contains("Gold") ? 4 : 2;
+
+    // R.Plates holds the grade of each piece, three bits for each, in the order of ArmorOrder (0 = nothing there).
+    static int At(int plates, int k) => plates >> 3 * k & 7;
+    static int With(int plates, int k, int grade) => plates & ~(7 << 3 * k) | grade << 3 * k;
+    static int Count(int plates) { var n = 0; for (var k = 0; k < ArmorMax; k++) if (At(plates, k) != 0) n++; return n; }
+
+    // Armour from before 2.1.8, when nobody wrote down what it was made of.
+    public static int Plain(int pieces) { var p = 0; for (var k = 0; k < Mathf.Min(pieces, ArmorMax); k++) p = With(p, k, 2); return p; }
+
+    static NpcArmourSlot.ArmorTierPiece Model(NpcArmourSystem.ArmourSlotInfo inf, int grade, out int got)
     {
-        R.Armor = Mathf.Min(ArmorMax, (R.Armor < 0 ? Pieces() : R.Armor) + ArmorPerItem);
-        Dress();
-        if (A && Pieces() < R.Armor) _shownArmor = R.Armor = Pieces();
+        NpcArmourSlot.ArmorTierPiece best = null;
+        got = 0;
+        var tiers = inf != null && inf._slot && inf._slot.GetComponent<NpcArmourSlot>() is { } slot && slot ? slot._armorTierPieces : null;
+        for (var t = 0; tiers != null && t < tiers.Count; t++)
+        {
+            if (tiers[t] is not { } tp || !tp.ArmourPiece) continue;
+            var g = Grade(tp.ArmourPiece.name);
+            if (best == null || (g <= grade ? got > grade || g > got : got > grade && g < got)) (best, got) = (tp, g);
+        }
+        return best;
     }
 
-    // Shows exactly R.Armor pieces (the game's own creepy armour, so hits still break them).
+    // What it wears now: what it was given, or what it came with.
+    int Plating
+    {
+        get
+        {
+            if (R.Armor >= 0) return R.Plates;
+            var p = 0;
+            if (CanArmor) for (var k = 0; k < ArmorMax; k++) if (Suit._armourSlots[ArmorOrder[k]] is var i && On(i)) p = With(p, k, Grade(i._piece.name));
+            return p;
+        }
+    }
+
+    // Two pieces of it: on the bare spots first, as far as its rank allows, then in place of the poorest.
+    int Added(int item)
+    {
+        var p = Plating;
+        if (!CanArmor) return p;
+        var (left, room, slots) = (ArmorPerItem, Ranks.Armor(R.Rank) - Count(p), Suit._armourSlots);
+        for (var k = 0; k < ArmorMax && left > 0 && room > 0; k++)
+        {
+            if (At(p, k) != 0 || Model(slots[ArmorOrder[k]], Grade(item), out var g) == null) continue;
+            p = With(p, k, g);
+            left--;
+            room--;
+        }
+        for (var low = 1; low < 4 && left > 0; low++)
+            for (var k = 0; k < ArmorMax && left > 0; k++)
+            {
+                if (At(p, k) != low || Model(slots[ArmorOrder[k]], Grade(item), out var g) == null || g <= low) continue;
+                p = With(p, k, g);
+                left--;
+            }
+        return p;
+    }
+
+    public bool Improves(int item) => CanArmor && Added(item) != Plating;
+
+    // (A guest writes it down too, until the host's answer comes.)
+    public void AddArmor(int item)
+    {
+        R.Plates = Added(item);
+        R.Armor = Count(R.Plates);
+        if (Camp.Host) Dress();
+    }
+
+    // What broke off is gone.
+    void Recount()
+    {
+        if (!CanArmor) return;
+        var p = R.Plates;
+        for (var k = 0; k < ArmorMax; k++) if (At(p, k) != 0 && !On(Suit._armourSlots[ArmorOrder[k]])) p = With(p, k, 0);
+        if (p == R.Plates) return;
+        _shownArmor = R.Plates = p;
+        R.Armor = Count(p);
+        Net.Dirty(this);
+    }
+
+    // Shows exactly the pieces of R.Plates (the game's own armour, so hits still break them).
     public void Dress()
     {
-        if (R.Armor < 0 || _shownArmor == R.Armor || !CanArmor) return;
-        _shownArmor = R.Armor;
+        if (R.Armor < 0 || _shownArmor == R.Plates || !CanArmor) return;
         var ar = Suit;
+        var p = R.Plates;
         try
         {
-            // Only add the missing pieces and switch off the extras. SetArmorLevel would destroy the pieces already
-            // worn at the end of the frame, after this loop had counted them as on.
+            // Only what differs is changed. SetArmorLevel would destroy the pieces already worn at the end of the frame,
+            // after this loop had counted them as on.
             for (var k = 0; k < ArmorMax; k++)
             {
                 var inf = ar._armourSlots[ArmorOrder[k]];
                 if (inf == null || !inf._slot) continue;
                 var on = On(inf);
-                if (k < R.Armor && !on)
+                if (At(p, k) == 0)
                 {
-                    var slot = inf._slot.GetComponent<NpcArmourSlot>();
-                    // The lightest tier that has a model: regular cannibals keep an empty first tier.
-                    var tiers = slot ? slot._armorTierPieces : null;
-                    var ti = -1;
-                    for (var t = 0; tiers != null && t < tiers.Count && ti < 0; t++) if (tiers[t] != null && tiers[t].ArmourPiece) ti = t;
-                    if (ti < 0) continue;
-                    var tp = tiers[ti];
-                    inf._slot.SetActive(true);
-                    tp.Enabled = true; // a tier the body didn't roll stays switched off and spawns nothing
-                    slot.SpawnArmourPiece(tp);
-                    if (!tp.PieceInstance) continue;
-                    inf.SetupArmourPiece(tp.PieceInstance, ArmorOrder[k], ar._animationRoot);
-                    inf.SetActive(true);
-                    inf.ShowRenderer(true);
-                }
-                else if (k >= R.Armor && on)
-                {
+                    if (!on) continue;
                     inf.SetActive(false);
                     inf.ShowRenderer(false);
+                    continue;
                 }
+                var tp = Model(inf, At(p, k), out var g);
+                p = With(p, k, tp == null ? 0 : g);
+                if (tp == null) continue;
+                var same = inf._piece && Grade(inf._piece.name) == g;
+                if (on && same) continue;
+                var slot = inf._slot.GetComponent<NpcArmourSlot>();
+                if (inf._piece && !same)
+                {
+                    inf.RemovePiece();
+                    // (It is only destroyed at the end of the frame: until then the slot would take it for a good one.)
+                    foreach (var t in slot._armorTierPieces) if (t != null) t.PieceInstance = null;
+                }
+                inf._slot.SetActive(true);
+                tp.Enabled = true; // a tier the body didn't roll stays switched off and spawns nothing
+                slot.SpawnArmourPiece(tp);
+                if (!tp.PieceInstance) { p = With(p, k, 0); continue; }
+                inf.SetupArmourPiece(tp.PieceInstance, ArmorOrder[k], ar._animationRoot);
+                inf.SetActive(true);
+                inf.ShowRenderer(true);
             }
         }
         catch (Exception e) { RedLoader.RLog.Warning("[Captives] armour: " + e.Message); }
+        if (Camp.Host) (R.Plates, R.Armor) = (p, Count(p));
+        _shownArmor = R.Plates;
     }
 }

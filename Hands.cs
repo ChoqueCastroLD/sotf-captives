@@ -680,7 +680,7 @@ public static partial class Camp
                 // Seen locally at once so the bag can't take a second one before the host's answer.
                 Net.Ask(Net.Req.Give, c.R.Id, id, plated ? 1 : 0, refund: () => GiveBack(id, 1, plated));
                 if (Captive.Weapons.ContainsKey(id)) c.R.Weapon = id;
-                else c.R.Armor = Mathf.Min(Captive.ArmorMax, (c.R.Armor < 0 ? c.Pieces() : c.R.Armor) + Captive.ArmorPerItem);
+                else c.AddArmor(id);
             }
             return false;
         }
@@ -692,7 +692,7 @@ public static partial class Camp
         if (Food.Contains(id)) return Hungry(c) || Wounded(c);
         if (c.R.Stage != Stage.Thrall || c.Leaving) return false;
         if (Captive.Weapons.ContainsKey(id)) return id != c.R.Weapon && c.R.Rank >= Ranks.For(id, plated);
-        return Armours.Contains(id) && c.CanArmor && (c.R.Armor < 0 ? c.Pieces() : c.R.Armor) < Ranks.Armor(c.R.Rank);
+        return Armours.Contains(id) && c.Improves(id);
     }
 
     public static bool Plated(Sons.Inventory.ItemInstance ii) => ii != null && ii.TryGetModule<Sons.Inventory.ItemPlatingItemInstanceModule>(out var p) && p.IsPlated;
@@ -731,7 +731,7 @@ public static partial class Camp
         }
         else
         {
-            c.AddArmor();
+            c.AddArmor(id);
             c.Act("CatchBreath", 2);
         }
         if (c.A) Fx.Sound(Fx.Drop, c.Chest);

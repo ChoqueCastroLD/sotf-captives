@@ -468,6 +468,7 @@ public static partial class Camp
         r.Note ??= "";
         r.MasterName ??= "";
         if (r.Skill == null || r.Skill.Length < Rec.Trades) r.Skill = (r.Skill ?? Array.Empty<float>()).Concat(new float[Rec.Trades]).Take(Rec.Trades).ToArray();
+        if (r.Armor > 0 && r.Plates == 0) r.Plates = Captive.Plain(r.Armor);
         if (r.V >= Rec.Now) return;
         var was = r.V;
         r.V = Rec.Now;

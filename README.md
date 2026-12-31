@@ -101,7 +101,7 @@ Thralls fight with the game's own cannibal skills. Give one a weapon and it carr
 
 ![Every weapon a thrall can carry](screenshots/04-weapons.jpg)
 
-Any armour you give it (leaf, bone, deer hide, tech, creepy or solafite) becomes two more pieces of armour on its body, up to 10. The armour takes hits for it and breaks piece by piece.
+Any armour you give it (leaf, bone, deer hide, tech, creepy or solafite) becomes two pieces of armour on its body, up to 10. Leaf, bone, creepy and solafite look like what they are and are as strong as the game makes them; hide counts as bone, tech as creepy. Better armour takes the place of the poorest pieces. The armour takes hits for it and breaks piece by piece.
 
 ![Armour, from none to full](screenshots/05-armour.jpg)
 

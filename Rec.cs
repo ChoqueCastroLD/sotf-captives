@@ -29,6 +29,8 @@ public class Rec
     // 1.6.0: the weapon given to a thrall (0 = none) and how many armour pieces it wears (-1 = the body's own armour).
     public int Weapon;
     public int Armor = -1;
+    // 2.1.8: what each of those pieces is made of (see Captive.Plates).
+    public int Plates;
     // 1.7.0: the area it is in (0 = the surface, otherwise the game's cave or bunker AreaMask).
     public int Area;
     // 1.7.0: the given weapon was solafite-plated (it comes back plated).

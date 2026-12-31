@@ -26,7 +26,7 @@ public class Net : Packets.NetEvent
 
     // (1, 2 and 6 were used before 2.0.)
     const byte Status = 3, Sound = 4, Voice = 5, Give = 7, Area = 8, GivePlated = 9, Ack = 10, GiveAck = 11, Hello = 12, Roster = 20, State = 21, Request = 22, Whistled = 23,
-        Colony = 24, Players = 25, Who = 26, Trough = 27, Barn = 28, Throw = 29, Fallen = 30;
+        Colony = 24, Players = 25, Who = 26, Trough = 27, Barn = 28, Throw = 29, Fallen = 30, Plates = 218;
 
     const int Retries = 5, MaxDowned = 16, PerRoster = 5, PerState = 34;
 
@@ -454,6 +454,9 @@ public class Net : Packets.NetEvent
             w.WriteULong(r.Master);
             w.WriteString(Names.Clean(r.MasterName));
         }
+        // (At the end, behind a mark: a player with an older version doesn't read this far.)
+        w.WriteByte(Plates);
+        for (var i = from; i < from + n; i++) w.WriteInt(l[i].R.Plates);
         Send(p);
     }
 
@@ -964,6 +967,7 @@ public class Net : Packets.NetEvent
     static void ReadRoster(UdpPacket r)
     {
         var n = r.ReadByte();
+        var told = new Captive[n];
         for (var i = 0; i < n; i++)
         {
             var id = r.ReadInt();
@@ -1003,6 +1007,12 @@ public class Net : Packets.NetEvent
             rec.Rest = (has & 4) != 0 ? 1 : 0;
             rec.Master = r.ReadULong();
             rec.MasterName = r.ReadString();
+            told[i] = c;
+        }
+        var known = r.CanRead(8) && r.ReadByte() == Plates;
+        foreach (var c in told)
+        {
+            c.R.Plates = known ? r.ReadInt() : Captive.Plain(c.R.Armor);
             c.Told();
         }
     }
