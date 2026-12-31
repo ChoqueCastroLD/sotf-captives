@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.9
+- Fixed: "Offer" at the altar only saw what was in your bag. Now it also takes what lies in the colony's storehouse and in the storages inside its circle (those first, your bag last), for everything a colony needs to grow and for sacrifices.
+- The Info page shows how much of what is missing is already stored, for example "20 sticks (4 + 16 stored)", and says that things only count once they are offered at the altar.
+- Fixed: the notebook flickered. Each time something in the colony changed, options that should be hidden showed for a moment, right under the title.
+- In multiplayer, the host or server and every player need this version.
+
 ## 2.1.8
 - Fixed: whatever armour you gave a thrall, it got the simplest kind its body has: leaf on most men, which breaks at the first hit. Now leaf, bone, creepy and solafite armour look like what they are and are as strong as they should be. (Cannibals have no hide or tech armour of their own: hide becomes bone, tech becomes creepy.)
 - New: better armour takes the place of the poorest pieces, so you can improve a thrall that is already fully dressed. Each armour changes two pieces.

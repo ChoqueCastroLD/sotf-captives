@@ -452,6 +452,8 @@ none here | aquí no hay | aucun ici | nenhum aqui | 这里没有 | 這裡沒有
 {#1} here | hay {1} | {1} ici | há {1} | 现有{1}个 | 現有{1}個
 one from {?1} | uno con {1} | un avec {1} | um com {1} | 每个需{1} | 每個需{1}
 {#1} from {?2} | {1} con {2} | {1} avec {2} | {1} com {2} | 每{1}个需{2} | 每{1}個需{2}
+{?1} ({#2} + {#3} stored) | {1} ({2} + {3} en almacén) | {1} ({2} + {3} en réserve) | {1} ({2} + {3} no armazém) | {1}（{2}，库存{3}） | {1}（{2}，庫存{3}）
+Things only count once they are offered at the altar. | Las cosas solo cuentan una vez ofrecidas en el altar. | Les choses ne comptent qu'une fois offertes à l'autel. | As coisas só contam depois de oferecidas no altar. | 物品只有献给祭坛后才算数。 | 物品只有獻給祭壇後才算數。
 {?1} ({#2}) | {1} ({2}) | {1} ({2}) | {1} ({2}) | {1}（{2}） | {1}（{2}）
 
 # ---- in front of them

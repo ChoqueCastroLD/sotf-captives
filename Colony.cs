@@ -289,12 +289,12 @@ public static class Towns
         if (req == Net.Req.Dine) { if (t != null) Camp.Dined(t, v); return true; }
         if (t == null || !Leads(player, t))
         {
-            if (req == Net.Req.Offer) Net.GiveTo(player, a, b);
+            if (req == Net.Req.Offer && b > 0) Net.GiveTo(player, a, b);
             return true;
         }
         switch (req)
         {
-            case Net.Req.Offer: Offer(player, t, a, b); break;
+            case Net.Req.Offer: Offer(player, t, a, b, int.TryParse(s, out var kept) ? kept : 0); break;
             case Net.Req.Raise when Ready(t): Raise(t); break;
             case Net.Req.Chief when Founded(player, t): Chief(t, (uint)a | (ulong)(uint)b << 32); break;
             case Net.Req.Paint: t.Colour = Mathf.Clamp(a, 1, Wardrobe.Bands.Length - 1); break;
@@ -311,10 +311,14 @@ public static class Towns
     }
 
     // Anyone who leads it can lay things on the altar; what it doesn't need goes back to them.
-    static void Offer(ulong player, Town t, int item, int n)
+    // (kept: how much of it is to come out of what the colony has put by.)
+    static void Offer(ulong player, Town t, int item, int n, int kept)
     {
-        var take = t.Altar is { Up: true } ? Mathf.Min(n, Takes(t, item)) : 0;
+        n = Mathf.Max(0, n);
+        var most = t.Altar is { Up: true } ? Takes(t, item) : 0;
+        var take = Mathf.Min(n, most);
         if (take < n) Net.GiveTo(player, item, n - take);
+        if (kept > 0 && most > take) take += Camp.Spend(t, item, Mathf.Min(kept, most - take));
         if (take <= 0) return;
         var at = t.Altar.Pos;
         if (Blood.TryGetValue(item, out var worth))

@@ -278,6 +278,23 @@ public static partial class Camp
         Columns(ui, Rule);
         _flow = 0;
         Scribble();
+        Settle();
+    }
+
+    // Everything in its place before the page is seen. (A frame later every option showed for a moment, over the header
+    // as well, each time something in the colony changed.)
+    static void Settle()
+    {
+        try
+        {
+            Set();
+            Flow();
+            Set();
+            Fade();
+        }
+        catch (Exception e) { Captives.Once(e); }
+
+        static void Set() { foreach (var c in Cols) if (c.T.gameObject.activeSelf) UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(c.Rows); }
     }
 
     // Easier to read than on Kelvin's page: heavier ink, an option a line, and six lines of them in sight instead of three.
@@ -292,6 +309,7 @@ public static partial class Camp
         public UnityEngine.UI.GridLayoutGroup Grid;
         public RectTransform Rows;
         public TMP_Text[] Texts;
+        public int Count;
     }
 
     static void Rule(TextCarousel col)
@@ -305,6 +323,7 @@ public static partial class Camp
     static void Ink(Col c)
     {
         c.Texts = c.Rows.GetComponentsInChildren<TMP_Text>(true);
+        c.Count = c.Rows.childCount;
         foreach (var t in c.Texts)
         {
             Pen(t);
@@ -345,12 +364,25 @@ public static partial class Camp
             }
     }
 
+    static bool Anew(Col c)
+    {
+        if (c.Rows.childCount != c.Count) return true;
+        foreach (var t in c.Texts) if (!t) return true;
+        return false;
+    }
+
     // The game shows the option it is on and one on each side: on ours the rest of them fade away further down.
     static void Fade()
     {
         var col = _pad.SelectedCarousel();
         var on = Cols.Find(c => c.T == col);
         if (on?.Texts == null) return;
+        // (Rows the game made anew since: unread, they would stay in sight over the header.)
+        if (Anew(on))
+        {
+            Ink(on);
+            UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(on.Rows);
+        }
         var y = on.Rows.localPosition.y - 5;
         foreach (var t in on.Texts)
         {

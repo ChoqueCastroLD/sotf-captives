@@ -101,6 +101,29 @@ public static partial class Camp
         return false;
     }
 
+    // What a colony has put by of something: in its storehouse and in the storages you built inside its circle.
+    public static int Kept(Town t, int item)
+    {
+        var n = Goods.Count(t, item);
+        foreach (var s in Shelves) if (Of(s, t)) n += s.Count(item);
+        return n;
+    }
+
+    static bool Of(Shelf s, Town t) => s.Barn == null && !(s.Stale && s.Gone) && s.Up && t.Has(s.Pos);
+
+    // Takes up to so many of it out of there, the storehouse first; returns how many there were. (On the host.)
+    public static int Spend(Town t, int item, int n)
+    {
+        var got = Mathf.Min(n, Goods.Count(t, item));
+        if (got > 0) Goods.Take(t, item, got);
+        foreach (var s in Shelves)
+        {
+            if (got >= n) break;
+            if (Of(s, t)) while (got < n && s.Take(item)) got++;
+        }
+        return Mathf.Max(0, got);
+    }
+
     // Spreads items over the storages around a place; returns what didn't fit.
     public static int Store(Vector3 at, float r, int id, int n)
     {

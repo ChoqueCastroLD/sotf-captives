@@ -52,10 +52,10 @@ public static partial class Camp
             foreach (var w in Towns.Wants(t))
             {
                 if (w.Item == -1) blood = w.Left;
-                else if (w.Item > 0 && Mathf.Min(w.Left, inv.AmountOf(w.Item, true, false)) is var n and > 0) Gifts.Add((w.Item, n));
+                else if (w.Item > 0 && Mathf.Min(w.Left, inv.AmountOf(w.Item, true, false) + Kept(t, w.Item)) is var n and > 0) Gifts.Add((w.Item, n));
             }
             foreach (var (item, worth) in Towns.Blood)
-                if (inv.AmountOf(item, true, false) is var n and > 0) Gifts.Add((item, Mathf.Clamp(Mathf.CeilToInt((float)blood / worth), 1, n)));
+                if (inv.AmountOf(item, true, false) + Kept(t, item) is var n and > 0) Gifts.Add((item, Mathf.Clamp(Mathf.CeilToInt((float)blood / worth), 1, n)));
         }
         if (by && t.Room)
             foreach (var c in All)
@@ -168,9 +168,13 @@ public static partial class Camp
         if (t.Level >= Towns.Top) { sb.Append(Faint).Append("\nThere is nothing greater."); return sb.ToString(); }
         sb.Append(Faint).Append($"To become a {Towns.Kinds[t.Level + 1]} it needs{Dark}\n");
         var wants = Towns.Wants(t);
-        for (var i = 0; i < wants.Count; i++) sb.Append(i % 2 == 1 ? " <pos=50%>" : "").Append(wants[i].Done ? $"{Faint}<s>{wants[i].Text}</s>{Dark}" : wants[i].Text).Append(i % 2 == 1 || i == wants.Count - 1 ? "\n" : "");
+        for (var i = 0; i < wants.Count; i++) sb.Append(i % 2 == 1 ? " <pos=50%>" : "").Append(wants[i].Done ? $"{Faint}<s>{wants[i].Text}</s>{Dark}" : Put_(t, wants[i])).Append(i % 2 == 1 || i == wants.Count - 1 ? "\n" : "");
+        if (wants.Any(w => w.Item != 0 && !w.Done)) sb.Append(Faint).Append("Things only count once they are offered at the altar.\n");
         return sb.ToString();
     }
+
+    // What is still missing, and how much of that only has to be carried to the altar.
+    static string Put_(Town t, Towns.Want w) => w.Item > 0 && Mathf.Min(w.Left, Kept(t, w.Item)) is var n and > 0 ? $"{w.Text[..^1]} + {n} stored)" : w.Text;
 
     // True: the notebook stays open.
     static bool Chosen(RobbyWorldUi ui, Town t, bool done)
@@ -205,7 +209,7 @@ public static partial class Camp
                 break;
             case TGift:
                 var what = ui.GetSelection(Gift);
-                foreach (var (item, n) in Gifts.Where((g, i) => what == Every ? !Towns.Blood.ContainsKey(g.Item) : what == i).ToList()) OfferUp(t, item, n);
+                foreach (var (item, n) in Gifts.Where((g, i) => what == Every ? !Towns.Blood.ContainsKey(g.Item) : what == i).ToList()) OfferAll(t, item, n);
                 break;
             case TChiefs when Heads_.Count > 0:
                 var steam = Heads_[Mathf.Clamp(ui.GetSelection(Chiefs), 0, Heads_.Count - 1)].Steam;
@@ -227,6 +231,21 @@ public static partial class Camp
     {
         Lose(item, n);
         Tell(Net.Req.Offer, t, item, n, refund: () => GiveBack(item, n));
+    }
+
+    // What the colony has put by goes first, the rest comes out of the bag.
+    static void OfferAll(Town t, int item, int n)
+    {
+        var kept = Mathf.Min(n, Kept(t, item));
+        var mine = Mathf.Min(n - kept, InBag(item));
+        if (mine > 0) Lose(item, mine);
+        // (A guest sees it lie there right away. What the host says about it follows.)
+        if (Net.Client)
+        {
+            var worth = Towns.Blood.GetValueOrDefault(item);
+            t.Given[worth > 0 ? 0 : item] = t.Given.GetValueOrDefault(worth > 0 ? 0 : item) + (kept + mine) * Mathf.Max(1, worth);
+        }
+        Tell(Net.Req.Offer, t, item, mine, refund: () => { if (mine > 0) GiveBack(item, mine); }, s: kept > 0 ? kept.ToString() : "");
     }
 
     // ---- in front of them ----

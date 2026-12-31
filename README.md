@@ -121,7 +121,7 @@ Everything you build inside the borders belongs to the colony by itself, also yo
 
 ## It grows with what you give it
 
-The altar's page tells you what the next step takes. Bring gifts and sacrifices to it, from your bag or from the storehouse.
+The altar's page tells you what the next step takes. Bring gifts and sacrifices to it, from your bag, the storehouse or any storage inside its circle.
 
 | | People | Reach | What it takes |
 |---|---|---|---|
