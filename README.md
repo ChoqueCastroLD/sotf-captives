@@ -143,7 +143,7 @@ They are on pages of their own in the blueprint book: the red tab with the skull
 |---|---|
 | **Altar** | The heart of the colony. Everything starts and is decided here, and nothing can break it |
 | **Tent**, **Large hut** | Beds for two, or for four. Everyone picks one and comes back to it every night |
-| **Feeding trough** | They eat from it. One press fills it with what you have on you |
+| **Feeding trough** | They eat from it: meat, fish, berries, mushrooms. Fill it from your bag (pages: **Q** / **R**): one click puts in all you have of it |
 | **Stake** | For captives, and to practise fighting |
 | **Infirmary** | Three beds for the hurt. The dying are carried there |
 | **Storehouse** | Everything they bring in, and everything their work needs |

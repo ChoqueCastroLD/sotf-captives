@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.10
+- New: you can put berries and mushrooms in a feeding trough yourself, like your people already did. They have their own page in the bag: turn it with **Q** / **R**.
+- Fixed: the bag also opened on weapons and armour when filling a trough or feeding a captive, who take neither. Now it only shows pages with something they can take.
+- In multiplayer, every player needs this version.
+
 ## 2.1.9
 - Fixed: "Offer" at the altar only saw what was in your bag. Now it also takes what lies in the colony's storehouse and in the storages inside its circle (those first, your bag last), for everything a colony needs to grow and for sacrifices.
 - The Info page shows how much of what is missing is already stored, for example "20 sticks (4 + 16 stored)", and says that things only count once they are offered at the altar.

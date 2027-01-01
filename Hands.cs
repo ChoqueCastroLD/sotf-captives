@@ -605,15 +605,16 @@ public static partial class Camp
             Object.Destroy(go.GetComponent<Collider>());
             _give = go.GetComponent<ReceiveItemsInteractionTrigger>();
             _give._isLocalPlayer = false;
-            var modes = _give._validGrabBagCategoriesForGameModes;
-            for (var i = modes.Count - 1; i >= 0; i--) if (modes[i]._category is not (GrabBagCategory.Food or GrabBagCategory.Cooking or GrabBagCategory.MeleeWeapons or GrabBagCategory.Armour)) modes.RemoveAt(i);
             _gic = GameObject.Find("LocalPlayer/ControllerObjects/SpecialActions").GetComponent<GiveItemsController>();
         }
-        var cats = _give._validGrabBagCategories;
-        cats.Clear();
-        cats.Add(GrabBagCategory.Food);
-        cats.Add(GrabBagCategory.Cooking);
-        if (arms) { cats.Add(GrabBagCategory.MeleeWeapons); cats.Add(GrabBagCategory.Armour); }
+        // The pages the bag shows. The game only looks at the list per game mode; a trough also takes berries and mushrooms.
+        var pages = _give._validGrabBagCategoriesForGameModes;
+        pages.Clear();
+        void Page(GrabBagCategory c) => pages.Add(new() { _category = c });
+        Page(GrabBagCategory.Food);
+        Page(GrabBagCategory.Cooking);
+        if (_filling != null) Page(GrabBagCategory.Plants);
+        if (arms) { Page(GrabBagCategory.MeleeWeapons); Page(GrabBagCategory.Armour); }
         var cam = LocalPlayer.MainCamTr;
         _give.transform.position = cam.position + (at - cam.position).normalized * 1.2f;
         _give._vailActor = to;
@@ -628,9 +629,9 @@ public static partial class Camp
         var ours = Giving && _give && _gic.Target == _give.transform && _gic._grabBagController;
         if (ours && Hidden.Count == 0)
             foreach (var g in _gic._grabBagController._categoryGroups)
-                if (g._categoryType == GrabBagCategory.Cooking)
+                if (g._categoryType is GrabBagCategory.Cooking or GrabBagCategory.Plants)
                     foreach (var l in g._layoutItemGroups)
-                        if (NotFood.Any(n => l.name.StartsWith(n))) { l.gameObject.SetActive(false); Hidden.Add(l.gameObject); }
+                        if (g._categoryType == GrabBagCategory.Plants ? !Fodder.Contains(l._itemId) : NotFood.Any(n => l.name.StartsWith(n))) { l.gameObject.SetActive(false); Hidden.Add(l.gameObject); }
         if (ours || Hidden.Count == 0) return;
         foreach (var g in Hidden) if (g) g.SetActive(true);
         Hidden.Clear();
